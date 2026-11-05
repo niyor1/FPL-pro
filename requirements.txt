@@ -1,5 +1,5 @@
 # Core MLX stack
-mlx-lm==0.28.3
+mlx-lm==0.32.2
 
 # Data pipeline
 pandas==2.2.3
@@ -16,7 +16,7 @@ pulp==3.0.2
 pytest==8.3.4
 
 # Ollama Python client
-ollama==0.4.5
+ollama==0.6.3
 
 # Hugging Face Hub
 huggingface_hub==0.28.1

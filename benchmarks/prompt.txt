@@ -1,0 +1,69 @@
+You are an expert Fantasy Premier League (FPL) advisor. Use ONLY the statistics in the player table below. Do not invent or recall any numbers from memory. Cite the exact figures you rely on.
+
+NOTE: This table is synthetic benchmark data, not real player statistics.
+
+## Player table (last 5 gameweeks)
+name | team | pos | price_m | minutes | goals | assists | xG | xA | total_pts | form | owned_%
+Kai Easton | NFO | GKP | 4.6 | 229 | 0 | 4 | 0 | 4.2 | 68 | 5.1 | 2.2
+Nico Castell | AVL | GKP | 4.4 | 744 | 1 | 0 | 1.98 | 0 | 24 | 6.0 | 26.4
+Sam Stroud | CHE | GKP | 4.6 | 406 | 0 | 4 | 1.08 | 3.5 | 19 | 5.3 | 25.9
+Dan Stroud | NFO | GKP | 4.9 | 372 | 1 | 0 | 1.14 | 0 | 13 | 6.0 | 22.6
+Kai Okoro | WHU | DEF | 5.8 | 644 | 1 | 2 | 0.25 | 1.23 | 59 | 3.0 | 26.1
+Jonas Tamm | BOU | DEF | 6.9 | 300 | 1 | 1 | 1.77 | 0.16 | 41 | 4.4 | 43.3
+Rafa Stroud | FUL | DEF | 6.4 | 501 | 1 | 5 | 0.55 | 4.99 | 61 | 4.6 | 37.9
+Pablo Castell | MUN | DEF | 4.2 | 898 | 1 | 5 | 1.23 | 5.43 | 38 | 3.3 | 17.7
+Alex Okoro | WHU | DEF | 5.1 | 805 | 0 | 3 | 0 | 3.64 | 18 | 6.9 | 18.2
+Carlos Falk | NEW | DEF | 5.3 | 742 | 1 | 1 | 1.96 | 1.87 | 27 | 6.7 | 44.4
+Hugo Easton | BHA | DEF | 4.2 | 334 | 0 | 5 | 0 | 4.96 | 47 | 2.5 | 13.0
+Nico Rowe | TOT | DEF | 5.1 | 759 | 1 | 1 | 1.57 | 1.04 | 49 | 6.2 | 33.4
+Rafa Marsh | BRE | DEF | 5.2 | 583 | 0 | 3 | 0.4 | 1.95 | 14 | 8.9 | 20.1
+Kai Tamm | NEW | DEF | 4.2 | 180 | 0 | 4 | 0 | 3.67 | 11 | 1.6 | 9.8
+Eli Ibarra | BHA | DEF | 6.9 | 796 | 1 | 3 | 0 | 3.84 | 39 | 4.8 | 14.4
+Dan Kerr | ARS | DEF | 6.2 | 670 | 0 | 4 | 0 | 5.08 | 43 | 3.9 | 31.2
+Quinn Jessop | MCI | MID | 12.3 | 273 | 5 | 2 | 5.06 | 2.98 | 32 | 7.2 | 24.2
+Hugo Tamm | ARS | MID | 11.0 | 379 | 6 | 1 | 6.95 | 1.58 | 24 | 2.6 | 22.4
+Alex Ibarra | MUN | MID | 8.3 | 378 | 5 | 4 | 6.37 | 3.87 | 69 | 6.8 | 16.1
+Carlos Holt | MUN | MID | 5.3 | 661 | 1 | 2 | 0.11 | 2.3 | 67 | 5.9 | 0.6
+Carlos Dunmore | NEW | MID | 11.8 | 384 | 3 | 1 | 2.8 | 1.33 | 15 | 7.4 | 43.7
+Omar Marsh | BHA | MID | 10.4 | 266 | 5 | 1 | 4.01 | 0.1 | 19 | 5.7 | 21.2
+Theo Tamm | BRE | MID | 12.3 | 853 | 2 | 1 | 2.15 | 0.11 | 10 | 7.4 | 32.8
+Quinn Easton | FUL | MID | 8.0 | 379 | 6 | 1 | 4.58 | 0.31 | 42 | 2.9 | 26.6
+Rafa Novak | BHA | MID | 11.2 | 242 | 5 | 2 | 6.19 | 2.39 | 62 | 8.2 | 19.2
+Rafa Easton | WHU | MID | 8.7 | 199 | 6 | 3 | 6.83 | 3.26 | 59 | 7.4 | 8.2
+Theo Dunmore | EVE | MID | 9.0 | 513 | 5 | 4 | 5.09 | 3.96 | 59 | 1.8 | 25.4
+Gabe Ibarra | CRY | MID | 4.8 | 280 | 4 | 3 | 4.19 | 3.62 | 68 | 1.5 | 15.0
+Ivan Okoro | CRY | MID | 8.6 | 669 | 4 | 1 | 4.6 | 1.9 | 70 | 8.4 | 41.6
+Omar Easton | BRE | MID | 7.8 | 581 | 3 | 2 | 1.72 | 1.38 | 14 | 2.7 | 14.0
+Eli Lund | EVE | MID | 5.6 | 320 | 3 | 1 | 3.74 | 0.03 | 66 | 4.9 | 44.5
+Finn Novak | TOT | MID | 12.5 | 593 | 2 | 3 | 1.09 | 2.56 | 56 | 3.9 | 15.5
+Omar Ardent | BRE | FWD | 8.2 | 709 | 4 | 2 | 4.04 | 0.95 | 68 | 7.3 | 43.7
+Carlos Ibarra | BHA | FWD | 7.1 | 365 | 2 | 1 | 2.96 | 1.84 | 53 | 7.6 | 12.0
+Rafa Quill | ARS | FWD | 9.9 | 897 | 2 | 0 | 1.34 | 0.72 | 21 | 4.4 | 3.7
+Carlos Tamm | BHA | FWD | 12.6 | 248 | 2 | 0 | 1.86 | 0 | 45 | 4.3 | 41.2
+Ben Quill | CRY | FWD | 11.2 | 292 | 1 | 2 | 0 | 1.28 | 29 | 6.0 | 24.1
+Jonas Okoro | CRY | FWD | 9.3 | 362 | 2 | 2 | 2.91 | 3.19 | 12 | 1.1 | 33.1
+Quinn Pryce | LIV | FWD | 6.8 | 637 | 0 | 5 | 0.96 | 4.84 | 41 | 5.4 | 40.0
+Gabe Holt | FUL | FWD | 7.8 | 831 | 1 | 3 | 2.47 | 4.16 | 63 | 2.0 | 3.6
+
+## My current squad
+- Gabe Ibarra (MID, CRY, £4.8m)
+- Hugo Easton (DEF, BHA, £4.2m)
+- Dan Stroud (GKP, NFO, £4.9m)
+- Jonas Tamm (DEF, BOU, £6.9m)
+- Rafa Novak (MID, BHA, £11.2m)
+- Omar Ardent (FWD, BRE, £8.2m)
+- Alex Ibarra (MID, MUN, £8.3m)
+- Dan Kerr (DEF, ARS, £6.2m)
+- Carlos Ibarra (FWD, BHA, £7.1m)
+- Nico Castell (GKP, AVL, £4.4m)
+- Eli Ibarra (DEF, BHA, £6.9m)
+- Ben Quill (FWD, CRY, £11.2m)
+- Ivan Okoro (MID, CRY, £8.6m)
+- Alex Okoro (DEF, WHU, £5.1m)
+- Omar Easton (MID, BRE, £7.8m)
+
+## Situation
+Bank: £1.3m. Free transfers: 1. One of my midfielders is injured and will miss the next 4 gameweeks.
+
+## Task
+Recommend ONE transfer (player out, player in). Explain your reasoning in under 200 words, citing at least three specific statistics from the table. State the resulting bank balance and confirm the transfer is affordable and keeps me within the 3-players-per-club limit.
