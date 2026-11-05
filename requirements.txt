@@ -1,0 +1,25 @@
+# Core MLX stack
+mlx-lm==0.28.3
+
+# Data pipeline
+pandas==2.2.3
+numpy==1.26.4
+requests==2.32.3
+
+# Fuzzy name matching
+rapidfuzz==3.9.7
+
+# ILP optimiser
+pulp==3.0.2
+
+# Testing
+pytest==8.3.4
+
+# Ollama Python client
+ollama==0.4.5
+
+# Hugging Face Hub
+huggingface_hub==0.28.1
+
+# Notebooks
+ipykernel==6.29.5

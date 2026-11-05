@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+venv/
+.venv/
+
+# MLX / model weights
+*.safetensors
+*.mlx
+model.safetensors/
+
+# Data (large files)
+data/raw/
+data/processed/
+data/synthetic/
+
+# Config secrets
+configs/secrets.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+
+# Notebooks output
+notebooks/*.ipynb_checkpoints/
+
+# Model weights (additional)
+*.gguf
+models/
+adapters/
+
+# Outputs and logs
+outputs/
+
+.claude/
