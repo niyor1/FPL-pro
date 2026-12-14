@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FPL Pro · Transfer planner</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <b><span class="mark">↗</span> FPL <em>Pro</em></b
+        ><span id="stamp"></span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <div>
+          <small id="season">FANTASY PREMIER LEAGUE</small>
+          <h1>Transfer planner</h1>
+        </div>
+        <div class="tools">
+          <button id="edit">Edit squad</button
+          ><button id="reset">Sample squad</button
+          ><button id="open">Load squad</button
+          ><input type="file" hidden id="file" accept=".json" /><button
+            id="export"
+          >
+            Save squad ↓
+          </button>
+        </div>
+      </div>
+      <div class="layout">
+        <form id="controls">
+          <div class="formtitle">
+            <h2>Your squad</h2>
+            <small id="kind">SIMULATED</small>
+          </div>
+          <div class="controls">
+            <label
+              >Bank (£m)<input
+                id="bank"
+                type="number"
+                step="0.1"
+                min="0"
+                required
+            /></label>
+            <label
+              >Free transfers<input
+                id="free"
+                type="number"
+                min="0"
+                max="5"
+                required
+            /></label>
+            <label
+              >Gameweeks<input
+                id="weeks"
+                type="number"
+                min="1"
+                max="8"
+                value="4"
+                required
+            /></label>
+            <label
+              >Transfer limit<input
+                id="limit"
+                type="number"
+                min="1"
+                max="5"
+                value="1"
+                required
+            /></label>
+          </div>
+          <p>Choose a player to sell. Edit each selling price in £m.</p>
+          <div class="squadrow heads">
+            <span>Sell</span><span>Player · Club</span><span>Sale</span>
+          </div>
+          <div id="squad"></div>
+          <label class="ask"
+            >Optional question · overrides selected sale<input
+              id="ask"
+              placeholder="Replace #460 for 3 weeks"
+              maxlength="140"
+          /></label>
+          <button id="submit" type="submit">Compare moves ↗</button>
+        </form>
+        <section id="content">
+          <div role="status" id="status"></div>
+          <div id="results" hidden>
+            <article class="hero">
+              <small id="label"></small>
+              <h2 id="headline"></h2>
+              <div class="stats" id="stats"></div>
+              <p id="reason"></p>
+              <p hidden id="evidence"></p>
+            </article>
+            <article>
+              <div class="formtitle">
+                <h2>Replacement shortlist</h2>
+                <small id="eligible"></small>
+              </div>
+              <p>
+                Ranked by the incoming player’s projected points. Select a row
+                to see the weekly forecast.
+              </p>
+              <div class="scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>Cost</th>
+                      <th>Bank left</th>
+                      <th>Form</th>
+                      <th>xG</th>
+                      <th>Forecast</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rows"></tbody>
+                </table>
+              </div>
+              <div id="chart"></div>
+            </article>
+            <article>
+              <small>STARTING XI + CAPTAIN</small>
+              <h2>Whole squad vs hold</h2>
+              <p id="strategy"></p>
+              <div id="lineups"></div>
+            </article>
+          </div>
+          <article id="history" hidden>
+            <div class="formtitle">
+              <h2>Recent comparisons</h2>
+              <button id="clear">Clear</button>
+            </div>
+            <p>Only in this tab. Reloading clears the list.</p>
+            <div id="past"></div>
+          </article>
+          <article hidden id="quality">
+            <details>
+              <summary>Local evaluation results</summary>
+              <p>
+                Fully correct responses on paired scenarios. Each row uses the
+                same examples before and after adapter training.
+              </p>
+              <div class="scroller">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Task</th>
+                      <th>Base 4B</th>
+                      <th>Adapted 4B</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bench"></tbody>
+                </table>
+              </div>
+              <p>
+                Selection uses legal candidates with supplied balances. The
+                arithmetic task asks the model to compute them. Explanation
+                selects a verified sentence. The planner always checks financial
+                constraints in Python.
+              </p>
+            </details>
+          </article>
+          <footer id="note"></footer>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

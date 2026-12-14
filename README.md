@@ -1,189 +1,121 @@
-# FPL Transfer-Recommendation Fine-Tuning Pipeline
+# FPL-pro
 
-Fine-tune a small open-weight LLM (Qwen3.5-4B + LoRA, via Apple MLX) to give Fantasy Premier League transfer advice that is **grounded in real player statistics** instead of invented numbers. Training data is distilled from a larger local teacher (Qwen3.5-27B) and filtered by a deterministic optimiser. Everything runs locally on a single Apple Silicon Mac.
+Local Fantasy Premier League transfer planner and small-model evaluation lab for Apple Silicon.
 
-> **Status: planned / early setup.** The pipeline is not implemented yet. Sections marked 🎯 are targets, not results. This README will be updated as each stage lands.
+Choose a squad, enter the **selling prices** and select a player to replace. The planner lists affordable replacements, forecasts their points and shows the change to your starting XI compared with holding. A separate whole-squad calculation can keep the transfer or choose other moves. It never submits a transfer.
 
----
+The research question is whether fine-tuning a local 4B model improves the accuracy of transfer advice. In the December 2026 pilot, the model copied supplied statistics reliably but frequently made mistakes when computing balances. Python therefore checks every transfer and calculates the bank. An optional local model selects evidence for the explanation. See the [pilot report](docs/results.md) and [machine-readable results](docs/metrics.json).
 
-## Motivation
+## Start here
 
-General-purpose LLMs give confident-sounding FPL advice ("Haaland has 9 goals in his last 5, with an xG of 4.2...") but frequently fabricate or misremember the numbers behind it. For a task where the *numbers are the point*, that's a real failure mode.
-
-This project asks: **can a small, locally-trained model learn to cite the statistics it is given, rather than hallucinate them, while still producing sensible transfer recommendations?**
-
-## Approach
-
-1. **Collect** player data from the official FPL API and join it with expected goals/assists (xG/xA) data from a second source.
-2. **Generate** realistic transfer scenarios (budget, squad, free transfers, gameweek horizon).
-3. **Distil** advice from the teacher model (Qwen3.5-27B, served locally via Ollama) into synthetic training pairs.
-4. **Validate** each pair with deterministic code: a budget/transfer optimiser and a numeric-faithfulness checker. Only advice that is both feasible under FPL rules and numerically accurate enters the training set.
-5. **Fine-tune** the student (Qwen3.5-4B) with LoRA using `mlx-lm`.
-6. **Evaluate** numeric hallucination rate and recommendation quality against baselines.
-
-## Pipeline Overview
-
-```
- FPL API ──┐
-           ├─► match + merge ─► player table ─► scenario generator
- xG/xA ────┘   (exact + fuzzy)                         │
-                                                      ▼
-                                     Qwen3.5-27B teacher (Ollama) ─► candidate advice
-                                                      │
-                                                      ▼
-                                   deterministic optimiser + numeric checker
-                                          (reject infeasible / unfaithful)
-                                                      │
-                                                      ▼
-                                       validated SFT dataset (JSONL)
-                                                      │
-                                                      ▼
-                              LoRA fine-tune of Qwen3.5-4B (MLX) ─► eval
-```
-
-## Hardware & Model Setup
-
-Developed on a **Mac Studio (Apple M4 Max, 36GB unified memory)**, accessed over SSH. This shapes the design:
-
-| Role | Model | Runtime | Notes |
-|---|---|---|---|
-| Teacher | Qwen3.5-27B (quantised) | Ollama | Generates synthetic training pairs via the local HTTP API |
-| Baseline | Qwen3.5-4B (quantised) | Ollama | The "untuned" model used for baseline evaluation |
-| Student | Qwen3.5-4B (MLX / HF weights) | `mlx-lm` | Separate copy used for LoRA training; Ollama's GGUF files can't be trained with MLX |
-
-Constraints and decisions:
-- **Teacher and training run as separate phases.** The 27B model plus context leaves no memory headroom to train at the same time.
-- **Compact prompts.** macOS caps GPU memory at roughly 75% of RAM by default, so only the relevant player rows are put in context.
-- **Generation is slow** and runs as an overnight job inside `tmux` with `caffeinate -i`, writing outputs to disk incrementally so a crash or dropped SSH session loses nothing.
-- **Qwen3.5 thinking mode** must be controlled (disabled or stripped) during generation so training pairs don't contain unintended reasoning text.
-- No CUDA, so training tooling is MLX-based.
-- *To confirm:* that the Qwen3.5-4B MLX weights load and train under the installed `mlx-lm` version. New architectures can lag in support.
-
-## Components
-
-### 1. Data pipeline
-- Pulls player, team, fixture and form data from the FPL API.
-- Joins with an external xG/xA dataset (source to be chosen; terms of use to be checked).
-- **Dated snapshots:** a scheduled job saves a copy of the API data every gameweek, since the API only exposes the current state. This builds a historical dataset over time.
-- **Name matching** is the hard part: sources disagree on accents, nicknames and spellings. Matching runs in two passes: exact (normalised) match first, then fuzzy string matching with a confidence threshold and a manual-review list for ambiguous cases.
-- 🎯 Target: ~543 player records matched across sources, with match coverage and unresolved cases reported.
-
-### 2. Scenario generator
-Samples squads, budgets, free-transfer counts and gameweek windows to produce diverse prompts such as *"I have £1.5m in the bank and one free transfer; who should replace my injured midfielder?"*
-
-### 3. Teacher generation
-Qwen3.5-27B produces candidate recommendations plus the statistics it cites, given the relevant player table rows in context. Start with ~20 examples reviewed by hand before scaling up.
-
-### 4. Deterministic validation
-Every candidate is checked by non-LLM code:
-- **Feasibility:** budget, squad size, position quotas, max-3-per-club, transfer cost.
-- **Numeric faithfulness:** every statistic quoted in the response must match the source table (within rounding tolerance).
-- **Optimality gap:** recommendation compared with the optimiser's best answer for the same scenario (integer linear programming); low-quality advice is filtered or down-weighted.
-
-### 5. Fine-tuning
-- Base model: Qwen3.5-4B (instruct variant preferred for chat-style fine-tuning; to be confirmed)
-- Method: LoRA / QLoRA using `mlx-lm`'s training commands
-- Training data: validated synthetic pairs only
-- Optionally fuse the adapters and convert back to GGUF to serve the tuned model through Ollama.
-
-### 6. Evaluation
-| Metric | Definition |
-|---|---|
-| Numeric hallucination rate | % of cited statistics that don't match the source table |
-| Feasibility rate | % of recommendations that satisfy all FPL constraints |
-| Optimality gap | Points/value difference vs. the optimiser's solution |
-
-Compared against: (a) base Qwen3.5-4B with the same context, (b) base Qwen3.5-4B without context, (c) the Qwen3.5-27B teacher.
-
-The **baseline is measured first**, before any training. If the base model with context already has a low hallucination rate, that changes what the project can claim.
-
-🎯 **Goal:** a meaningful reduction in numeric hallucination rate versus the base 4B model. *Results: not yet measured.*
-
-## Roadmap
-
-- [x] Project scaffold (folders, CLAUDE.md, .gitignore, requirements)
-- [ ] Environment check + virtual environment + dependencies installed
-- [ ] Manual benchmarking of teacher and student speed (tokens/s)
-- [ ] Confirm Qwen3.5-4B MLX weights load under `mlx-lm`
-- [ ] Scheduled weekly FPL data snapshots
-- [ ] FPL API ingestion
-- [ ] xG/xA source selected and ingested
-- [ ] Player matching (exact + fuzzy) with coverage report
-- [ ] Deterministic transfer/budget optimiser
-- [ ] Numeric faithfulness checker
-- [ ] Scenario generator
-- [ ] Baseline evaluation of the untuned 4B model
-- [ ] Teacher generation + filtering
-- [ ] LoRA fine-tuning run
-- [ ] Evaluation harness + baseline comparison
-- [ ] Write-up of results
-
-## Repository Layout
-
-```
-FPL-pro/
-├── benchmarks/           # manual speed/memory benchmarks
-├── configs/
-├── data/
-│   ├── raw/              # dated API + xG/xA snapshots (gitignored)
-│   ├── processed/        # merged player table
-│   └── synthetic/        # validated training pairs (JSONL)
-├── notebooks/
-├── src/
-│   ├── ingest/           # FPL API + xG/xA loaders
-│   ├── matching/         # exact + fuzzy name matching
-│   ├── optimiser/        # budget/transfer solver
-│   ├── generation/       # scenario sampler + teacher prompts
-│   ├── validation/       # feasibility + numeric checks
-│   ├── train/            # MLX LoRA training scripts
-│   └── eval/             # metrics + baselines
-├── tests/
-├── CLAUDE.md
-├── LICENSE
-├── README.md
-└── requirements.txt
-```
-
-## Getting Started
-
-Requires an Apple Silicon Mac, Python 3.10+, and [Ollama](https://ollama.com) with the teacher and baseline models pulled.
+Tested on macOS arm64 with Python 3.12. From the repository root, for a new environment run
 
 ```bash
-git clone <repo-url>
-cd FPL-pro
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.lock
+python -m pytest -q
+python -m src.advisor --benchmark
+```
 
-ollama pull qwen3.5:27b
+The synthetic example works offline without model weights or live FPL data. It should return Carlos Holt (120), three other legal alternatives and £3.8m left. The rule for that example is highest historical points with form as a tiebreaker.
+
+For public player data and the dashboard run
+
+```bash
+python -m src.ingest.run
+python -m src.web.run
+```
+
+Open [the local planner](http://127.0.0.1:8765). It starts with a simulated squad. Edit the player lists, bank and selling prices, or load [an example squad](examples/squad.json). Select **Compare moves**. Choose a shortlist row to see weekly forecasts. Expand each lineup for the captain and starters. The recent comparisons list lives in the current tab. Save squad exports a JSON file to your device.
+
+The server binds only to 127.0.0.1 and uses the snapshot loaded at startup. Restart after capturing fresh data. Stop it with Ctrl+C. For historical replay pass a processed JSON file with `--snapshot`. The standalone dashboard uses deterministic explanations and requires no model service.
+
+## Command line
+
+```bash
+python -m src.advisor
+python -m src.advisor --squad examples/squad.json --out 460 --horizon 4 --limit 2
+python -m src.advisor --squad examples/squad.json --ask 'Who should I replace Willock with for 3 weeks?'
+python -m src.advisor --squad examples/squad.json --json
+```
+
+A squad has a season, 15 distinct picks with FPL IDs and selling prices, a bank balance, free transfers and an optional outgoing ID. Prices in JSON use integer tenths of £1m. A selling price of 50 means £5.0m. The web form uses £m. When changing an owned player the form defaults to market price, so check the actual selling price. Question support recognises replacement requests using a unique owned display name or #ID and an optional number of weeks.
+
+The single-player view assumes the specified sale. The whole-squad solver allows zero to five transfers now, selects a legal XI and captain for each week, and subtracts four points per extra transfer. A negative gain in the forced view favours holding. The planner only buys selectable players with status `a`. It does not simulate future moves, chip play, vice-captain fallback, automatic substitutions, future price changes or future free-transfer accrual.
+
+## Data and historical replay
+
+```bash
+python -m src.ingest.run archive
+python -m src.ingest.run results --season 2026
+python -m src.ingest.verify
+python -m src.backtesting.run --horizon 1
+python -m src.backtesting.run --horizon 4
+```
+
+- Live data comes from the [official player feed](https://fantasy.premierleague.com/api/bootstrap-static/) and [fixtures](https://fantasy.premierleague.com/api/fixtures/). Expected goals and assists already exist on the player rows. There is no external merge in the default pipeline.
+- Archive mode uses a pinned [public snapshot archive](https://github.com/eicyer/fpl-snapshots) for 2026/27 GW6–15 and includes the archive’s preliminary GW16 capture. It chooses the last available capture before each deadline. Results mode downloads only finalised gameweeks for the current season. Save these locally before a season rolls over.
+- Raw captures, final outcomes and processed tables are in `data/raw` and `data/processed`. Verification rebuilds every processed table from raw inputs. Backtests train only on earlier completed windows. Each replay saves the evaluated squads, predictions' selected players and outcomes in `outputs/`.
+- For a separate source audit, run `python -m src.matching.run players.csv` on a CSV with columns `name,team` using FPL short club codes. Ambiguous and fuzzy matches stay in a review list in `outputs/matches.json`.
+- Both pre-deadline inputs and completed outcomes are required to backtest. A new checkout cannot reconstruct private historical selling prices. Historical squads are simulations.
+
+### Optional macOS capture job
+
+```bash
+python -m src.ingest.schedule
+launchctl print gui/$(id -u)/local.fpl-pro.capture
+python -m src.ingest.schedule --remove
+```
+
+The first command installs a user LaunchAgent. The second inspects it. The third removes it. It checks every ten minutes while logged in and captures when data is six hours old, or 15 minutes old in the final hour. The Mac must be awake and online. Logs go to `outputs/capture.log` and `outputs/capture.err`. It does not run training or collect private squads.
+
+## Local models
+
+The [configuration](configs/default.yaml) records Ollama model tags, the pinned MLX revision and the deterministic seed. The pilot used the installed Qwen3.8-27B teacher. The 4B student was Qwen3.5 in both runtimes. Ollama and MLX weights are separate.
+
+For a fresh machine, install [Ollama](https://ollama.com) and obtain the models needed for the chosen experiments. The following commands download several GB each.
+
+```bash
 ollama pull qwen3.5:4b
+ollama pull qwen3.8:27b
+python -c 'from huggingface_hub import snapshot_download; from src.core import CFG; snapshot_download(CFG["student"],revision=CFG["revision"])'
 ```
 
-Pipeline commands (placeholders, will change as code is written):
+MLX loads from the local cache. Use `python -m src.advisor --model mlx` for the untuned model, or `--model ollama` for the local Ollama student. Once the explanation adapter exists, launch the model-assisted dashboard with
 
 ```bash
-python -m src.ingest.run          # fetch + merge data
-python -m src.generation.run      # build synthetic dataset (long-running; use tmux + caffeinate -i)
-python -m src.train.run           # LoRA fine-tune with MLX
-python -m src.eval.run            # evaluate
+python -m src.web.run --model mlx --adapter adapters/explain
 ```
 
-## Known Limitations / Risks
+The explanation model selects one verified sentence and returns structured numeric evidence. The validator checks the ID, post-transfer balance, season points, form, xG, projected points and the entire sentence. Invalid responses fall back to a template. The model never controls transfer execution.
 
-- **Snapshot staleness:** FPL data changes weekly; the model advises on the data it's given, not on live information.
-- **Teacher bias:** synthetic data inherits the teacher's strategy preferences; the optimiser filter mitigates but doesn't eliminate this.
-- **Name-matching errors** can silently corrupt stats for a small number of players.
-- **Predictions are uncertain:** football is noisy, and "optimal" is only optimal under the optimiser's assumptions.
-- **Memory-bound design:** 36GB limits teacher size, context length and student size; results may not transfer to larger models.
-- **MLX support for new architectures can lag**, which may constrain the student model choice.
+## Reproduce the experiments
 
-## Tech Stack
+Complete the data and model setup first. The arithmetic comparison uses the latest saved pre-deadline GW16 capture. The pilot used a later capture than the archive, so check the snapshot hashes when comparing results.
 
-Python · Apple MLX / `mlx-lm` (LoRA training) · Ollama (teacher + baseline serving) · Qwen3.5 (4B student, 27B teacher) · pandas · RapidFuzz (fuzzy matching) · PuLP (optimiser) · pytest
+```bash
+python -m src.eval.run mlx --count 60
+python -m src.generation.run --count 20
+python -m src.train.run --adapter adapters/pilot --iters 20
+python -m src.eval.run mlx --adapter adapters/pilot --count 60
+python -m benchmarks.run baseline
+python -m src.eval.report
+```
 
-## Disclaimer
+Run `caffeinate -i bash scripts/experiments.sh` for the complete pilot matrix, including the separate explanation and arithmetic adapters. Run the teacher separately from training on memory-constrained machines. The script does this sequentially. Input-keyed JSONL logs allow resumed inference. Existing adapter directories are protected from accidental overwrite. A partial training directory needs a new path or explicit recovery.
 
-Not affiliated with or endorsed by the Premier League or Fantasy Premier League. Data is used for personal, non-commercial research.
+- `src/generation` builds simulated legal scenarios and validated chat JSONL. Training, validation and testing use distinct deadlines.
+- `src/train` uses the [MLX LoRA configuration](configs/lora.yaml). Training masks the prompt, targets the last eight blocks and keeps the base checkpoint frozen.
+- `src/eval` scores each attempted answer, including failures. The report verifies paired inputs and exports aggregate results only.
+- Local outputs, model weights, adapters, synthetic data and files ending in `.local.json` are ignored by Git. Keep personal squads out of version control.
 
-## License
+## Quality checks and references
 
-MIT
+Run `python -m pytest -q` for offline tests. For the optional browser regression, install Playwright and Chromium in a separate test environment with `python -m pip install playwright` and `python -m playwright install chromium --only-shell`. With the GW16 dashboard running at the default address, run `python scripts/check_browser.py` from the repo root. Add `--model` to check verified model evidence on the model-assisted server.
+
+For development install `ruff==0.14.10` and run `ruff check src tests benchmarks/run.py` and `ruff format --check src tests benchmarks/run.py`.
+
+[Implementation record](PROGRESS.md) · [Initial project review](docs/project-review.md) · [Research and related work](docs/related-work.md) · [Pilot results](docs/results.md)
+
+MIT for this project's code. External datasets and model weights have their own terms. Independent research project with no affiliation to the Premier League.

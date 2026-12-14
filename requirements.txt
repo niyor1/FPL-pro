@@ -1,25 +1,13 @@
-# Core MLX stack
-mlx-lm==0.32.2
-
-# Data pipeline
-pandas==2.2.3
-numpy==1.26.4
+# Tested with Python 3.12 on Apple Silicon
 requests==2.32.3
-
-# Fuzzy name matching
+PyYAML==6.0.3
+numpy==1.26.4
 rapidfuzz==3.9.7
-
-# ILP optimiser
 pulp==3.0.2
-
-# Testing
+highspy==1.12.0
 pytest==8.3.4
-
-# Ollama Python client
-ollama==0.6.3
-
-# Hugging Face Hub
-huggingface_hub==0.28.1
-
-# Notebooks
-ipykernel==6.29.5
+mlx-lm==0.32.2
+mlx==0.32.4
+transformers==5.22.1
+huggingface_hub==2.4.0
+scikit-learn==1.7.2

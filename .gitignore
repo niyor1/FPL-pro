@@ -43,3 +43,7 @@ adapters/
 outputs/
 
 .claude/
+
+.ruff_cache/
+.pytest_cache/
+*.local.json

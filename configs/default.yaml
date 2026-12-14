@@ -1,47 +1,7 @@
-# FPL-pro default configuration
-
-data:
-  fpl_api_base: "https://fantasy.premierleague.com/api"
-  xg_source: null  # TBD: select and configure xG/xA source
-  snapshots_dir: "data/raw"
-  processed_dir: "data/processed"
-
-matching:
-  exact_threshold: 100.0  # fuzzywuzzy score for exact match
-  fuzzy_threshold: 85.0   # confidence threshold for fuzzy match
-  manual_review_file: null  # path to ambiguous name resolution list
-
-optimiser:
-  budget_tolerance: 0.01
-  max_per_club: 3
-  squad_size: 15
-  position_limits:
-    goalkeepers: 2
-    defenders: 5
-    midfielders: 5
-    forwards: 3
-
-generation:
-  num_scenarios: 10000
-  teacher_model: null  # TBD: confirm model size
-  output_file: "data/synthetic/candidates.jsonl"
-  incremental_write: true
-
-training:
-  student_model: null  # TBD: confirm Qwen3.5 size
-  lora_r: 8
-  lora_alpha: 16
-  lora_target_modules: ["q_proj", "v_proj"]
-  num_epochs: 3
-  batch_size: 4
-  learning_rate: 1e-4
-
-evaluation:
-  baseline_models:
-    - "qwen3.5-base-w-context"
-    - "qwen3.5-base-no-context"
-    - "teacher-32b-4bit"
-  metrics:
-    - "numeric_hallucination_rate"
-    - "feasibility_rate"
-    - "optimality_gap"
+api: https://fantasy.premierleague.com/api
+archive: 5f6f3325699a0f4ef2ea32cb23016299f48783ee
+teacher: qwen3.8:27b
+baseline: qwen3.5:4b
+student: mlx-community/Qwen3.5-4B-MLX-4bit
+revision: 32f3e8ecf65426fc3306969496342d504bfa13f3
+seed: 42
