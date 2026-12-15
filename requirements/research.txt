@@ -1,0 +1,4 @@
+-r planner.txt
+numpy==1.26.4
+rapidfuzz==3.9.7
+scikit-learn==1.7.2

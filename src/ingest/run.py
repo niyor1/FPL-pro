@@ -81,10 +81,8 @@ def normalise(boot, fixtures, t, source):
             not (f["event"] and f["event"] >= gw and f["started"]),
             "Future fixture already started",
         )
-    keys = "id code web_name team element_type now_cost status chance_of_playing_next_round minutes starts total_points form ep_next expected_goals expected_assists goals_scored assists clean_sheets points_per_game can_select".split()
-    fkeys = (
-        "id team_h team_a team_h_difficulty team_a_difficulty event finished".split()
-    )
+    keys = "id code web_name team element_type now_cost status chance_of_playing_next_round minutes starts total_points form ep_next expected_goals expected_assists goals_scored assists clean_sheets points_per_game can_select news penalties_order direct_freekicks_order corners_and_indirect_freekicks_order defensive_contribution expected_goals_conceded".split()
+    fkeys = "id team_h team_a team_h_difficulty team_a_difficulty event finished kickoff_time".split()
     return dict(
         season=season,
         gw=gw,
@@ -94,7 +92,7 @@ def normalise(boot, fixtures, t, source):
         raw_sha256=digest([boot, fixtures]),
         teams={str(i): v["short_name"] for i, v in teams.items()},
         players=[{k: p.get(k) for k in keys} for p in players.values()],
-        fixtures=[{k: f[k] for k in fkeys} for f in fixtures],
+        fixtures=[{k: f.get(k) for k in fkeys} for f in fixtures],
     )
 
 
@@ -216,4 +214,8 @@ if __name__ == "__main__":
     elif args.mode == "results":
         outcomes(args.season)
     else:
-        live(args.mode == "due")
+        path = live(args.mode == "due")
+        if path and args.mode == "due":
+            from src.backtesting.league import scheduled
+
+            scheduled(path)

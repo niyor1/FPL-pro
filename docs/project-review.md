@@ -2,6 +2,8 @@
 
 14 December 2026 · Reviewed `main` at `9687ff5` including the local benchmark edits
 
+> Historical design review. The setup, implementation and tests have changed since this assessment. See the [current guide](../README.md) and [validation results](validation.md).
+
 ## Recommendation
 
 Build one reliable injury replacement from a saved gameweek snapshot. Let Python decide which moves are legal, calculate the bank and rank candidates under a declared scoring rule. Give the language model a narrower job explaining a verified choice and its trade-offs. Keep the original end-to-end task as a separate experiment measuring what fine-tuning can teach a small model.
@@ -18,9 +20,9 @@ The [README](../README.md) asks a useful research question. Can a local 4B model
 
 The source packages and tests contain empty initialisers. Pytest collected no tests. The data directories are empty. The [working prompt](../benchmarks/prompt.txt) is more detailed than the committed version. The untracked `benchmarks/bench.py` wraps an Ollama request but has no runner, scoring or result storage. No training or evaluation results are present.
 
-The local Python 3.12 environment passes `pip check`, but [requirements.txt](../requirements.txt#L22) pins `huggingface_hub==0.28.1` while the environment uses 2.4.0. A pip dry run failed because the Transformers versions required by the MLX stack need a newer Hub package. A clean-resolution dry run succeeded with that pin omitted. Installation and MLX training still need a fresh-environment test.
+The local Python 3.12 environment passes `pip check`, but the former `requirements.txt` pins `huggingface_hub==0.28.1` while the environment uses 2.4.0. A pip dry run failed because the Transformers versions required by the MLX stack need a newer Hub package. A clean-resolution dry run succeeded with that pin omitted. Installation and MLX training still need a fresh-environment test.
 
-The README specifies a 27B teacher. [CLAUDE.md](../CLAUDE.md#L9) and [the evaluation config](../configs/default.yaml#L43) refer to 32B. Both generation and training model IDs are unset. Local Ollama listed the intended 4B model and a different 27B model, `qwen3.8:27b`. Pick one teacher explicitly before collecting examples.
+The README specifies a 27B teacher. The former `CLAUDE.md` and the old evaluation config refer to 32B. Both generation and training model IDs are unset. Local Ollama listed the intended 4B model and a different 27B model, `qwen3.8:27b`. Pick one teacher explicitly before collecting examples.
 
 ## What the benchmark revealed
 

@@ -1,0 +1,647 @@
+{
+  "draws": 1024,
+  "prior_hash": "027e54aefb21bbe4a491755f45587aa071eb23ede1119231e6044a91f29f6ed2",
+  "checked_points": 6718,
+  "recovery": {
+    "1": {
+      "folds": [
+        {
+          "gw": 9,
+          "target": 10,
+          "train": [
+            6,
+            7
+          ]
+        },
+        {
+          "gw": 10,
+          "target": 11,
+          "train": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "gw": 11,
+          "target": 12,
+          "train": [
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "gw": 12,
+          "target": 13,
+          "train": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "gw": 13,
+          "target": 14,
+          "train": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        {
+          "gw": 14,
+          "target": 15,
+          "train": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ]
+        }
+      ],
+      "fitted": {
+        "n": 506,
+        "brier": 0.09676,
+        "predicted": 0.23321,
+        "observed": 0.18379,
+        "ece10": 0.06157
+      },
+      "baseline": {
+        "n": 506,
+        "brier": 0.09304,
+        "predicted": 0.15522,
+        "observed": 0.18379,
+        "ece10": 0.03617
+      }
+    },
+    "2": {
+      "folds": [
+        {
+          "gw": 10,
+          "target": 12,
+          "train": [
+            6,
+            7
+          ]
+        },
+        {
+          "gw": 11,
+          "target": 13,
+          "train": [
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "gw": 12,
+          "target": 14,
+          "train": [
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "gw": 13,
+          "target": 15,
+          "train": [
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        }
+      ],
+      "fitted": {
+        "n": 330,
+        "brier": 0.12736,
+        "predicted": 0.30003,
+        "observed": 0.20606,
+        "ece10": 0.09396
+      },
+      "baseline": {
+        "n": 330,
+        "brier": 0.10963,
+        "predicted": 0.18718,
+        "observed": 0.20606,
+        "ece10": 0.04262
+      }
+    }
+  },
+  "folds": [
+    {
+      "gw": 9,
+      "train": [
+        6,
+        7,
+        8
+      ],
+      "snapshot": "a318ecce50851d9d6e46ea2aae676dd48f1a6bcc2ca24681a0a6feed1fb4298c",
+      "outcome": "ac1022e911953e6879250424fcb80e83a9242c5675bb563b1020b62027be4eed",
+      "rmse": {
+        "projection": 1.8496,
+        "poisson": 1.8834,
+        "events": 1.8577
+      },
+      "minutes_mae": 12.705
+    },
+    {
+      "gw": 10,
+      "train": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "snapshot": "c6be1d9e9c859c88ea6a988a56a0d3c4cce99e6a98dc753836655b0c1b674220",
+      "outcome": "e3f37319adcc635654e281a79d327f87c04a45e084c33b0be6dfbee31a60c5a1",
+      "rmse": {
+        "projection": 2.0251,
+        "poisson": 2.0548,
+        "events": 2.0928
+      },
+      "minutes_mae": 12.437
+    },
+    {
+      "gw": 11,
+      "train": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "snapshot": "a60feb06fab880f4dbe91471c7f2320954f899061903a664c5cd9a27f66ef518",
+      "outcome": "1b5aad9dafc66f0e86543d69ab484e7a9b296ede5b178b580b07d97e59fbe633",
+      "rmse": {
+        "projection": 2.2501,
+        "poisson": 2.2574,
+        "events": 2.2236
+      },
+      "minutes_mae": 13.651
+    },
+    {
+      "gw": 12,
+      "train": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "snapshot": "020bcff64688af42d7669dc9e7e8cd3be2d0ec8b064aa71f6505bf4944581b36",
+      "outcome": "d298f46cd0864091776ee84963e52ded8dacb5f54bd6ab80d13654d7629fad61",
+      "rmse": {
+        "projection": 2.17,
+        "poisson": 2.1906,
+        "events": 2.1877
+      },
+      "minutes_mae": 12.786
+    },
+    {
+      "gw": 13,
+      "train": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "snapshot": "fef0e3a9d300b880c17dd8e2e523bdef7ee4e98496ad73706203dc6e23a2a13a",
+      "outcome": "914e0768ce527b2e39ba273a742f0981cbcbf28830aefc905875c051b913e147",
+      "rmse": {
+        "projection": 1.9216,
+        "poisson": 1.9216,
+        "events": 1.8347
+      },
+      "minutes_mae": 13.435
+    },
+    {
+      "gw": 14,
+      "train": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "snapshot": "ce1090b825bced9f08b551868552b39af2dc923733a811aea3cd621bad55863a",
+      "outcome": "6c304abd36092b276c03a24b0c4a0731ac7df7deba88737db7164eb731813b1d",
+      "rmse": {
+        "projection": 2.1436,
+        "poisson": 2.1623,
+        "events": 2.1396
+      },
+      "minutes_mae": 12.649
+    },
+    {
+      "gw": 15,
+      "train": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "snapshot": "bc83295b938e0ea6de94a6b9b9003f41275abf9e612810faa92e285beb42af1e",
+      "outcome": "1278a780eed551d792160327504047ebf94f2b90c6ee695d2040d48a7d95a4e8",
+      "rmse": {
+        "projection": 2.1706,
+        "poisson": 2.242,
+        "events": 2.2275
+      },
+      "minutes_mae": 12.751
+    }
+  ],
+  "overall": {
+    "base": {
+      "minutes_mae": 12.922,
+      "start": {
+        "n": 4716,
+        "brier": 0.08847,
+        "predicted": 0.30522,
+        "observed": 0.32655,
+        "ece10": 0.02412
+      },
+      "sub": {
+        "n": 4716,
+        "brier": 0.09049,
+        "predicted": 0.11651,
+        "observed": 0.13253,
+        "ece10": 0.01767
+      },
+      "sixty": {
+        "n": 4716,
+        "brier": 0.09172,
+        "predicted": 0.28234,
+        "observed": 0.30386,
+        "ece10": 0.02331
+      },
+      "congestion": {
+        "start": {
+          "n": 1085,
+          "brier": 0.09137,
+          "predicted": 0.28985,
+          "observed": 0.32442,
+          "ece10": 0.03617
+        }
+      },
+      "injury": {
+        "start": {
+          "n": 596,
+          "brier": 0.03586,
+          "predicted": 0.06665,
+          "observed": 0.05872,
+          "ece10": 0.01149
+        },
+        "sub": {
+          "n": 596,
+          "brier": 0.04821,
+          "predicted": 0.02078,
+          "observed": 0.05369,
+          "ece10": 0.03803
+        }
+      },
+      "rotation": {
+        "start": {
+          "n": 1358,
+          "brier": 0.11517,
+          "predicted": 0.77584,
+          "observed": 0.78424,
+          "ece10": 0.02217
+        }
+      }
+    },
+    "fitted": {
+      "start": {
+        "n": 4716,
+        "brier": 0.08294,
+        "predicted": 0.33384,
+        "observed": 0.32655,
+        "ece10": 0.01746
+      },
+      "sub": {
+        "n": 4716,
+        "brier": 0.0876,
+        "predicted": 0.13091,
+        "observed": 0.13253,
+        "ece10": 0.01636
+      },
+      "sixty": {
+        "n": 4716,
+        "brier": 0.08947,
+        "predicted": 0.31258,
+        "observed": 0.30386,
+        "ece10": 0.01448
+      },
+      "goal": {
+        "n": 4716,
+        "brier": 0.03116,
+        "predicted": 0.03441,
+        "observed": 0.03562,
+        "ece10": 0.00306
+      },
+      "assist": {
+        "n": 4716,
+        "brier": 0.0313,
+        "predicted": 0.03299,
+        "observed": 0.0335,
+        "ece10": 0.00346
+      },
+      "clean": {
+        "n": 4716,
+        "brier": 0.0785,
+        "predicted": 0.10217,
+        "observed": 0.09394,
+        "ece10": 0.02234
+      },
+      "defensive": {
+        "n": 4716,
+        "brier": 0.04558,
+        "predicted": 0.06261,
+        "observed": 0.05683,
+        "ece10": 0.00694
+      },
+      "minutes_mae": 12.916,
+      "minutes_no_prior_mae": 13.144,
+      "congestion": {
+        "start": {
+          "n": 1085,
+          "brier": 0.08511,
+          "predicted": 0.32769,
+          "observed": 0.32442,
+          "ece10": 0.02681
+        }
+      },
+      "injury": {
+        "start": {
+          "n": 596,
+          "brier": 0.03447,
+          "predicted": 0.06043,
+          "observed": 0.05872,
+          "ece10": 0.01591
+        },
+        "sub": {
+          "n": 596,
+          "brier": 0.04413,
+          "predicted": 0.06446,
+          "observed": 0.05369,
+          "ece10": 0.0302
+        }
+      },
+      "rotation": {
+        "start": {
+          "n": 1358,
+          "brier": 0.10822,
+          "predicted": 0.78904,
+          "observed": 0.78424,
+          "ece10": 0.0255
+        }
+      },
+      "defenders": {
+        "defensive": {
+          "n": 1533,
+          "brier": 0.0865,
+          "predicted": 0.12384,
+          "observed": 0.1122,
+          "ece10": 0.02041
+        }
+      },
+      "midfielders": {
+        "defensive": {
+          "n": 2101,
+          "brier": 0.03916,
+          "predicted": 0.04885,
+          "observed": 0.04569,
+          "ece10": 0.00509
+        }
+      },
+      "forwards": {
+        "defensive": {
+          "n": 553,
+          "brier": 0.00013,
+          "predicted": 0.00507,
+          "observed": 0.0,
+          "ece10": 0.00507
+        }
+      }
+    }
+  },
+  "last_week": {
+    "base": {
+      "minutes_mae": 12.699,
+      "start": {
+        "n": 679,
+        "brier": 0.08222,
+        "predicted": 0.30199,
+        "observed": 0.32401,
+        "ece10": 0.0255
+      },
+      "sub": {
+        "n": 679,
+        "brier": 0.08442,
+        "predicted": 0.11841,
+        "observed": 0.12224,
+        "ece10": 0.02126
+      },
+      "sixty": {
+        "n": 679,
+        "brier": 0.08333,
+        "predicted": 0.27982,
+        "observed": 0.30339,
+        "ece10": 0.02662
+      },
+      "injury": {
+        "start": {
+          "n": 90,
+          "brier": 0.02857,
+          "predicted": 0.05804,
+          "observed": 0.02222,
+          "ece10": 0.04333
+        },
+        "sub": {
+          "n": 90,
+          "brier": 0.05939,
+          "predicted": 0.02616,
+          "observed": 0.06667,
+          "ece10": 0.05922
+        }
+      },
+      "rotation": {
+        "start": {
+          "n": 182,
+          "brier": 0.0892,
+          "predicted": 0.76123,
+          "observed": 0.78022,
+          "ece10": 0.02917
+        }
+      }
+    },
+    "fitted": {
+      "start": {
+        "n": 679,
+        "brier": 0.08111,
+        "predicted": 0.32905,
+        "observed": 0.32401,
+        "ece10": 0.03338
+      },
+      "sub": {
+        "n": 679,
+        "brier": 0.07962,
+        "predicted": 0.12936,
+        "observed": 0.12224,
+        "ece10": 0.03303
+      },
+      "sixty": {
+        "n": 679,
+        "brier": 0.08463,
+        "predicted": 0.30323,
+        "observed": 0.30339,
+        "ece10": 0.01618
+      },
+      "goal": {
+        "n": 679,
+        "brier": 0.03027,
+        "predicted": 0.03499,
+        "observed": 0.03682,
+        "ece10": 0.01629
+      },
+      "assist": {
+        "n": 679,
+        "brier": 0.03552,
+        "predicted": 0.03291,
+        "observed": 0.03829,
+        "ece10": 0.00993
+      },
+      "clean": {
+        "n": 679,
+        "brier": 0.07978,
+        "predicted": 0.08886,
+        "observed": 0.09426,
+        "ece10": 0.02917
+      },
+      "defensive": {
+        "n": 679,
+        "brier": 0.04477,
+        "predicted": 0.05646,
+        "observed": 0.05891,
+        "ece10": 0.00461
+      },
+      "minutes_mae": 12.751,
+      "minutes_no_prior_mae": 12.848,
+      "injury": {
+        "start": {
+          "n": 90,
+          "brier": 0.02846,
+          "predicted": 0.05771,
+          "observed": 0.02222,
+          "ece10": 0.04471
+        },
+        "sub": {
+          "n": 90,
+          "brier": 0.046,
+          "predicted": 0.06494,
+          "observed": 0.06667,
+          "ece10": 0.05997
+        }
+      },
+      "rotation": {
+        "start": {
+          "n": 182,
+          "brier": 0.09105,
+          "predicted": 0.7732,
+          "observed": 0.78022,
+          "ece10": 0.04625
+        }
+      },
+      "defenders": {
+        "defensive": {
+          "n": 221,
+          "brier": 0.08176,
+          "predicted": 0.11283,
+          "observed": 0.11312,
+          "ece10": 0.00826
+        }
+      },
+      "midfielders": {
+        "defensive": {
+          "n": 302,
+          "brier": 0.04082,
+          "predicted": 0.0436,
+          "observed": 0.04967,
+          "ece10": 0.00748
+        }
+      },
+      "forwards": {
+        "defensive": {
+          "n": 79,
+          "brier": 3e-05,
+          "predicted": 0.00292,
+          "observed": 0.0,
+          "ece10": 0.00292
+        }
+      }
+    }
+  },
+  "moves": {
+    "projection": {
+      "n": 280,
+      "projected": 4.103,
+      "realised": 3.011,
+      "bias": 1.093,
+      "mae": 5.85,
+      "losses": 85,
+      "ties": 24,
+      "wins": 171,
+      "projected_nonpositive": 20,
+      "conditional_realised": 2.957
+    },
+    "poisson": {
+      "n": 280,
+      "projected": 2.23,
+      "realised": 2.821,
+      "bias": -0.591,
+      "mae": 5.24,
+      "losses": 87,
+      "ties": 25,
+      "wins": 168,
+      "projected_nonpositive": 37,
+      "conditional_realised": 2.886
+    },
+    "events": {
+      "n": 280,
+      "projected": 3.056,
+      "realised": 0.689,
+      "bias": 2.367,
+      "mae": 6.03,
+      "losses": 119,
+      "ties": 30,
+      "wins": 131,
+      "projected_nonpositive": 42,
+      "conditional_realised": 0.907
+    }
+  }
+}

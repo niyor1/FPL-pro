@@ -11,15 +11,20 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.core import CFG, DATA, OUT, index, read, require, save
-from src.forecast.model import appearance, scores
+from src.backtesting.decisions import compare_move, plan, summarize
+from src.core import CFG, DATA, OUT, digest, index, read, require, save
+from src.forecast.model import appearance, project, scores
+from src.forecast.poisson import expected
+from src.forecast.rolling import build, vector
 from src.generation.scenarios import sample
 from src.ingest.run import history, load
 from src.optimiser.rules import available, rank
+from src.tracking import experiment
 
 
-def features(s, h):
-    """Only the frozen snapshot enters this function."""
+def features(s, h, rolling=None):
+    """Use the frozen snapshot and results for strictly earlier completed fixtures."""
+    rolling = build(s, h) if rolling is None else rolling
     projected = scores(s, h)
     fixtures = defaultdict(list)
     for f in s["fixtures"]:
@@ -46,17 +51,18 @@ def features(s, h):
                 len(fs),
                 sum(fs),
                 projected[p["id"]],
+                *vector(rolling[p["id"]]),
             ]
         )
     return np.asarray(x, dtype=float)
 
 
-def frame(snapshot, results, h):
+def frame(snapshot, results, h, rolling=None):
     ids = [p["id"] for p in snapshot["players"]]
     weeks = range(snapshot["gw"], snapshot["gw"] + h)
     require(all(i in results[g] for i in ids for g in weeks), "Missing player outcome")
     y = np.asarray([sum(results[g][i] for g in weeks) for i in ids])
-    return features(snapshot, h), y, dict(zip(ids, y.tolist()))
+    return features(snapshot, h, rolling), y, dict(zip(ids, y.tolist()))
 
 
 def regress(train, x, ids):
@@ -71,17 +77,29 @@ def regress(train, x, ids):
             random_state=CFG["seed"],
         ),
     }
-    return {
-        k: dict(zip(ids, model.fit(previous_x, previous_y).predict(x).tolist()))
-        for k, model in models.items()
+    predicted = {
+        k: model.fit(previous_x, previous_y).predict(x) for k, model in models.items()
     }
+    position = predicted["ridge"].copy()
+    for col in range(4):
+        past = previous_x[:, col] == 1
+        active = x[:, col] == 1
+        if past.sum() >= 30 and active.any():
+            model = make_pipeline(StandardScaler(), Ridge(alpha=30))
+            position[active] = model.fit(previous_x[past], previous_y[past]).predict(
+                x[active]
+            )
+    predicted["position_ridge"] = position
+    predicted["ensemble"] = np.mean(list(predicted.values()), axis=0)
+    return {k: dict(zip(ids, v.tolist(), strict=True)) for k, v in predicted.items()}
 
 
-def replay(season, h, count):
+def replay(season, h, count, *, through=None):
     paths = history(season)
     results = {
         int(p.stem): {r["id"]: r["stats"]["total_points"] for r in read(p)["players"]}
         for p in (DATA / "raw" / str(season) / "results").glob("*.json")
+        if through is None or int(p.stem) <= through
     }
     frames = {}
     report = []
@@ -90,7 +108,8 @@ def replay(season, h, count):
             continue
         s = load(path)
         players = index(s["players"])
-        x, y, actual = frame(s, results, h)
+        rolling = build(s, h)
+        x, y, actual = frame(s, results, h, rolling)
         # Train only on targets completed strictly before this decision.
         unfinished = {f["event"] for f in s["fixtures"] if not f["finished"]}
         train = [
@@ -103,6 +122,7 @@ def replay(season, h, count):
             continue
         methods = {
             "projection": scores(s, h),
+            "poisson": {i: expected(p, rolling[i]) for i, p in players.items()},
             "form": scores(s, h, "form"),
             "total_points": scores(s, h, "total_points"),
         }
@@ -117,6 +137,8 @@ def replay(season, h, count):
             for m, pred in methods.items()
             if m not in ("total_points", "form")
         }
+        weekly = project(s, h)
+        constant = project(s, h, policy="constant")
         picks = []
         for n in range(count):
             squad, out = sample(players, Random(f"{season}-{gw}-{n}"), n % 4 + 1)
@@ -136,11 +158,22 @@ def replay(season, h, count):
                 )["id"]
 
             selected = {method: choose(pred) for method, pred in methods.items()}
+            ids = {p["id"] for p in squad["picks"]}
+            hold = plan(players, ids, weekly)
+            by_id = {
+                i: compare_move(players, squad, out, i, weekly, results, hold)
+                for i in set(selected.values())
+            }
+            previous = compare_move(
+                players, squad, out, selected["projection"], constant, results
+            )
             picks.append(
                 dict(
                     out=out,
                     squad=squad,
                     selected=selected,
+                    decisions=by_id,
+                    constant_availability=previous,
                     points={m: actual[i] for m, i in selected.items()},
                 )
             )
@@ -152,6 +185,7 @@ def replay(season, h, count):
                 snapshot=s["raw_sha256"],
                 train=train,
                 rmse=loss,
+                boosted=methods["boosted"],
                 realised={m: mean(r["points"][m] for r in picks) for m in methods},
                 unique={m: len({r["selected"][m] for r in picks}) for m in methods},
                 picks=picks,
@@ -162,6 +196,14 @@ def replay(season, h, count):
         k: {m: round(mean(r[k][m] for r in report), 3) for m in report[0][k]}
         for k in ("rmse", "realised")
     }
+    all_picks = [p for r in report for p in r["picks"]]
+    summary["net_gain"] = {
+        method: summarize([p["decisions"][p["selected"][method]] for p in all_picks])
+        for method in report[0]["realised"]
+    }
+    summary["constant_availability"] = summarize(
+        [p["constant_availability"] for p in all_picks]
+    )
     summary.update(
         weeks=[r["gw"] for r in report], scenarios=sum(len(r["picks"]) for r in report)
     )
@@ -174,6 +216,14 @@ if __name__ == "__main__":
     parser.add_argument("--count", type=int, default=40)
     parser.add_argument("--horizon", type=int, choices=range(1, 5), default=1)
     args = parser.parse_args()
-    result = replay(args.season, args.horizon, args.count)
+    with experiment(
+        "replay", season=args.season, horizon=args.horizon, count=args.count
+    ) as run:
+        result = replay(args.season, args.horizon, args.count)
+        run.update(
+            metrics=result["summary"],
+            snapshots=[f["snapshot"] for f in result["folds"]],
+            outcome_hash=digest([r["picks"] for r in result["folds"]]),
+        )
     save(OUT / f"replay-{args.season}-{args.horizon}.json", result)
     print(result["summary"])

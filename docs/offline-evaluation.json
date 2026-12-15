@@ -1,0 +1,565 @@
+{
+  "comparisons": {
+    "draws": 5000,
+    "seed": 42,
+    "train": {
+      "n": 500,
+      "unique_prompts": 500,
+      "duplicated_prompts": 0,
+      "distinct_players": 50,
+      "distinct_unordered_pairs": 67,
+      "largest_pair_count": 62,
+      "by_week": {
+        "6": 182,
+        "8": 114,
+        "7": 137,
+        "9": 67
+      }
+    },
+    "validation": {
+      "n": 50,
+      "unique_prompts": 50,
+      "duplicated_prompts": 0,
+      "distinct_players": 22,
+      "distinct_unordered_pairs": 20,
+      "largest_pair_count": 8,
+      "by_week": {
+        "10": 50
+      },
+      "shared_prompts": 0,
+      "unseen_pair_cases": 28,
+      "both_unseen_cases": 3,
+      "one_unseen_cases": 13
+    },
+    "labels": {
+      "rule": {
+        "bank": 316,
+        "form": 15,
+        "xg": 60,
+        "points": 35,
+        "projection": 74
+      },
+      "teacher": {
+        "bank": 230,
+        "form": 38,
+        "xg": 9,
+        "points": 149,
+        "projection": 74
+      },
+      "stable": {
+        "bank": 271,
+        "form": 16,
+        "xg": 0,
+        "points": 139,
+        "projection": 74
+      },
+      "balanced": {
+        "bank": 189,
+        "form": 53,
+        "xg": 28,
+        "points": 156,
+        "projection": 74
+      }
+    },
+    "gw14_15": {
+      "coverage": {
+        "n": 100,
+        "unique_prompts": 100,
+        "duplicated_prompts": 0,
+        "distinct_players": 34,
+        "distinct_unordered_pairs": 29,
+        "largest_pair_count": 19,
+        "by_week": {
+          "14": 50,
+          "15": 50
+        },
+        "shared_prompts": 0,
+        "unseen_pair_cases": 64,
+        "both_unseen_cases": 10,
+        "one_unseen_cases": 32
+      },
+      "order_checked": 100,
+      "multiple": 47,
+      "python_supported": 100,
+      "models": {
+        "student": {
+          "raw": {
+            "estimate": 0.52,
+            "groups": 29,
+            "interval95": [
+              0.2817,
+              0.7661
+            ]
+          },
+          "supported": 52,
+          "both_unseen_supported": 5,
+          "multiple_supported": 35,
+          "rule_fallbacks": 12,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": -0.31,
+            "groups": 29,
+            "interval95": [
+              -0.4653,
+              -0.1356
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": -0.234,
+            "groups": 15,
+            "interval95": [
+              -0.5,
+              -0.037
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": -0.199
+        },
+        "rule-tradeoff": {
+          "raw": {
+            "estimate": 0.83,
+            "groups": 29,
+            "interval95": [
+              0.7065,
+              0.9394
+            ]
+          },
+          "supported": 83,
+          "both_unseen_supported": 9,
+          "multiple_supported": 46,
+          "rule_fallbacks": 1,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": 0.0,
+            "groups": 29,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": 0.0,
+            "groups": 15,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": 0.0
+        },
+        "teacher-tradeoff": {
+          "raw": {
+            "estimate": 0.88,
+            "groups": 29,
+            "interval95": [
+              0.7339,
+              0.9636
+            ]
+          },
+          "supported": 88,
+          "both_unseen_supported": 9,
+          "multiple_supported": 44,
+          "rule_fallbacks": 3,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": 0.05,
+            "groups": 29,
+            "interval95": [
+              -0.1358,
+              0.2222
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": -0.0426,
+            "groups": 15,
+            "interval95": [
+              -0.1233,
+              0.0606
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": 0.0339
+        },
+        "stable-tradeoff": {
+          "raw": {
+            "estimate": 0.91,
+            "groups": 29,
+            "interval95": [
+              0.7571,
+              0.9866
+            ]
+          },
+          "supported": 91,
+          "both_unseen_supported": 9,
+          "multiple_supported": 46,
+          "rule_fallbacks": 1,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": 0.08,
+            "groups": 29,
+            "interval95": [
+              -0.1084,
+              0.2308
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": 0.0,
+            "groups": 15,
+            "interval95": [
+              -0.0741,
+              0.0656
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": 0.0415
+        }
+      }
+    },
+    "gw16": {
+      "coverage": {
+        "n": 100,
+        "unique_prompts": 100,
+        "duplicated_prompts": 0,
+        "distinct_players": 37,
+        "distinct_unordered_pairs": 35,
+        "largest_pair_count": 17,
+        "by_week": {
+          "16": 100
+        },
+        "shared_prompts": 0,
+        "unseen_pair_cases": 71,
+        "both_unseen_cases": 3,
+        "one_unseen_cases": 56
+      },
+      "order_checked": 100,
+      "multiple": 41,
+      "python_supported": 100,
+      "models": {
+        "student": {
+          "raw": {
+            "estimate": 0.81,
+            "groups": 35,
+            "interval95": [
+              0.6737,
+              0.92
+            ]
+          },
+          "supported": 81,
+          "both_unseen_supported": 3,
+          "multiple_supported": 34,
+          "rule_fallbacks": 7,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": -0.05,
+            "groups": 35,
+            "interval95": [
+              -0.1975,
+              0.0781
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": -0.1707,
+            "groups": 20,
+            "interval95": [
+              -0.3714,
+              -0.0294
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": -0.1262
+        },
+        "rule-tradeoff": {
+          "raw": {
+            "estimate": 0.86,
+            "groups": 35,
+            "interval95": [
+              0.6913,
+              0.9821
+            ]
+          },
+          "supported": 86,
+          "both_unseen_supported": 3,
+          "multiple_supported": 41,
+          "rule_fallbacks": 0,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": 0.0,
+            "groups": 35,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": 0.0,
+            "groups": 20,
+            "interval95": [
+              0.0,
+              0.0
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": 0.0
+        },
+        "teacher-tradeoff": {
+          "raw": {
+            "estimate": 0.65,
+            "groups": 35,
+            "interval95": [
+              0.4123,
+              0.8654
+            ]
+          },
+          "supported": 65,
+          "both_unseen_supported": 1,
+          "multiple_supported": 31,
+          "rule_fallbacks": 10,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": -0.21,
+            "groups": 35,
+            "interval95": [
+              -0.5413,
+              0.1455
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": -0.2439,
+            "groups": 20,
+            "interval95": [
+              -0.4419,
+              -0.1026
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": -0.2024
+        },
+        "stable-tradeoff": {
+          "raw": {
+            "estimate": 0.94,
+            "groups": 35,
+            "interval95": [
+              0.8785,
+              1.0
+            ]
+          },
+          "supported": 94,
+          "both_unseen_supported": 3,
+          "multiple_supported": 38,
+          "rule_fallbacks": 3,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": 0.08,
+            "groups": 35,
+            "interval95": [
+              -0.0769,
+              0.2818
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": -0.0732,
+            "groups": 20,
+            "interval95": [
+              -0.2069,
+              0.0
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": 0.0497
+        },
+        "balanced-tradeoff": {
+          "raw": {
+            "estimate": 0.6,
+            "groups": 35,
+            "interval95": [
+              0.3656,
+              0.8242
+            ]
+          },
+          "supported": 60,
+          "both_unseen_supported": 1,
+          "multiple_supported": 28,
+          "rule_fallbacks": 13,
+          "verified_supported": 100,
+          "difference_vs_rule_adapter": {
+            "estimate": -0.26,
+            "groups": 35,
+            "interval95": [
+              -0.5895,
+              0.1
+            ]
+          },
+          "multiple_difference_vs_rule_adapter": {
+            "estimate": -0.3171,
+            "groups": 20,
+            "interval95": [
+              -0.5333,
+              -0.1551
+            ]
+          },
+          "equal_pair_difference_vs_rule_adapter": -0.2652
+        }
+      }
+    }
+  },
+  "reserve": {
+    "snapshot": "578aff1690c7693fd6552f06238b3e9c7fdf8f43ef668afa08c855f454827715",
+    "final_protocol": {
+      "season": 2026,
+      "weeks": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "seeds": [
+        6197,
+        7901,
+        8971,
+        9463
+      ],
+      "cases_per_week": 25,
+      "snapshot": "last verified capture before each deadline",
+      "adapters": [
+        "stable-tradeoff",
+        "rule-tradeoff"
+      ],
+      "primary": "paired difference in supported raw metric selections",
+      "secondary": "supported selections on multiple-option prompts and fallback counts",
+      "group_by": "unordered player pair"
+    },
+    "excluded": 131,
+    "n": 100,
+    "distinct_players": 200,
+    "seeds": {
+      "811": 20,
+      "1601": 20,
+      "2683": 20,
+      "3761": 20,
+      "4813": 20
+    },
+    "sha256": "7a9280b343cf8f14421b04df220fa79c022d8cfcfcf8f59ac4bc12ded9a63b2f",
+    "prompt_hash": "d701a9bfbaebbc519591b88f519c3c79ed7db0312e7c71c0117e5e0c8f19910f",
+    "multiple": 16
+  },
+  "league": {
+    "season": 2026,
+    "weeks": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "seeds": [
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "snapshots": {
+      "6": "e9ad35a8a321751e48d4374ed64859cb7e23636575cc71fbd2f93cc1c2085140",
+      "7": "d07e45b277107600edb502d4d9e1ea83a77d918eb6b553c39ae36145b1cbdf1d",
+      "8": "7157a30396b535b6c7518b9ffc6b57865dfb02d977ce3928af864e451179d97f",
+      "9": "a318ecce50851d9d6e46ea2aae676dd48f1a6bcc2ca24681a0a6feed1fb4298c",
+      "10": "c6be1d9e9c859c88ea6a988a56a0d3c4cce99e6a98dc753836655b0c1b674220",
+      "11": "a60feb06fab880f4dbe91471c7f2320954f899061903a664c5cd9a27f66ef518",
+      "12": "020bcff64688af42d7669dc9e7e8cd3be2d0ec8b064aa71f6505bf4944581b36",
+      "13": "fef0e3a9d300b880c17dd8e2e523bdef7ee4e98496ad73706203dc6e23a2a13a",
+      "14": "ce1090b825bced9f08b551868552b39af2dc923733a811aea3cd621bad55863a"
+    },
+    "outcome_hash": "9ffe2b32a90e24a8c8e2b81a18716709478d49fc6fba8f4a222eae27f9ed581e",
+    "runs_hash": "e5171b2578aec9cbe3df10f3c719bcb7081b15e7554431672b3a5ce68f5537db",
+    "policies": {
+      "total_points": {
+        "means": {
+          "points": 394.58,
+          "hold": 295,
+          "gain": 99.58,
+          "captain_bonus": 37.58,
+          "immediate_gain": 31.25
+        },
+        "points_range": [
+          349,
+          452
+        ],
+        "beat_hold": 24,
+        "transfers": {
+          "transfers": 216,
+          "wins": 157,
+          "draws": 20,
+          "losses": 39
+        },
+        "ahead_of": {
+          "form": 18,
+          "projection": 8
+        }
+      },
+      "form": {
+        "means": {
+          "points": 381.04,
+          "hold": 289.67,
+          "gain": 91.38,
+          "captain_bonus": 47.75,
+          "immediate_gain": 32.46
+        },
+        "points_range": [
+          337,
+          456
+        ],
+        "beat_hold": 24,
+        "transfers": {
+          "transfers": 216,
+          "wins": 150,
+          "draws": 18,
+          "losses": 48
+        },
+        "ahead_of": {
+          "total_points": 6,
+          "projection": 2
+        }
+      },
+      "projection": {
+        "means": {
+          "points": 403.62,
+          "hold": 302.21,
+          "gain": 101.42,
+          "captain_bonus": 46.46,
+          "immediate_gain": 48.17
+        },
+        "points_range": [
+          352,
+          439
+        ],
+        "beat_hold": 24,
+        "transfers": {
+          "transfers": 216,
+          "wins": 165,
+          "draws": 8,
+          "losses": 43
+        },
+        "ahead_of": {
+          "total_points": 16,
+          "form": 22
+        }
+      }
+    }
+  }
+}

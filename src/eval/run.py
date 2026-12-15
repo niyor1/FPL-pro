@@ -5,14 +5,21 @@ import json
 import time
 from pathlib import Path
 
-from src.core import CFG, OUT, digest, encode, require, save
+from src.core import OUT, digest, encode, require, save
 from src.generation.scenarios import cases
-from src.inference.models import MLX, Ollama
+from src.inference.factory import engine
+from src.tracking import experiment
 from src.validation.claims import assess, prompt, summary
 from src.validation.explanation import reference
 
 
 def evaluate(model, items, mode, path):
+    identity = model.identity if model else {"model": "template"}
+    with experiment("evaluate", model=identity, mode=mode, log=str(path)) as run:
+        return _evaluate(model, items, mode, path, run, identity)
+
+
+def _evaluate(model, items, mode, path, run, identity):
     path = Path(path)
     path.parent.mkdir(exist_ok=True, parents=True)
     old = {}
@@ -28,7 +35,7 @@ def evaluate(model, items, mode, path):
     with path.open("a") as f:
         for c in items:
             text = prompt(c, mode)
-            identity = model.identity if model else {"model": "template"}
+
             key = digest([identity, c, text])
             if key in old:
                 row = old[key]
@@ -56,6 +63,12 @@ def evaluate(model, items, mode, path):
             rows.append(row)
             if len(rows) % 10 == 0:
                 print(len(rows), summary(rows), flush=True)
+    require(rows, "No evaluation inputs")
+    run.update(
+        input_hash=digest([row["case"] for row in rows]),
+        cached=sum(row["key"] in old for row in rows),
+        metrics=summary(rows),
+    )
     report = dict(
         identity=identity,
         mode=mode,
@@ -65,14 +78,6 @@ def evaluate(model, items, mode, path):
     save(path.with_suffix(".summary.json"), report)
     print(report["metrics"], flush=True)
     return rows
-
-
-def engine(name, adapter=None):
-    if name == "template":
-        return None
-    if name == "mlx":
-        return MLX(adapter)
-    return Ollama(CFG["teacher" if name == "teacher" else "baseline"], name != "raw")
 
 
 def main():

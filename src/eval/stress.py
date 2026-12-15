@@ -4,8 +4,9 @@ import argparse
 from pathlib import Path
 
 from src.core import OUT, require, save
-from src.eval.run import engine, evaluate
+from src.eval.run import evaluate
 from src.generation.scenarios import cases
+from src.inference.factory import engine
 
 
 def variants(case):

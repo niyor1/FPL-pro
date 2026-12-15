@@ -8,7 +8,7 @@
 
 This separates three types of correctness. A legal move can be a poor forecast. A strong forecast can be explained with false claims. A good decision can have a bad outcome. Record all three separately.
 
-There are two useful experiments in the [original proposal](../README.md). For the advisor, test the complete system with Python calculating facts and validating the answer. For the learning experiment, let the 4B model emit the values itself and measure what LoRA changes. Keep results from the two experiments separate.
+There are two useful experiments in the original proposal. For the advisor, test the complete system with Python calculating facts and validating the answer. For the learning experiment, let the 4B model emit the values itself and measure what LoRA changes. Keep results from the two experiments separate.
 
 ## What to borrow
 

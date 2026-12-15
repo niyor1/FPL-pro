@@ -10,6 +10,8 @@ const node = (tag, text) => {
 let data,
   byId,
   revision = 0;
+const historyKey = () =>
+  data.demo ? "fpl-pro-demo-history-v1" : "fpl-pro-history-v1";
 const playerName = (id) =>
   byId[id].web_name + " · " + data.teams[byId[id].team];
 const names = (ids) => ids.map(playerName).join(", ");
@@ -17,6 +19,20 @@ const status = (message) => {
   $("status").textContent = message;
 };
 
+function setMode() {
+  const auto = $("mode").value === "auto";
+  $("controls").classList.toggle("automatic", auto);
+  $("modehint").textContent = auto
+    ? "The planner chooses transfers or holds for each gameweek. The transfer limit applies per week."
+    : "Choose a player to sell. The shortlist compares one replacement at a time.";
+  $("askbox").hidden = auto;
+  $("ask").disabled = auto;
+  $("submit").textContent = auto
+    ? "Find best plan ↗"
+    : "Compare replacements ↗";
+  for (const radio of $("squad").querySelectorAll("input[name=sell]"))
+    radio.disabled = auto;
+}
 function loadSquad(squad, kind) {
   if (
     (squad.season && squad.season !== data.season) ||
@@ -31,11 +47,29 @@ function loadSquad(squad, kind) {
   const picks = [...squad.picks].sort(
     (a, b) => byId[a.id].element_type - byId[b.id].element_type,
   );
+  $("mode").value = squad.mode === "manual" ? "manual" : "auto";
   $("ask").value = "";
+  const firstOfHalf = data.gw === 1 || data.gw === 20;
+  for (const input of document.querySelectorAll("#usedchips input")) {
+    input.disabled = firstOfHalf;
+    input.checked =
+      !firstOfHalf && (squad.used_this_half || []).includes(input.value);
+  }
+  $("priorfree").hidden = data.gw <= 2;
+  $("previousfree").checked = data.gw > 2 && squad.last_chip === "freehit";
   $("kind").textContent = kind;
   $("squad").replaceChildren();
   $("bank").value = (squad.bank / 10).toFixed(1);
-  $("free").value = squad.free_transfers;
+  const imported = kind === "PUBLIC PICKS";
+  $("free").value = squad.free_transfers ?? "";
+  $("confirm").hidden = !imported;
+  $("review").required = imported;
+  $("review").checked = false;
+  if (imported)
+    $("warning").textContent =
+      "GW " +
+      squad.source_gw +
+      " picks. Bank is historical. Current market prices are placeholders. Correct your sale values and enter your free transfers.";
   picks.forEach((p, i) => {
     const row = node("div");
     row.className = "squadrow";
@@ -71,51 +105,644 @@ function loadSquad(squad, kind) {
     row.append(radio, select, sale);
     $("squad").append(row);
   });
+  setMode();
   revision++;
   $("results").hidden = true;
-  if ($("controls").reportValidity()) run();
+  if (imported) {
+    status("Public squad loaded. Check your finances before comparing.");
+    $("free").focus();
+  } else if ($("controls").reportValidity()) run();
 }
 function readSquad() {
   const squad = {
     season: data.season,
+    mode: $("mode").value,
     bank: price($("bank").value),
     free_transfers: Number($("free").value),
     picks: [],
+    used_this_half: Array.from(
+      document.querySelectorAll("#usedchips input:checked"),
+      (x) => x.value,
+    ),
+    last_chip: $("previousfree").checked ? "freehit" : null,
   };
   for (const row of $("squad").children) {
     const [radio, select, sale] = row.children;
     const id = Number(select.value);
     squad.picks.push({ id, selling_price: price(sale.value) });
-    if (radio.checked) squad.out = id;
+    if (!radio.disabled && radio.checked) squad.out = id;
   }
   return squad;
 }
-function chart(r, tr) {
+function fixtures(id, gw) {
+  const club = byId[id].team;
+  return (
+    data.fixtures
+      .filter(
+        (f) => f.event === Number(gw) && [f.team_h, f.team_a].includes(club),
+      )
+      .map((f) => {
+        const home = f.team_h === club;
+        const opponent = data.teams[home ? f.team_a : f.team_h];
+        return (
+          opponent +
+          " " +
+          (home ? "(H)" : "(A)") +
+          " · " +
+          (home ? f.team_h_difficulty : f.team_a_difficulty)
+        );
+      })
+      .join(" / ") || "Blank"
+  );
+}
+function chart(r, tr, result) {
   for (const line of $("rows").children)
     line.classList.toggle("active", line === tr);
   const box = $("chart");
-  box.replaceChildren(node("b", playerName(r.id) + " · projected points"));
+  box.replaceChildren(
+    node("b", playerName(result.out) + " → " + playerName(r.id)),
+  );
+  box.append(
+    node(
+      "p",
+      "Fixture · difficulty, then forecast points. A higher difficulty means a tougher opponent.",
+    ),
+  );
+  const table = node("table"),
+    head = node("tr");
+  for (const label of ["GW", byId[result.out].web_name, r.name])
+    head.append(node("th", label));
+  table.append(head);
+  const ceiling = Math.max(
+    10,
+    ...Object.values(r.weekly),
+    ...Object.values(result.outgoing_weekly),
+  );
   for (const [gw, points] of Object.entries(r.weekly)) {
-    const row = node("div"),
-      bar = node("meter");
-    bar.max = Math.max(10, ...Object.values(r.weekly));
-    bar.value = Math.max(0, points);
-    bar.setAttribute("aria-label", "GW" + gw + " projected points");
-    row.append(node("span", "GW " + gw), bar, node("span", points.toFixed(2)));
-    box.append(row);
+    const row = node("tr");
+    row.append(node("td", gw));
+    for (const [id, value] of [
+      [result.out, result.outgoing_weekly[gw]],
+      [r.id, points],
+    ]) {
+      const cell = node("td", fixtures(id, gw) + " · " + value.toFixed(2)),
+        bar = node("meter");
+      bar.max = ceiling;
+      bar.value = Math.max(0, value);
+      bar.setAttribute("aria-label", playerName(id) + " GW" + gw);
+      cell.append(bar);
+      row.append(cell);
+    }
+    table.append(row);
+  }
+  const scroll = node("section");
+  scroll.className = "scroller";
+  scroll.append(table);
+  box.append(scroll);
+  const details = node("details");
+  details.id = "minutes";
+  details.append(node("summary", "Expected minutes and recent form"));
+  details.append(
+    node(
+      "p",
+      "Experimental estimates by fixture. Rates use up to five recent single-fixture weeks. Non-penalty xG uses FPL Core Insights and may differ from FPL xG. A dash means insufficient data.",
+    ),
+  );
+  for (const [id, profile] of [
+    [result.out, result.outgoing_profile],
+    [r.id, r.profile],
+  ]) {
+    const rate = (value) => (value == null ? "—" : value.toFixed(2));
+    details.append(
+      node(
+        "b",
+        playerName(id) +
+          " · xG/90 " +
+          rate(profile.xg90) +
+          " · xA/90 " +
+          rate(profile.xa90) +
+          " · Non-penalty xG/90 " +
+          rate(profile.npxg90),
+      ),
+    );
+    const section = node("section"),
+      rows = node("table"),
+      header = node("tr");
+    section.className = "scroller";
+    for (const label of ["GW", "Fixture", "Mins", "Start", "Sub on", "60+"])
+      header.append(node("th", label));
+    rows.append(header);
+    for (const f of profile.fixtures) {
+      const line = node("tr");
+      for (const value of [
+        f.gw,
+        data.teams[f.opponent] + (f.home ? " (H)" : " (A)"),
+        Math.round(f.minutes),
+        ...[f.start, f.sub, f.sixty].map((v) => Math.round(v * 100) + "%"),
+      ])
+        line.append(node("td", value));
+      rows.append(line);
+    }
+    section.append(rows);
+    details.append(section);
+  }
+  box.append(details);
+}
+function lineupView(result) {
+  const { plan, hold } = result.comparison;
+  const owned = readSquad().picks.map((x) => x.id);
+  const totals = $("totals");
+  totals.replaceChildren();
+  for (const [label, b, a] of [
+    ["XI + captain", hold.net_points.toFixed(2), plan.net_points.toFixed(2)],
+    [
+      result.out === null ? "Bank after GW " + result.gw : "Bank",
+      money(hold.bank_after),
+      money(plan.bank_after),
+    ],
+    ["Total hits", hold.hit + " pts", plan.hit + " pts"],
+  ]) {
+    const tile = node("div", label);
+    tile.append(node("b", b + " → " + a));
+    totals.append(tile);
+  }
+  $("pitchgw").replaceChildren(
+    ...plan.weeks.map((w, i) => new Option("GW " + w.gw, i)),
+  );
+  let changed = true;
+  function paint() {
+    const chosen = changed ? plan : hold;
+    const gw = chosen.weeks[Number($("pitchgw").value)];
+    $("before").setAttribute("aria-pressed", String(!changed));
+    $("after").setAttribute("aria-pressed", String(changed));
+    const pitch = $("pitch");
+    pitch.replaceChildren();
+    for (const pos of [1, 2, 3, 4]) {
+      const line = node("div");
+      for (const id of gw.xi.filter((i) => byId[i].element_type === pos)) {
+        const player = node("div"),
+          name = node("strong", byId[id].web_name);
+        if ((gw.ins ?? chosen.ins).includes(id)) player.classList.add("new");
+        if (id === gw.captain) player.append(node("span", "C"));
+        player.append(name, node("small", data.teams[byId[id].team]));
+        player.title = playerName(id) + " · " + fixtures(id, gw.gw);
+        line.append(player);
+      }
+      pitch.append(line);
+    }
+    const bench =
+      gw.bench ??
+      owned
+        .filter((id) => !chosen.outs.includes(id))
+        .concat(chosen.ins)
+        .filter((id) => !gw.xi.includes(id));
+    $("benchplayers").textContent =
+      "Captain · " + playerName(gw.captain) + "   /   Bench · " + names(bench);
+  }
+  $("before").onclick = () => {
+    changed = false;
+    paint();
+  };
+  $("after").onclick = () => {
+    changed = true;
+    paint();
+  };
+  $("pitchgw").onchange = paint;
+  paint();
+}
+function remember() {
+  const key = historyKey();
+  try {
+    if ($("remember").checked)
+      localStorage.setItem(
+        key,
+        JSON.stringify([...$("past").children].map((p) => p.textContent)),
+      );
+    else localStorage.removeItem(key);
+  } catch {
+    $("remember").checked = false;
+    $("remember").disabled = true;
+    $("remember").title = "Browser storage unavailable";
   }
 }
+function setupFollowup(result) {
+  const rows = result.options.slice(0, 10),
+    best = rows[0],
+    answers = $("answers");
+  let focus = best;
+  const auto = result.out === null;
+  $("follow").hidden = !auto && !best;
+  $("manualhelp").hidden = auto;
+  $("autohelp").hidden = !auto;
+  $("follow").open = false;
+  answers.replaceChildren();
+  $("followtext").value = "";
+  function reply(question) {
+    const q = question.trim().replace(/\?+$/, "").trim().toLowerCase();
+    if (auto) {
+      const { plan, hold, gain } = result.comparison;
+      if (/^(bank|cost|how much is left)$/.test(q))
+        return (
+          "GW " +
+          result.gw +
+          " · " +
+          money(hold.bank_after) +
+          " starting bank + " +
+          money(result.sales) +
+          " from sales − " +
+          money(result.purchases) +
+          " for purchases leaves " +
+          money(plan.bank_after) +
+          "."
+        );
+      if (/^(hit|hits|worth a hit)$/.test(q))
+        return (
+          (gain + plan.hit).toFixed(2) +
+          " projected points gained before hits, minus " +
+          plan.hit +
+          " in hits gives " +
+          gain.toFixed(2) +
+          " net points."
+        );
+      if (/^(captain|captaincy|who should i captain)$/.test(q))
+        return plan.weeks
+          .map((w) => "GW " + w.gw + " · " + playerName(w.captain))
+          .join(" / ");
+      if (/^(should i hold|hold|what if i hold|gain|why|explain)$/.test(q))
+        return $("strategy").textContent;
+      return $("autohelp").textContent;
+    }
+    const target = q.match(/^(?:what about|why not|compare|how about) (.+)$/);
+    if (target) {
+      const name = target[1];
+      const found = /^(?:the )?runner[- ]up$/.test(name)
+        ? rows.slice(1, 2)
+        : rows.filter((r) =>
+            [r.name.toLowerCase(), String(r.id), "#" + r.id].includes(name),
+          );
+      if (found.length !== 1)
+        return "Choose a unique player from this shortlist. Use the #ID shown in the player list.";
+      focus = found[0];
+      if (focus.id === best.id) return result.explanation;
+      const margin = best.score - focus.score;
+      const lead =
+        margin > 0
+          ? " trails " +
+            playerName(best.id) +
+            " by " +
+            margin.toFixed(3) +
+            " projected points"
+          : " ties " +
+            playerName(best.id) +
+            " on projected points. Ties use form, remaining cash and player ID";
+      return (
+        playerName(focus.id) +
+        lead +
+        ". Buying " +
+        focus.name +
+        " leaves " +
+        money(focus.bank_after) +
+        " compared with " +
+        money(best.bank_after) +
+        " for " +
+        best.name +
+        "."
+      );
+    }
+    if (/^(?:should i hold|hold|what if i hold|gain|is it worth it)$/.test(q)) {
+      const gain = focus.gain;
+      return (
+        "Buying " +
+        playerName(focus.id) +
+        " changes the XI and captain total by " +
+        (gain > 0 ? "+" : "") +
+        gain.toFixed(2) +
+        " points over " +
+        result.horizon +
+        " GW after a " +
+        focus.hit +
+        "-point hit. " +
+        (gain > 0
+          ? "The projection favours the move."
+          : gain < 0
+            ? "The projection favours holding."
+            : "The forecast is tied. Holding saves the transfer.")
+      );
+    }
+    if (/^(?:bank|how much (?:is left|would i have left)|cost)$/.test(q))
+      return (
+        playerName(focus.id) +
+        " costs " +
+        money(focus.cost) +
+        " and leaves " +
+        money(focus.bank_after) +
+        " in the bank."
+      );
+    if (/^(?:why|why this (?:player|move)|explain)$/.test(q)) {
+      focus = best;
+      return result.explanation;
+    }
+    if (/^(?:minutes|expected minutes|will they play)$/.test(q))
+      return (
+        playerName(focus.id) +
+        " · " +
+        (focus.profile.fixtures
+          .map(
+            (f) =>
+              "GW " +
+              f.gw +
+              " vs " +
+              data.teams[f.opponent] +
+              " · " +
+              Math.round(f.minutes) +
+              " expected minutes",
+          )
+          .join(" / ") || "No scheduled fixtures in this window.") +
+        " · Experimental estimate"
+      );
+    const a = focus.scenario;
+    const first = "GW " + result.gw + " · " + playerName(focus.id) + " · ";
+    if (/^(?:hits?|cost of (?:a |the )?hit|worth a hit)$/.test(q))
+      return (
+        first +
+        (focus.gain + focus.hit).toFixed(2) +
+        " projected points vs holding before the hit over " +
+        result.horizon +
+        " GW. Deduct " +
+        focus.hit +
+        " points for a net change of " +
+        focus.gain.toFixed(2) +
+        "."
+      );
+    if (/^(?:captain|captaincy|who should i captain)$/.test(q))
+      return (
+        first +
+        "Captain " +
+        playerName(a.captain) +
+        " for an extra " +
+        a.captain_bonus.toFixed(2) +
+        " projected points. Holding would put the armband on " +
+        playerName(a.captain_hold) +
+        "."
+      );
+    if (/^(?:short vs long|horizons?|short term|long term)$/.test(q))
+      return (
+        first +
+        "Net change vs holding is " +
+        a.early_gain.toFixed(2) +
+        " points this week and " +
+        focus.gain.toFixed(2) +
+        " over the selected " +
+        result.horizon +
+        " GW. Both include the hit once."
+      );
+    if (
+      /^(?:cover|injury cover|risk|uncertainty|what if they miss out)$/.test(q)
+    )
+      return (
+        first +
+        "If ruled out before the deadline, reselecting the XI with zero points for this player changes the gain vs holding from " +
+        a.early_gain.toFixed(2) +
+        " to " +
+        a.missed_gain.toFixed(2) +
+        ". " +
+        (a.cover_in.length ? "Cover from " + names(a.cover_in) + ". " : "") +
+        "Captain " +
+        playerName(a.cover_captain) +
+        ". This is a scenario, not an injury probability."
+      );
+    if (/^(?:chip|chips|bench boost|triple captain)$/.test(q))
+      return (
+        first +
+        "For this same squad, Triple Captain adds " +
+        a.captain_bonus.toFixed(2) +
+        " projected points and Bench Boost adds " +
+        a.bench_points.toFixed(2) +
+        ". Use Plan across deadlines to check availability and compare chip weeks."
+      );
+    return "I can compare a shortlisted player or check the bank, minutes and gain against holding. Try “Why not the runner-up?” followed by “Bank?”.";
+  }
+  $("followform").onsubmit = (e) => {
+    e.preventDefault();
+    const question = $("followtext").value;
+    const line = node("section");
+    line.append(node("b", question), node("p", reply(question)));
+    answers.prepend(line);
+    if (answers.children.length > 6) answers.lastChild.remove();
+    $("followtext").value = "";
+  };
+}
+function showWeeks(weeks, comparison) {
+  const box = $("timeline");
+  box.replaceChildren();
+  for (const w of weeks) {
+    const line = node("section");
+    line.className = "weekrow";
+    const chip = w.chip
+      ? " · " +
+        Array.from($("chip").options).find((o) => o.value === w.chip).text
+      : "";
+    const header = node("div");
+    header.className = "formtitle";
+    header.append(
+      node("b", "GW " + w.gw + chip),
+      node("b", w.net.toFixed(2) + " pts"),
+    );
+    line.append(header);
+    if (w.ins.length) {
+      for (const [label, ids] of [
+        ["Sell", w.outs],
+        ["Buy", w.ins],
+      ]) {
+        const move = node("div");
+        move.className = "weekmove";
+        move.append(node("b", label), node("span", names(ids)));
+        line.append(move);
+      }
+    } else line.append(node("strong", "Hold · No transfers"));
+    line.append(
+      node(
+        "p",
+        "Free transfers " +
+          w.free +
+          " → " +
+          w.free_next +
+          " · Hit " +
+          w.hit +
+          " pts · Next bank " +
+          money(w.bank_next),
+      ),
+    );
+    if (w.chip === "freehit")
+      line.append(
+        node("p", "Temporary squad. Your original squad returns next week."),
+      );
+    const team = node("details");
+    team.append(
+      node("summary", "Captain · " + playerName(w.captain)),
+      node("p", "XI · " + names(w.xi)),
+    );
+    line.append(team);
+    box.append(line);
+  }
+  box.append(
+    node(
+      "p",
+      "Moves allowed now · " +
+        comparison.totals[0].toFixed(2) +
+        " pts" +
+        (comparison.totals.length > 1
+          ? " · Wait one week · " + comparison.totals[1].toFixed(2) + " pts"
+          : ""),
+    ),
+  );
+  if (comparison.joint)
+    box.append(
+      node(
+        "p",
+        "Joint search · " +
+          comparison.joint.candidates +
+          " candidates · " +
+          comparison.joint.net.toFixed(2) +
+          " pts. Selected " +
+          comparison.selected +
+          " plan.",
+      ),
+    );
+  if (comparison.stress)
+    box.append(node("p", "Includes a £0.1m rise in future purchase prices."));
+}
+
+function setupTimeline(result) {
+  const auto = result.out === null;
+  const weeks = result.comparison.plan.weeks;
+  const selectedWeek = Number($("chipweek").value);
+  $("chipweek").replaceChildren(
+    ...weeks.map((w) => new Option("GW " + w.gw, w.gw)),
+  );
+  if (weeks.some((w) => w.gw === selectedWeek))
+    $("chipweek").value = selectedWeek;
+  $("weektitle").textContent = auto
+    ? "Week-by-week transfer plan"
+    : "Explore a whole-squad plan";
+  $("weekhint").textContent = auto
+    ? "Up to " +
+      result.limit +
+      " transfer" +
+      (result.limit === 1 ? "" : "s") +
+      " per week, except on a Wildcard or Free Hit. Each week carries forward your bank and free transfers."
+    : "Compare future transfers for the whole squad without requiring the selected sale.";
+  $("joint").disabled = result.horizon > 4;
+  if (result.horizon > 4) $("joint").checked = false;
+  $("scenarioStatus").textContent = "";
+  $("simulate").textContent = auto ? "Update weekly plan" : "Compare timelines";
+  if (auto) showWeeks(weeks, result.comparison);
+  else $("timeline").replaceChildren();
+  let requestNumber = 0;
+  const version = revision;
+  $("simulate").disabled = false;
+  $("chipweek").disabled = !$("chip").value;
+  $("future").onchange = () => {
+    requestNumber++;
+    $("simulate").disabled = false;
+    $("chipweek").disabled = !$("chip").value;
+    $("scenarioStatus").textContent =
+      "Settings changed. Apply them to update the plan.";
+  };
+  $("simulate").onclick = async () => {
+    const request = ++requestNumber;
+    $("simulate").disabled = true;
+    $("scenarioStatus").textContent = "Comparing decisions across deadlines…";
+    try {
+      const response = await fetch(auto ? "/advise" : "/timeline", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          squad: readSquad(),
+          horizon: result.horizon,
+          limit: result.limit,
+          chip: $("chip").value || null,
+          chip_gw: Number($("chipweek").value),
+          stress: $("stress").checked,
+          joint: $("joint").checked,
+        }),
+      });
+      const outcome = await response.json();
+      if (version !== revision || request !== requestNumber) return;
+      if (!response.ok) throw new Error(outcome.error);
+      if (auto) render(outcome);
+      else {
+        showWeeks(outcome.plan.weeks, outcome);
+        $("timeline").prepend(
+          node(
+            "b",
+            "Selected plan · " +
+              outcome.plan.net.toFixed(2) +
+              " pts vs " +
+              outcome.hold.toFixed(2) +
+              " for holding without chips",
+          ),
+        );
+      }
+      $("scenarioStatus").textContent = "Weekly plan updated.";
+      $("weektitle").scrollIntoView({ block: "start" });
+    } catch (err) {
+      if (version === revision && request === requestNumber)
+        $("scenarioStatus").textContent = err.message;
+    } finally {
+      if (version === revision && request === requestNumber)
+        $("simulate").disabled = false;
+    }
+  };
+}
 function render(result) {
+  setupTimeline(result);
+  setupFollowup(result);
   const best = result.options[0];
+  const auto = result.out === null;
+  const { plan, hold, gain } = result.comparison;
+  const count = plan.ins.length;
+  const chosen = auto ? result.comparison : result.forced_comparison;
+  $("shortlist").hidden = auto;
+  $("moves").replaceChildren();
+  $("moves").hidden = !auto || !count;
+  if (auto && count) {
+    for (const [label, ids] of [
+      ["Sell", plan.outs],
+      ["Buy", plan.ins],
+    ]) {
+      const row = node("div");
+      row.append(node("b", label), node("span", names(ids)));
+      $("moves").append(row);
+    }
+  }
+  $("alerts").hidden = !result.alerts.length;
+  $("alerts").replaceChildren(
+    node("b", "Squad availability"),
+    ...result.alerts.map((a) => node("p", playerName(a.id) + " · " + a.news)),
+  );
+  lineupView(result);
   $("results").hidden = false;
-  $("label").textContent = "REQUIRED SALE · " + result.horizon + " GW WINDOW";
-  $("headline").textContent = best
-    ? byId[result.out].web_name + " → " + best.name
-    : "No eligible move";
-  $("reason").textContent = result.explanation;
-  $("evidence").hidden = !result.model_reason;
-  $("evidence").textContent =
-    "Verified model evidence · " + (result.model_reason || "");
+  $("label").textContent =
+    (auto ? "WHOLE SQUAD · GW " + result.gw : "REQUIRED SALE") +
+    " · " +
+    result.horizon +
+    " GW WINDOW";
+  $("headline").textContent = auto
+    ? count
+      ? "Make " + count + (count === 1 ? " transfer" : " transfers")
+      : "Hold this week"
+    : best
+      ? byId[result.out].web_name + " → " + best.name
+      : "No eligible move";
+  $("reason").textContent =
+    (best && best.gain <= 0
+      ? "Holding projects at least as many points. If you need to sell, the top replacement follows. "
+      : "") + result.explanation;
+  $("evidence").hidden = !(result.model_reason || result.rule_reason);
+  $("evidence").textContent = result.model_reason
+    ? "Verified model evidence · " + result.model_reason
+    : "Rule-based comparison · " + (result.rule_reason || "");
   $("history").hidden = false;
   $("past").prepend(
     node(
@@ -126,24 +753,34 @@ function render(result) {
         result.horizon +
         " weeks · " +
         $("headline").textContent +
-        (best
+        (auto && count
+          ? " · " + names(plan.outs) + " → " + names(plan.ins)
+          : "") +
+        (chosen
           ? " · " +
-            money(best.bank_after) +
+            money(chosen.plan.bank_after) +
             " left · " +
-            result.forced_comparison.gain.toFixed(2) +
+            chosen.gain.toFixed(2) +
             " pts vs hold"
           : ""),
     ),
   );
   if ($("past").children.length > 10) $("past").lastChild.remove();
+  remember();
   $("stats").replaceChildren();
-  if (best) {
-    const gain = result.forced_comparison.gain;
-    const stats = [
-      [best.score.toFixed(2), "Player forecast"],
-      [money(best.bank_after), "Bank left"],
-      [(gain >= 0 ? "+" : "") + gain.toFixed(2), "This move vs hold"],
-    ];
+  if (chosen) {
+    const gain = chosen.gain;
+    const stats = auto
+      ? [
+          [(gain > 0 ? "+" : "") + gain.toFixed(2), "Net points vs hold"],
+          [money(plan.bank_after), "Bank after GW " + result.gw],
+          [plan.hit + " pts", "Total hits"],
+        ]
+      : [
+          [best.score.toFixed(2), "Player forecast"],
+          [money(best.bank_after), "Bank left"],
+          [(gain >= 0 ? "+" : "") + gain.toFixed(2), "This move vs hold"],
+        ];
     for (const [value, label] of stats) {
       const div = node("div", label);
       div.prepend(node("b", value));
@@ -157,7 +794,8 @@ function render(result) {
     const tr = node("tr"),
       td = node("td"),
       button = node("button", playerName(r.id));
-    button.onclick = () => chart(r, tr);
+    button.title = "#" + r.id;
+    button.onclick = () => chart(r, tr, result);
     td.append(button);
     tr.append(td);
     for (const value of [
@@ -166,27 +804,27 @@ function render(result) {
       r.form.toFixed(1),
       r.xg.toFixed(2),
       r.score.toFixed(2),
+      (r.gain >= 0 ? "+" : "") + r.gain.toFixed(2),
     ])
       tr.append(node("td", value));
     $("rows").append(tr);
-    if (!i) chart(r, tr);
+    if (!i) chart(r, tr, result);
   });
-  const { plan, hold, gain } = result.comparison;
   const action = plan.ins.length
     ? "Sell " + names(plan.outs) + ". Buy " + names(plan.ins) + "."
     : "Hold the current squad.";
   $("strategy").textContent =
-    action +
-    " Projected " +
+    (auto ? "Across " + result.horizon + " GW · " : action + " ") +
+    "Projected " +
     plan.net_points.toFixed(2) +
-    " points after a " +
+    " points after " +
     plan.hit +
-    "-point hit, versus " +
+    " hit points, versus " +
     hold.net_points.toFixed(2) +
     " for holding (" +
     (gain >= 0 ? "+" : "") +
     gain.toFixed(2) +
-    "). This plan can sell any player.";
+    (auto ? ")." : "). This plan can sell any player.");
   $("lineups").replaceChildren();
   for (const week of plan.weeks) {
     const details = node("details");
@@ -203,7 +841,11 @@ function render(result) {
 async function run() {
   const current = ++revision;
   const squad = readSquad();
-  status("Comparing legal moves and starting lineups…");
+  status(
+    squad.mode === "auto"
+      ? "Planning transfers and lineups for each gameweek…"
+      : "Comparing legal moves and starting lineups…",
+  );
   $("results").hidden = true;
   try {
     const res = await fetch("/advise", {
@@ -211,7 +853,7 @@ async function run() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         squad,
-        question: $("ask").value.trim(),
+        question: $("ask").disabled ? "" : $("ask").value.trim(),
         out: squad.out,
         horizon: Number($("weeks").value),
         limit: Number($("limit").value),
@@ -221,11 +863,17 @@ async function run() {
     if (current !== revision) return;
     if (!res.ok) throw new Error(result.error);
     $("weeks").value = result.horizon;
-    [...$("squad").children].forEach(
-      (row) =>
-        (row.firstChild.checked = Number(row.children[1].value) === result.out),
-    );
+    if (result.out !== null)
+      [...$("squad").children].forEach(
+        (row) =>
+          (row.firstChild.checked =
+            Number(row.children[1].value) === result.out),
+      );
     $("ask").value = "";
+    $("chip").value = "";
+    $("stress").checked = false;
+    $("joint").checked = false;
+    $("future").open = false;
     render(result);
     status("");
     if (window.innerWidth <= 720 && current > 2) $("content").scrollIntoView();
@@ -251,9 +899,13 @@ async function init() {
   $("note").textContent =
     "Snapshot " +
     new Date(data.captured).toLocaleString("en-GB") +
-    ". Forecasts use minutes, points, form, availability and fixture difficulty. Transfers are made now. No chips, automatic substitutions or price forecasts. Local simulation only.";
+    ". Forecasts use minutes, points, form, availability and fixture difficulty. Whole-squad mode plans transfers each gameweek using today’s forecasts. Use the weekly plan options to test chip and price scenarios. No automatic substitutions or account changes.";
   $("edit").onclick = () => $("bank").focus();
-  if (new Date(data.deadline) <= new Date()) {
+  if (data.demo) {
+    $("stamp").textContent = "OFFLINE DEMO · GW " + data.gw;
+    $("season").textContent = "FICTIONAL PLAYERS AND FIXTURES";
+    document.querySelector(".import").hidden = true;
+  } else if (new Date(data.deadline) <= new Date()) {
     $("stamp").textContent += " · Historical snapshot";
   }
   const results = data.quality || {};
@@ -272,6 +924,25 @@ async function init() {
     $("bench").append(row);
     $("quality").hidden = false;
   }
+  $("lookup").onsubmit = async (e) => {
+    e.preventDefault();
+    const current = ++revision;
+    status("Reading public picks…");
+    try {
+      const response = await fetch("/team", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entry: Number($("entry").value) }),
+      });
+      const squad = await response.json();
+      if (current !== revision) return;
+      if (!response.ok) throw new Error(squad.error);
+      loadSquad(squad, "PUBLIC PICKS");
+    } catch (err) {
+      if (current === revision) status(err.message);
+    }
+  };
+  $("mode").onchange = setMode;
   $("controls").onsubmit = (e) => {
     e.preventDefault();
     run();
@@ -282,8 +953,21 @@ async function init() {
     $("results").hidden = true;
     status("Squad or settings changed. Compare moves to refresh.");
   };
+  try {
+    const saved = localStorage.getItem(historyKey());
+    if (saved) {
+      $("remember").checked = true;
+      for (const label of JSON.parse(saved).slice(0, 10))
+        $("past").append(node("p", label));
+    }
+  } catch {
+    $("remember").checked = false;
+  }
+  $("remember").onchange = remember;
   $("clear").onclick = () => {
     $("past").replaceChildren();
+    $("remember").checked = false;
+    remember();
     $("history").hidden = true;
   };
   $("reset").onclick = () => loadSquad(data.sample, "SIMULATED");

@@ -1,0 +1,69 @@
+{
+  "windows": [
+    7,
+    10,
+    13
+  ],
+  "seeds": [
+    40,
+    41,
+    42,
+    43
+  ],
+  "runs": 12,
+  "digest": "6da18c04c83d8ee66df9c163ecba5773eda60647d6af5af27881dcf25a56619c",
+  "summary": {
+    "hold": {
+      "projected": 88.958,
+      "actual": 93,
+      "hit_points": 0,
+      "bonus_points": 0,
+      "above_rolling": 0
+    },
+    "rolling": {
+      "projected": 127.112,
+      "actual": 109.583,
+      "hit_points": 0,
+      "bonus_points": 0,
+      "above_rolling": 0
+    },
+    "joint": {
+      "projected": 127.526,
+      "actual": 106.833,
+      "hit_points": 0,
+      "bonus_points": 0,
+      "above_rolling": 0
+    },
+    "two_moves": {
+      "projected": 142.72,
+      "actual": 102.75,
+      "hit_points": 104,
+      "bonus_points": 0,
+      "above_rolling": 3
+    },
+    "price_rise": {
+      "projected": 127.526,
+      "actual": 106.833,
+      "hit_points": 0,
+      "bonus_points": 0,
+      "above_rolling": 0
+    },
+    "bench": {
+      "projected": 130.944,
+      "actual": 113.75,
+      "hit_points": 0,
+      "bonus_points": 83,
+      "above_rolling": 11
+    },
+    "triple": {
+      "projected": 134.3,
+      "actual": 107.167,
+      "hit_points": 0,
+      "bonus_points": 15,
+      "above_rolling": 6
+    }
+  },
+  "hit_cases": 12,
+  "hit_wins": 4,
+  "hit_net_vs_one": -49
+}

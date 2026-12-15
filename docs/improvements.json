@@ -1,0 +1,886 @@
+{
+  "season": 2026,
+  "challenge": {
+    "version": "holdout-v1",
+    "sha256": "ad76c797030a3d022cee87dbfbe2c3ca783a21312ebf92e79f2553b0083ebf8f",
+    "counts": {
+      "arithmetic": 150,
+      "constraint": 150,
+      "comparison": 150,
+      "injury": 100,
+      "multiweek": 100,
+      "conflict": 100,
+      "missing": 100,
+      "counterfactual": 100,
+      "ambiguous": 50
+    },
+    "templates": 18,
+    "synthetic_names": 2026,
+    "seasons": [],
+    "answer_positions": {
+      "0": 210,
+      "1": 193,
+      "2": 197
+    }
+  },
+  "models": {
+    "0.8": {
+      "model": {
+        "model": "Qwen3.5-0.8B-OptiQ-4bit",
+        "revision": "3b1584b230cace57814b529694741fefbd82e530"
+      },
+      "count": 100,
+      "inputs": "786f168c6ac44671adfbb61bd4d575285a42f91df6630f9a5b62de950c3c4432",
+      "passed": 1,
+      "correct": {
+        "ambiguous": 1
+      },
+      "seconds": 4.649,
+      "responses_per_second": 21.511,
+      "peak_mlx_mib": 954.1,
+      "valid_format": 60,
+      "diagnostic_match": 16,
+      "log_sha256": "0ab81b20f42df930c978815a2b01d1cc0e19cd3f298486b80e1467c03ef0809e"
+    },
+    "2": {
+      "model": {
+        "model": "Qwen3.5-2B-OptiQ-4bit",
+        "revision": "1927cf4a4fe9376a1204bcd04172aeb02903e7c2"
+      },
+      "count": 100,
+      "inputs": "786f168c6ac44671adfbb61bd4d575285a42f91df6630f9a5b62de950c3c4432",
+      "passed": 0,
+      "correct": {},
+      "seconds": 11.931,
+      "responses_per_second": 8.382,
+      "peak_mlx_mib": 1819.7,
+      "valid_format": 11,
+      "diagnostic_match": 21,
+      "log_sha256": "c862f96241112422ea9067a1327708dea7b22f2c3c86a76acdd8df69c19f1172"
+    },
+    "4": {
+      "model": {
+        "model": "Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3"
+      },
+      "count": 100,
+      "inputs": "786f168c6ac44671adfbb61bd4d575285a42f91df6630f9a5b62de950c3c4432",
+      "passed": 24,
+      "correct": {
+        "constraint": 3,
+        "missing": 10,
+        "comparison": 7,
+        "injury": 2,
+        "ambiguous": 2
+      },
+      "seconds": 14.3,
+      "responses_per_second": 6.993,
+      "peak_mlx_mib": 2834.6,
+      "valid_format": 100,
+      "diagnostic_match": 24,
+      "log_sha256": "eedbb00dd447ca181a83df04c4575b8a7af196faf90e6e6bb90663f61132d7f3"
+    },
+    "7": {
+      "model": {
+        "model": "Qwen2.5-7B-Instruct-4bit",
+        "revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed"
+      },
+      "count": 100,
+      "inputs": "786f168c6ac44671adfbb61bd4d575285a42f91df6630f9a5b62de950c3c4432",
+      "passed": 3,
+      "correct": {
+        "missing": 2,
+        "conflict": 1
+      },
+      "seconds": 34.349,
+      "responses_per_second": 2.911,
+      "peak_mlx_mib": 4443.9,
+      "valid_format": 47,
+      "diagnostic_match": 3,
+      "log_sha256": "5e8e4317c6bd455acee19d0460d06d67e2d68102bf7e1013c97108145708c5be"
+    },
+    "14": {
+      "model": {
+        "model": "Qwen2.5-14B-Instruct-4bit",
+        "revision": "dad510143ae5cdb1466778bde3161460f9e9f604"
+      },
+      "count": 100,
+      "inputs": "786f168c6ac44671adfbb61bd4d575285a42f91df6630f9a5b62de950c3c4432",
+      "passed": 0,
+      "correct": {},
+      "seconds": 82.118,
+      "responses_per_second": 1.218,
+      "peak_mlx_mib": 8311.3,
+      "valid_format": 0,
+      "diagnostic_match": 4,
+      "log_sha256": "6b8ad521fbc5bf7c5429bf1e0d91074de39bb9942e239f9396bc27ed2e2a577b"
+    },
+    "27": {
+      "model": {
+        "model": "qwen3.8:27b",
+        "digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+        "schema": false,
+        "max_tokens": 16
+      },
+      "count": 100,
+      "inputs": "786f168c6ac44671adfbb61bd4d575285a42f91df6630f9a5b62de950c3c4432",
+      "passed": 39,
+      "correct": {
+        "constraint": 9,
+        "comparison": 10,
+        "injury": 5,
+        "missing": 5,
+        "ambiguous": 5,
+        "conflict": 4,
+        "arithmetic": 1
+      },
+      "seconds": 72.288,
+      "responses_per_second": 1.383,
+      "peak_mlx_mib": null,
+      "valid_format": 100,
+      "diagnostic_match": 39,
+      "log_sha256": "2c5f672c64b683972c3741b19858cd0ac9909630365c53f669266f08b181efd1"
+    }
+  },
+  "risk": {
+    "n": 200,
+    "weeks": [
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "draws": 2000,
+    "brier": 0.2512,
+    "base_brier": 0.2583,
+    "coverage80": 0.725,
+    "policies": {
+      "conservative": {
+        "moves": 4,
+        "gain": 0.15,
+        "losses": 1
+      },
+      "balanced": {
+        "moves": 197,
+        "gain": 3.17,
+        "losses": 60
+      },
+      "aggressive": {
+        "moves": 200,
+        "gain": 3.12,
+        "losses": 62
+      },
+      "positive_projection": {
+        "moves": 184,
+        "gain": 3.01,
+        "losses": 58
+      },
+      "always": {
+        "moves": 200,
+        "gain": 3.12,
+        "losses": 62
+      }
+    },
+    "adjustment": {
+      "n": 160,
+      "weeks": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "raw": 0.70625,
+      "adjusted": 0.76875,
+      "mean_added_width": 1.923
+    }
+  },
+  "minutes": {
+    "minutes_mae": 13.0271,
+    "start_brier": 0.0898,
+    "sub_brier": 0.0935,
+    "sixty_brier": 0.0931
+  },
+  "replay_1": {
+    "summary": {
+      "rmse": {
+        "projection": 2.416,
+        "poisson": 2.421,
+        "ep_next": 2.642,
+        "ridge": 2.405,
+        "boosted": 2.434,
+        "position_ridge": 2.426,
+        "ensemble": 2.392
+      },
+      "realised": {
+        "projection": 4.963,
+        "poisson": 4.281,
+        "form": 4.438,
+        "total_points": 4.213,
+        "ep_next": 4.438,
+        "ridge": 4.028,
+        "boosted": 3.716,
+        "position_ridge": 4.925,
+        "ensemble": 3.791
+      },
+      "net_gain": {
+        "projection": {
+          "n": 320,
+          "projected": 4.339,
+          "realised": 3.559,
+          "bias": 0.779,
+          "mae": 5.689,
+          "losses": 87,
+          "ties": 25,
+          "wins": 208,
+          "projected_nonpositive": 22,
+          "conditional_realised": 3.497
+        },
+        "poisson": {
+          "n": 320,
+          "projected": 3.145,
+          "realised": 1.887,
+          "bias": 1.257,
+          "mae": 4.745,
+          "losses": 90,
+          "ties": 37,
+          "wins": 193,
+          "projected_nonpositive": 43,
+          "conditional_realised": 1.919
+        },
+        "form": {
+          "n": 320,
+          "projected": 3.467,
+          "realised": 2.606,
+          "bias": 0.86,
+          "mae": 4.674,
+          "losses": 95,
+          "ties": 41,
+          "wins": 184,
+          "projected_nonpositive": 41,
+          "conditional_realised": 2.834
+        },
+        "total_points": {
+          "n": 320,
+          "projected": 3.854,
+          "realised": 2.309,
+          "bias": 1.544,
+          "mae": 4.732,
+          "losses": 90,
+          "ties": 35,
+          "wins": 195,
+          "projected_nonpositive": 34,
+          "conditional_realised": 2.331
+        },
+        "ep_next": {
+          "n": 320,
+          "projected": 3.467,
+          "realised": 2.606,
+          "bias": 0.86,
+          "mae": 4.674,
+          "losses": 95,
+          "ties": 41,
+          "wins": 184,
+          "projected_nonpositive": 41,
+          "conditional_realised": 2.834
+        },
+        "ridge": {
+          "n": 320,
+          "projected": 3.284,
+          "realised": 1.981,
+          "bias": 1.303,
+          "mae": 4.98,
+          "losses": 99,
+          "ties": 42,
+          "wins": 179,
+          "projected_nonpositive": 49,
+          "conditional_realised": 2.062
+        },
+        "boosted": {
+          "n": 320,
+          "projected": 2.752,
+          "realised": 1.262,
+          "bias": 1.49,
+          "mae": 4.169,
+          "losses": 110,
+          "ties": 41,
+          "wins": 169,
+          "projected_nonpositive": 41,
+          "conditional_realised": 1.466
+        },
+        "position_ridge": {
+          "n": 320,
+          "projected": 3.254,
+          "realised": 3.134,
+          "bias": 0.12,
+          "mae": 5.119,
+          "losses": 76,
+          "ties": 42,
+          "wins": 202,
+          "projected_nonpositive": 53,
+          "conditional_realised": 3.025
+        },
+        "ensemble": {
+          "n": 320,
+          "projected": 3.022,
+          "realised": 1.397,
+          "bias": 1.626,
+          "mae": 4.471,
+          "losses": 107,
+          "ties": 44,
+          "wins": 169,
+          "projected_nonpositive": 46,
+          "conditional_realised": 1.547
+        }
+      },
+      "constant_availability": {
+        "n": 320,
+        "projected": 4.339,
+        "realised": 3.559,
+        "bias": 0.779,
+        "mae": 5.689,
+        "losses": 87,
+        "ties": 25,
+        "wins": 208,
+        "projected_nonpositive": 22,
+        "conditional_realised": 3.497
+      },
+      "weeks": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "scenarios": 320
+    },
+    "folds": [
+      {
+        "gw": 7,
+        "train": [
+          6
+        ],
+        "snapshot": "d07e45b277107600edb502d4d9e1ea83a77d918eb6b553c39ae36145b1cbdf1d"
+      },
+      {
+        "gw": 8,
+        "train": [
+          6,
+          7
+        ],
+        "snapshot": "7157a30396b535b6c7518b9ffc6b57865dfb02d977ce3928af864e451179d97f"
+      },
+      {
+        "gw": 9,
+        "train": [
+          6,
+          7,
+          8
+        ],
+        "snapshot": "a318ecce50851d9d6e46ea2aae676dd48f1a6bcc2ca24681a0a6feed1fb4298c"
+      },
+      {
+        "gw": 10,
+        "train": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "snapshot": "c6be1d9e9c859c88ea6a988a56a0d3c4cce99e6a98dc753836655b0c1b674220"
+      },
+      {
+        "gw": 11,
+        "train": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "snapshot": "a60feb06fab880f4dbe91471c7f2320954f899061903a664c5cd9a27f66ef518"
+      },
+      {
+        "gw": 12,
+        "train": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "snapshot": "020bcff64688af42d7669dc9e7e8cd3be2d0ec8b064aa71f6505bf4944581b36"
+      },
+      {
+        "gw": 13,
+        "train": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "snapshot": "fef0e3a9d300b880c17dd8e2e523bdef7ee4e98496ad73706203dc6e23a2a13a"
+      },
+      {
+        "gw": 14,
+        "train": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "snapshot": "ce1090b825bced9f08b551868552b39af2dc923733a811aea3cd621bad55863a"
+      }
+    ]
+  },
+  "replay_4": {
+    "summary": {
+      "rmse": {
+        "projection": 6.056,
+        "poisson": 6.061,
+        "ridge": 6.331,
+        "boosted": 5.802,
+        "position_ridge": 6.325,
+        "ensemble": 5.885
+      },
+      "realised": {
+        "projection": 16.562,
+        "poisson": 15.113,
+        "form": 14.075,
+        "total_points": 16.125,
+        "ridge": 13.838,
+        "boosted": 13.175,
+        "position_ridge": 16.0,
+        "ensemble": 12.812
+      },
+      "net_gain": {
+        "projection": {
+          "n": 80,
+          "projected": 17.786,
+          "realised": 6.525,
+          "bias": 11.261,
+          "mae": 13.863,
+          "losses": 21,
+          "ties": 2,
+          "wins": 57,
+          "projected_nonpositive": 1,
+          "conditional_realised": 6.525
+        },
+        "poisson": {
+          "n": 80,
+          "projected": 13.394,
+          "realised": 4.525,
+          "bias": 8.869,
+          "mae": 12.766,
+          "losses": 25,
+          "ties": 5,
+          "wins": 50,
+          "projected_nonpositive": 4,
+          "conditional_realised": 4.638
+        },
+        "form": {
+          "n": 80,
+          "projected": 16.405,
+          "realised": 3.025,
+          "bias": 13.38,
+          "mae": 16.315,
+          "losses": 30,
+          "ties": 3,
+          "wins": 47,
+          "projected_nonpositive": 1,
+          "conditional_realised": 3.025
+        },
+        "total_points": {
+          "n": 80,
+          "projected": 16.709,
+          "realised": 6.763,
+          "bias": 9.947,
+          "mae": 12.25,
+          "losses": 20,
+          "ties": 3,
+          "wins": 57,
+          "projected_nonpositive": 1,
+          "conditional_realised": 6.763
+        },
+        "ridge": {
+          "n": 80,
+          "projected": 7.978,
+          "realised": 2.375,
+          "bias": 5.603,
+          "mae": 8.395,
+          "losses": 26,
+          "ties": 12,
+          "wins": 42,
+          "projected_nonpositive": 23,
+          "conditional_realised": 2.388
+        },
+        "boosted": {
+          "n": 80,
+          "projected": 7.847,
+          "realised": 3.725,
+          "bias": 4.122,
+          "mae": 8.343,
+          "losses": 31,
+          "ties": 3,
+          "wins": 46,
+          "projected_nonpositive": 6,
+          "conditional_realised": 3.875
+        },
+        "position_ridge": {
+          "n": 80,
+          "projected": 11.511,
+          "realised": 4.612,
+          "bias": 6.898,
+          "mae": 9.422,
+          "losses": 21,
+          "ties": 11,
+          "wins": 48,
+          "projected_nonpositive": 19,
+          "conditional_realised": 4.463
+        },
+        "ensemble": {
+          "n": 80,
+          "projected": 9.238,
+          "realised": 1.788,
+          "bias": 7.451,
+          "mae": 9.481,
+          "losses": 30,
+          "ties": 10,
+          "wins": 40,
+          "projected_nonpositive": 19,
+          "conditional_realised": 1.863
+        }
+      },
+      "constant_availability": {
+        "n": 80,
+        "projected": 18.318,
+        "realised": 6.85,
+        "bias": 11.468,
+        "mae": 13.816,
+        "losses": 20,
+        "ties": 2,
+        "wins": 58,
+        "projected_nonpositive": 1,
+        "conditional_realised": 6.85
+      },
+      "weeks": [
+        10,
+        11
+      ],
+      "scenarios": 80
+    },
+    "folds": [
+      {
+        "gw": 10,
+        "train": [
+          6
+        ],
+        "snapshot": "c6be1d9e9c859c88ea6a988a56a0d3c4cce99e6a98dc753836655b0c1b674220"
+      },
+      {
+        "gw": 11,
+        "train": [
+          6,
+          7
+        ],
+        "snapshot": "a60feb06fab880f4dbe91471c7f2320954f899061903a664c5cd9a27f66ef518"
+      }
+    ]
+  },
+  "league-replay": {
+    "mode": "historical",
+    "season": 2026,
+    "totals": {
+      "total_points": 349,
+      "form": 380,
+      "projection": 394
+    },
+    "weeks": [
+      {
+        "gw": 6,
+        "points": {
+          "total_points": 22,
+          "form": 22,
+          "projection": 22
+        },
+        "cumulative": {
+          "total_points": 22,
+          "form": 22,
+          "projection": 22
+        },
+        "outcome_hash": "b7f9b455fc701ea8348c1e53f204c819a16b0bb5eb5baf5ecbc95c7607550d4b"
+      },
+      {
+        "gw": 7,
+        "points": {
+          "total_points": 36,
+          "form": 36,
+          "projection": 36
+        },
+        "cumulative": {
+          "total_points": 58,
+          "form": 58,
+          "projection": 58
+        },
+        "outcome_hash": "1c245965006ae6e302b509432c94d95ee388057f9c010fb8d2ab9507c385576a"
+      },
+      {
+        "gw": 8,
+        "points": {
+          "total_points": 49,
+          "form": 53,
+          "projection": 56
+        },
+        "cumulative": {
+          "total_points": 107,
+          "form": 111,
+          "projection": 114
+        },
+        "outcome_hash": "23ee4d58714879ae2248a8419bcbc3be10785d44e0adbc3704657e76e8f7a172"
+      },
+      {
+        "gw": 9,
+        "points": {
+          "total_points": 30,
+          "form": 36,
+          "projection": 39
+        },
+        "cumulative": {
+          "total_points": 137,
+          "form": 147,
+          "projection": 153
+        },
+        "outcome_hash": "ac1022e911953e6879250424fcb80e83a9242c5675bb563b1020b62027be4eed"
+      },
+      {
+        "gw": 10,
+        "points": {
+          "total_points": 55,
+          "form": 57,
+          "projection": 52
+        },
+        "cumulative": {
+          "total_points": 192,
+          "form": 204,
+          "projection": 205
+        },
+        "outcome_hash": "e3f37319adcc635654e281a79d327f87c04a45e084c33b0be6dfbee31a60c5a1"
+      },
+      {
+        "gw": 11,
+        "points": {
+          "total_points": 27,
+          "form": 33,
+          "projection": 30
+        },
+        "cumulative": {
+          "total_points": 219,
+          "form": 237,
+          "projection": 235
+        },
+        "outcome_hash": "1b5aad9dafc66f0e86543d69ab484e7a9b296ede5b178b580b07d97e59fbe633"
+      },
+      {
+        "gw": 12,
+        "points": {
+          "total_points": 47,
+          "form": 52,
+          "projection": 64
+        },
+        "cumulative": {
+          "total_points": 266,
+          "form": 289,
+          "projection": 299
+        },
+        "outcome_hash": "d298f46cd0864091776ee84963e52ded8dacb5f54bd6ab80d13654d7629fad61"
+      },
+      {
+        "gw": 13,
+        "points": {
+          "total_points": 40,
+          "form": 48,
+          "projection": 51
+        },
+        "cumulative": {
+          "total_points": 306,
+          "form": 337,
+          "projection": 350
+        },
+        "outcome_hash": "914e0768ce527b2e39ba273a742f0981cbcbf28830aefc905875c051b913e147"
+      },
+      {
+        "gw": 14,
+        "points": {
+          "total_points": 43,
+          "form": 43,
+          "projection": 44
+        },
+        "cumulative": {
+          "total_points": 349,
+          "form": 380,
+          "projection": 394
+        },
+        "outcome_hash": "6c304abd36092b276c03a24b0c4a0731ac7df7deba88737db7164eb731813b1d"
+      }
+    ],
+    "pending": []
+  },
+  "tournament": {
+    "model": {
+      "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+      "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+      "adapter": null
+    },
+    "valid_replies": 5,
+    "season": 2026,
+    "totals": {
+      "total_points": 133,
+      "form": 144,
+      "projection": 155,
+      "boosted": 163,
+      "multi": 138,
+      "risk": 155,
+      "assisted": 155
+    },
+    "weeks": [
+      {
+        "gw": 10,
+        "points": {
+          "total_points": 18,
+          "form": 32,
+          "projection": 18,
+          "boosted": 30,
+          "multi": 24,
+          "risk": 18,
+          "assisted": 18
+        },
+        "cumulative": {
+          "total_points": 18,
+          "form": 32,
+          "projection": 18,
+          "boosted": 30,
+          "multi": 24,
+          "risk": 18,
+          "assisted": 18
+        },
+        "outcome_hash": "e3f37319adcc635654e281a79d327f87c04a45e084c33b0be6dfbee31a60c5a1"
+      },
+      {
+        "gw": 11,
+        "points": {
+          "total_points": 8,
+          "form": 12,
+          "projection": 9,
+          "boosted": 17,
+          "multi": 8,
+          "risk": 9,
+          "assisted": 9
+        },
+        "cumulative": {
+          "total_points": 26,
+          "form": 44,
+          "projection": 27,
+          "boosted": 47,
+          "multi": 32,
+          "risk": 27,
+          "assisted": 27
+        },
+        "outcome_hash": "1b5aad9dafc66f0e86543d69ab484e7a9b296ede5b178b580b07d97e59fbe633"
+      },
+      {
+        "gw": 12,
+        "points": {
+          "total_points": 26,
+          "form": 34,
+          "projection": 36,
+          "boosted": 36,
+          "multi": 29,
+          "risk": 36,
+          "assisted": 36
+        },
+        "cumulative": {
+          "total_points": 52,
+          "form": 78,
+          "projection": 63,
+          "boosted": 83,
+          "multi": 61,
+          "risk": 63,
+          "assisted": 63
+        },
+        "outcome_hash": "d298f46cd0864091776ee84963e52ded8dacb5f54bd6ab80d13654d7629fad61"
+      },
+      {
+        "gw": 13,
+        "points": {
+          "total_points": 36,
+          "form": 37,
+          "projection": 55,
+          "boosted": 31,
+          "multi": 46,
+          "risk": 55,
+          "assisted": 55
+        },
+        "cumulative": {
+          "total_points": 88,
+          "form": 115,
+          "projection": 118,
+          "boosted": 114,
+          "multi": 107,
+          "risk": 118,
+          "assisted": 118
+        },
+        "outcome_hash": "914e0768ce527b2e39ba273a742f0981cbcbf28830aefc905875c051b913e147"
+      },
+      {
+        "gw": 14,
+        "points": {
+          "total_points": 45,
+          "form": 29,
+          "projection": 37,
+          "boosted": 49,
+          "multi": 31,
+          "risk": 37,
+          "assisted": 37
+        },
+        "cumulative": {
+          "total_points": 133,
+          "form": 144,
+          "projection": 155,
+          "boosted": 163,
+          "multi": 138,
+          "risk": 155,
+          "assisted": 155
+        },
+        "outcome_hash": "6c304abd36092b276c03a24b0c4a0731ac7df7deba88737db7164eb731813b1d"
+      }
+    ],
+    "pending": []
+  },
+  "reasoning": {
+    "model": {
+      "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+      "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+      "adapter": null
+    },
+    "n": 20,
+    "summary": {
+      "winner": 19,
+      "pair": 11,
+      "margin": 6,
+      "balance": 8,
+      "no_extra_numbers": 3,
+      "all_numeric_checks": 0
+    }
+  }
+}

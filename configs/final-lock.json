@@ -1,0 +1,17 @@
+{
+  "plan": "85e06ccc58bf9e6a576c55916e42a414fbd267c2c4e6b07cff6caa1222de00a0",
+  "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+  "weights": {
+    "stable-tradeoff": "2230760e760f1932fb6f3afb23671b6e95e2876a9082b158ea99d2e0febabf9d",
+    "rule-tradeoff": "b8ced6f97a81bd66c6bf1888188919fb5c4a142b65fcbad92248fde9b5e5c203"
+  },
+  "code": {
+    "validation/tradeoff": "06b75972dc6b6c2feeb0aade1ad3b10bd66addeff23f4b6f380161092be90bce",
+    "generation/scenarios": "746f7119ed3273f2889aaf1822aa4ca0e6b69d1619d02aa861682e576e8eb57b",
+    "generation/tradeoff": "1b27f71ce60c7316efc5cf304390a0d9ea81a1d09f4192df83b882e6544bae24",
+    "forecast/model": "264bb24070536eefe6132b77cb4b832d8a38c192937eba795092840ed3200747",
+    "forecast/availability": "e346563a9d905db6bf186a3bf0e27b2b69a54309545cbe9729181920d205e903",
+    "optimiser/rules": "fea2ff47a6e12b73ec44da76602664f6ce74d2352e733fd4b3d9a39927e82cf9",
+    "inference/models": "029e76b5975855529da9a9e21c32fc07920a783e07ed2c9c5c78afd0067f4950"
+  }
+}

@@ -1,0 +1,463 @@
+{
+  "pilot": {
+    "n": 24,
+    "accepted": 24,
+    "opportunities": 14,
+    "tradeoffs": 14,
+    "multiple": 6,
+    "distribution": {
+      "projection": 10,
+      "bank": 4,
+      "xg": 5,
+      "form": 1,
+      "points": 4
+    },
+    "cases_hash": "406807871d395ea1d9cde6651d12b23befbada59734a73abfb7c5e3f78435871",
+    "legacy_tradeoffs": 0
+  },
+  "distinct_player_pairs": {
+    "train": 70,
+    "valid": 22,
+    "test": 32
+  },
+  "training": {
+    "mode": "tradeoff",
+    "season": 2026,
+    "seed": 42,
+    "requested": 500,
+    "accepted": 500,
+    "train_weeks": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "valid_weeks": [
+      10
+    ],
+    "test_weeks": [
+      14,
+      15
+    ],
+    "split_hashes": {
+      "train": "51fdc1607a942d9eaabda52f16d8cfa2796d53a976f40a84f6f9504ee2467e3a",
+      "valid": "4ce620f9e961766c96c4e07de02bb2c79bf712f056b882a211f821cbf4445dd5",
+      "test": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120"
+    },
+    "source": {
+      "model": "qwen3.8:27b",
+      "digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+      "schema": true
+    },
+    "distribution": {
+      "form": 38,
+      "points": 149,
+      "bank": 230,
+      "projection": 74,
+      "xg": 9
+    },
+    "train_hash": "7c1e4fa0996c0be11766b6bd5f2aa6e43aa20cd349e22670cfce36fbed7bebb6",
+    "teacher_requests": 269,
+    "verified_teacher_labels": 269,
+    "differences_from_rule": 149
+  },
+  "stable_training": {
+    "mode": "tradeoff",
+    "season": 2026,
+    "seed": 42,
+    "requested": 500,
+    "accepted": 500,
+    "train_weeks": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "valid_weeks": [
+      10
+    ],
+    "test_weeks": [
+      14,
+      15
+    ],
+    "split_hashes": {
+      "train": "51fdc1607a942d9eaabda52f16d8cfa2796d53a976f40a84f6f9504ee2467e3a",
+      "valid": "4ce620f9e961766c96c4e07de02bb2c79bf712f056b882a211f821cbf4445dd5",
+      "test": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120"
+    },
+    "source": {
+      "model": "qwen3.8:27b",
+      "digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+      "schema": true
+    },
+    "distribution": {
+      "bank": 271,
+      "points": 139,
+      "form": 16,
+      "projection": 74
+    },
+    "train_hash": "b7e1fa79b76b6ecaef88a3327360a2bf1911d775973ac9c072c8a784f74ebe85",
+    "teacher_requests": 538,
+    "verified_teacher_labels": 185,
+    "differences_from_rule": 108,
+    "agreement_required": true,
+    "rule_fallbacks": 84,
+    "single_option": 231
+  },
+  "training_calls": {
+    "n": 269,
+    "accepted": 269,
+    "opportunities": 269,
+    "tradeoffs": 269,
+    "multiple": 269,
+    "distribution": {
+      "form": 28,
+      "points": 114,
+      "bank": 118,
+      "xg": 9
+    },
+    "cases_hash": "36935fd1d679e1bb0062d6f032420dd49012405e385cfd16c536f407d6d47c74"
+  },
+  "heldout_teacher": {
+    "n": 47,
+    "accepted": 47,
+    "opportunities": 47,
+    "tradeoffs": 47,
+    "multiple": 47,
+    "distribution": {
+      "bank": 23,
+      "points": 16,
+      "form": 6,
+      "xg": 2
+    },
+    "cases_hash": "4f2038210409486ba812ca68abd29491f58390597fbd0afc2ad08ee29317abe4"
+  },
+  "order_check": {
+    "n": 47,
+    "same_supported": 29,
+    "reverse_accepted": 47
+  },
+  "fixed_rule_agreement": {
+    "n": 47,
+    "agreed": 25
+  },
+  "updates_per_adapter": 100,
+  "results": {
+    "student": {
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": null
+      },
+      "n": 100,
+      "accepted": 52,
+      "opportunities": 75,
+      "tradeoffs": 51,
+      "multiple": 47,
+      "distribution": {
+        "invalid": 48,
+        "bank": 36,
+        "form": 10,
+        "points": 3,
+        "xg": 2,
+        "projection": 1
+      },
+      "cases_hash": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120",
+      "teacher_agreement": {
+        "n": 47,
+        "agreed": 23
+      },
+      "stable_teacher_agreement": {
+        "n": 29,
+        "agreed": 16
+      },
+      "fallback_count": 48,
+      "unseen_ordered_pair": {
+        "n": 65,
+        "pairs": 29,
+        "passed": 39
+      },
+      "live_rule_fallbacks": 12,
+      "raw_accuracy_by_task": {
+        "projection": {
+          "n": 25,
+          "passed": 1
+        },
+        "one_advantage": {
+          "n": 28,
+          "passed": 16
+        },
+        "several_advantages": {
+          "n": 47,
+          "passed": 35
+        }
+      },
+      "only_supported_metric": {
+        "bank": {
+          "n": 11,
+          "passed": 11
+        },
+        "form": {
+          "n": 2,
+          "passed": 2
+        },
+        "xg": {
+          "n": 6,
+          "passed": 0
+        },
+        "points": {
+          "n": 9,
+          "passed": 3
+        },
+        "projection": {
+          "n": 25,
+          "passed": 1
+        }
+      }
+    },
+    "rule-tradeoff": {
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "b8ced6f97a81bd66c6bf1888188919fb5c4a142b65fcbad92248fde9b5e5c203"
+      },
+      "n": 100,
+      "accepted": 83,
+      "opportunities": 75,
+      "tradeoffs": 69,
+      "multiple": 47,
+      "distribution": {
+        "projection": 14,
+        "bank": 42,
+        "xg": 18,
+        "invalid": 17,
+        "points": 8,
+        "form": 1
+      },
+      "cases_hash": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120",
+      "teacher_agreement": {
+        "n": 47,
+        "agreed": 24
+      },
+      "stable_teacher_agreement": {
+        "n": 29,
+        "agreed": 16
+      },
+      "fallback_count": 17,
+      "unseen_ordered_pair": {
+        "n": 65,
+        "pairs": 29,
+        "passed": 56
+      },
+      "live_rule_fallbacks": 1,
+      "raw_accuracy_by_task": {
+        "projection": {
+          "n": 25,
+          "passed": 14
+        },
+        "one_advantage": {
+          "n": 28,
+          "passed": 23
+        },
+        "several_advantages": {
+          "n": 47,
+          "passed": 46
+        }
+      },
+      "only_supported_metric": {
+        "bank": {
+          "n": 11,
+          "passed": 11
+        },
+        "form": {
+          "n": 2,
+          "passed": 0
+        },
+        "xg": {
+          "n": 6,
+          "passed": 5
+        },
+        "points": {
+          "n": 9,
+          "passed": 7
+        },
+        "projection": {
+          "n": 25,
+          "passed": 14
+        }
+      },
+      "versus_base": {
+        "improved": 35,
+        "regressed": 4,
+        "changed": 45
+      }
+    },
+    "teacher-tradeoff": {
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "a0de2b0698d479cae0f3250ddc8f2b225c12c2026ebc7755dcac8bb53ec000e2"
+      },
+      "n": 100,
+      "accepted": 88,
+      "opportunities": 75,
+      "tradeoffs": 63,
+      "multiple": 47,
+      "distribution": {
+        "projection": 25,
+        "bank": 34,
+        "invalid": 12,
+        "points": 23,
+        "form": 6
+      },
+      "cases_hash": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120",
+      "teacher_agreement": {
+        "n": 47,
+        "agreed": 36
+      },
+      "stable_teacher_agreement": {
+        "n": 29,
+        "agreed": 25
+      },
+      "fallback_count": 12,
+      "unseen_ordered_pair": {
+        "n": 65,
+        "pairs": 29,
+        "passed": 55
+      },
+      "live_rule_fallbacks": 3,
+      "raw_accuracy_by_task": {
+        "projection": {
+          "n": 25,
+          "passed": 25
+        },
+        "one_advantage": {
+          "n": 28,
+          "passed": 19
+        },
+        "several_advantages": {
+          "n": 47,
+          "passed": 44
+        }
+      },
+      "only_supported_metric": {
+        "bank": {
+          "n": 11,
+          "passed": 10
+        },
+        "form": {
+          "n": 2,
+          "passed": 0
+        },
+        "xg": {
+          "n": 6,
+          "passed": 0
+        },
+        "points": {
+          "n": 9,
+          "passed": 9
+        },
+        "projection": {
+          "n": 25,
+          "passed": 25
+        }
+      },
+      "versus_base": {
+        "improved": 41,
+        "regressed": 5,
+        "changed": 50
+      },
+      "versus_rule_adapter": {
+        "improved": 14,
+        "regressed": 9,
+        "changed": 41
+      }
+    },
+    "stable-tradeoff": {
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "2230760e760f1932fb6f3afb23671b6e95e2876a9082b158ea99d2e0febabf9d"
+      },
+      "n": 100,
+      "accepted": 91,
+      "opportunities": 75,
+      "tradeoffs": 67,
+      "multiple": 47,
+      "distribution": {
+        "projection": 24,
+        "bank": 41,
+        "invalid": 9,
+        "points": 22,
+        "form": 4
+      },
+      "cases_hash": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120",
+      "teacher_agreement": {
+        "n": 47,
+        "agreed": 35
+      },
+      "stable_teacher_agreement": {
+        "n": 29,
+        "agreed": 24
+      },
+      "fallback_count": 9,
+      "unseen_ordered_pair": {
+        "n": 65,
+        "pairs": 29,
+        "passed": 56
+      },
+      "live_rule_fallbacks": 1,
+      "raw_accuracy_by_task": {
+        "projection": {
+          "n": 25,
+          "passed": 24
+        },
+        "one_advantage": {
+          "n": 28,
+          "passed": 21
+        },
+        "several_advantages": {
+          "n": 47,
+          "passed": 46
+        }
+      },
+      "only_supported_metric": {
+        "bank": {
+          "n": 11,
+          "passed": 11
+        },
+        "form": {
+          "n": 2,
+          "passed": 1
+        },
+        "xg": {
+          "n": 6,
+          "passed": 0
+        },
+        "points": {
+          "n": 9,
+          "passed": 9
+        },
+        "projection": {
+          "n": 25,
+          "passed": 24
+        }
+      },
+      "versus_base": {
+        "improved": 40,
+        "regressed": 1,
+        "changed": 48
+      },
+      "versus_rule_adapter": {
+        "improved": 14,
+        "regressed": 6,
+        "changed": 34
+      },
+      "versus_single_pass": {
+        "improved": 4,
+        "regressed": 1,
+        "changed": 9
+      }
+    }
+  }
+}

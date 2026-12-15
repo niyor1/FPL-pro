@@ -4,8 +4,9 @@ import argparse
 import json
 
 from src.core import CFG, DATA, OUT, digest, encode, require, save
-from src.eval.run import engine, evaluate
+from src.eval.run import evaluate
 from src.generation.scenarios import cases
+from src.inference.factory import engine
 from src.validation.claims import assess, prompt
 from src.validation.explanation import reference
 

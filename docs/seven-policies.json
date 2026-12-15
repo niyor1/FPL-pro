@@ -1,0 +1,192 @@
+{
+  "weeks": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "seeds": [
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+  ],
+  "model": {
+    "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+    "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+    "adapter": null
+  },
+  "valid": 144,
+  "public_averages": {
+    "10": 55,
+    "11": 35,
+    "12": 46,
+    "13": 43,
+    "14": 48,
+    "15": 55
+  },
+  "summary": {
+    "total_points": {
+      "mean": 243.25,
+      "rank_mean": 4.25,
+      "above_public_sum": 2,
+      "best": 5,
+      "ahead_projection": 9,
+      "range": [
+        175,
+        290
+      ]
+    },
+    "form": {
+      "mean": 235.583,
+      "rank_mean": 5.208,
+      "above_public_sum": 1,
+      "best": 3,
+      "ahead_projection": 6,
+      "range": [
+        173,
+        284
+      ]
+    },
+    "projection": {
+      "mean": 249.042,
+      "rank_mean": 2.417,
+      "above_public_sum": 1,
+      "best": 8,
+      "ahead_projection": 0,
+      "range": [
+        210,
+        298
+      ]
+    },
+    "boosted": {
+      "mean": 242.75,
+      "rank_mean": 4.75,
+      "above_public_sum": 1,
+      "best": 2,
+      "ahead_projection": 7,
+      "range": [
+        197,
+        285
+      ]
+    },
+    "multi": {
+      "mean": 247.542,
+      "rank_mean": 3.042,
+      "above_public_sum": 1,
+      "best": 6,
+      "ahead_projection": 12,
+      "range": [
+        190,
+        286
+      ]
+    },
+    "risk": {
+      "mean": 249.042,
+      "rank_mean": 2.417,
+      "above_public_sum": 1,
+      "best": 8,
+      "ahead_projection": 0,
+      "range": [
+        210,
+        298
+      ]
+    },
+    "assisted": {
+      "mean": 248.5,
+      "rank_mean": 2.667,
+      "above_public_sum": 1,
+      "best": 8,
+      "ahead_projection": 0,
+      "range": [
+        210,
+        298
+      ]
+    }
+  },
+  "risk": {
+    "overall": {
+      "n": 240,
+      "weeks": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "draws": 2000,
+      "brier": 0.2558,
+      "base_brier": 0.2607,
+      "coverage80": 0.7208,
+      "policies": {
+        "conservative": {
+          "moves": 4,
+          "gain": 0.125,
+          "losses": 1
+        },
+        "balanced": {
+          "moves": 237,
+          "gain": 2.483,
+          "losses": 77
+        },
+        "aggressive": {
+          "moves": 240,
+          "gain": 2.442,
+          "losses": 79
+        },
+        "positive_projection": {
+          "moves": 222,
+          "gain": 2.358,
+          "losses": 74
+        },
+        "always": {
+          "moves": 240,
+          "gain": 2.442,
+          "losses": 79
+        }
+      },
+      "adjustment": {
+        "n": 200,
+        "weeks": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "raw": 0.705,
+        "adjusted": 0.775,
+        "mean_added_width": 2.005
+      }
+    },
+    "gw15": {
+      "n": 40,
+      "coverage": 0.7,
+      "adjusted": 0.8,
+      "brier": 0.27923844375
+    }
+  }
+}

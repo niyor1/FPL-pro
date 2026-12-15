@@ -13,7 +13,10 @@ from src.optimiser.rules import (
 )
 
 
-def solve(players, squad, weekly, limit=1, force_out=None, force_in=None):
+def solve(
+    players, squad, weekly, limit=1, force_out=None, force_in=None, *, chips=None
+):
+    chips = chips or {}
     owned = validate(players, squad)
     require(type(limit) is int and 0 <= limit <= 15, "Invalid transfer limit")
     require(force_out is None or force_out in owned, "Not owned")
@@ -37,7 +40,8 @@ def solve(players, squad, weekly, limit=1, force_out=None, force_in=None):
         "bank"
     ] + lp.lpSum((1 - x[i]) * v for i, v in owned.items())
     hits = lp.LpVariable("hits", 0, cat="Integer")
-    m += hits >= moves - squad["free_transfers"]
+    unlimited = chips.get(weeks[0]) in ("wildcard", "freehit")
+    m += hits >= moves - (15 if unlimited else squad["free_transfers"])
     lineups = {}
     value = lp.LpAffineExpression()
     for gw in weeks:
@@ -52,7 +56,9 @@ def solve(players, squad, weekly, limit=1, force_out=None, force_in=None):
             n = lp.lpSum(y[i] for i in pool if players[i]["element_type"] == pos)
             m += n >= MINIMUM[pos]
             m += n <= MAXIMUM[pos]
-        value += lp.lpSum(weekly[i][gw] * (y[i] + c[i]) for i in pool)
+        starters = x if chips.get(gw) == "bench" else y
+        bonus = 2 if chips.get(gw) == "triple" else 1
+        value += lp.lpSum(weekly[i][gw] * (starters[i] + bonus * c[i]) for i in pool)
         lineups[gw] = (y, c)
     # At millipoint precision, break ties by conserving transfers.
     m += value - 4 * hits - 0.00001 * moves
@@ -65,6 +71,8 @@ def solve(players, squad, weekly, limit=1, force_out=None, force_in=None):
     ins = sorted(set(selected(x)) - owned.keys())
     outs = sorted(owned.keys() - set(selected(x)))
     bank, penalty = check_move(players, squad, outs, ins)
+    if unlimited:
+        penalty = 0
     return dict(
         ins=ins,
         outs=outs,

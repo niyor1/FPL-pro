@@ -1,0 +1,10 @@
+# Prospective comparison only. Keep these weeks out of training and model selection.
+season: 2026
+weeks: [20, 21, 22, 23]
+seeds: [6197, 7901, 8971, 9463]
+cases_per_week: 25
+snapshot: last verified capture before each deadline
+adapters: [stable-tradeoff, rule-tradeoff]
+primary: paired difference in supported raw metric selections
+secondary: supported selections on multiple-option prompts and fallback counts
+group_by: unordered player pair

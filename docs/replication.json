@@ -1,0 +1,246 @@
+{
+  "legal_options": 200,
+  "runs": {
+    "42": {
+      "results": {
+        "rule-tradeoff": {
+          "n": 100,
+          "accepted": 77,
+          "opportunities": 71,
+          "tradeoffs": 67,
+          "multiple": 16,
+          "distribution": {
+            "invalid": 23,
+            "bank": 53,
+            "xg": 9,
+            "projection": 10,
+            "form": 4,
+            "points": 1
+          },
+          "cases_hash": "a94df0c28f55ff08caa2bd972237fc452819d9ecf7a8e5de64a47bb6f2b16900",
+          "weights": "b8ced6f97a81bd66c6bf1888188919fb5c4a142b65fcbad92248fde9b5e5c203",
+          "unsupported": 23,
+          "multiple_supported": 16,
+          "fallback": 0,
+          "checked_supported": 100,
+          "by_scenario_seed": {
+            "811": 16,
+            "1601": 14,
+            "2683": 16,
+            "3761": 14,
+            "4813": 17
+          },
+          "seconds": 21.4,
+          "tokens": 512,
+          "training": {
+            "seconds": 101.5135,
+            "peak_rss_mib": 3407.11
+          }
+        },
+        "stable-tradeoff": {
+          "n": 100,
+          "accepted": 90,
+          "opportunities": 71,
+          "tradeoffs": 62,
+          "multiple": 16,
+          "distribution": {
+            "projection": 28,
+            "bank": 53,
+            "invalid": 10,
+            "form": 6,
+            "xg": 2,
+            "points": 1
+          },
+          "cases_hash": "a94df0c28f55ff08caa2bd972237fc452819d9ecf7a8e5de64a47bb6f2b16900",
+          "weights": "2230760e760f1932fb6f3afb23671b6e95e2876a9082b158ea99d2e0febabf9d",
+          "unsupported": 10,
+          "multiple_supported": 16,
+          "fallback": 0,
+          "checked_supported": 100,
+          "by_scenario_seed": {
+            "811": 17,
+            "1601": 18,
+            "2683": 20,
+            "3761": 17,
+            "4813": 18
+          },
+          "seconds": 21.39,
+          "tokens": 502,
+          "training": {
+            "seconds": 94.642,
+            "peak_rss_mib": 3397.86
+          }
+        }
+      },
+      "paired": {
+        "estimate": 0.13,
+        "groups": 100,
+        "interval95": [
+          0.03,
+          0.22
+        ]
+      },
+      "changed_after_checks": 1
+    },
+    "73": {
+      "results": {
+        "rule-tradeoff": {
+          "n": 100,
+          "accepted": 91,
+          "opportunities": 71,
+          "tradeoffs": 64,
+          "multiple": 16,
+          "distribution": {
+            "projection": 27,
+            "invalid": 9,
+            "bank": 54,
+            "xg": 8,
+            "points": 2
+          },
+          "cases_hash": "a94df0c28f55ff08caa2bd972237fc452819d9ecf7a8e5de64a47bb6f2b16900",
+          "weights": "76ac74d1480fbeb7c7ba7f65b95a893509ceccb9fc199001425352268405e787",
+          "unsupported": 9,
+          "multiple_supported": 16,
+          "fallback": 0,
+          "checked_supported": 100,
+          "by_scenario_seed": {
+            "811": 18,
+            "1601": 17,
+            "2683": 18,
+            "3761": 20,
+            "4813": 18
+          },
+          "seconds": 21.32,
+          "tokens": 509,
+          "training": {
+            "seconds": 99.5734,
+            "peak_rss_mib": 3401.55
+          }
+        },
+        "stable-tradeoff": {
+          "n": 100,
+          "accepted": 84,
+          "opportunities": 71,
+          "tradeoffs": 55,
+          "multiple": 16,
+          "distribution": {
+            "projection": 29,
+            "bank": 53,
+            "invalid": 16,
+            "points": 2
+          },
+          "cases_hash": "a94df0c28f55ff08caa2bd972237fc452819d9ecf7a8e5de64a47bb6f2b16900",
+          "weights": "b96ece0d35482445ec6d940156fdbf71bd317bc09be83cacfd3f1459fda9c83c",
+          "unsupported": 16,
+          "multiple_supported": 15,
+          "fallback": 1,
+          "checked_supported": 100,
+          "by_scenario_seed": {
+            "811": 16,
+            "1601": 18,
+            "2683": 15,
+            "3761": 18,
+            "4813": 17
+          },
+          "seconds": 21.24,
+          "tokens": 500,
+          "training": {
+            "seconds": 98.7103,
+            "peak_rss_mib": 3407.28
+          }
+        }
+      },
+      "paired": {
+        "estimate": -0.07,
+        "groups": 100,
+        "interval95": [
+          -0.14,
+          -0.01
+        ]
+      },
+      "changed_after_checks": 1
+    },
+    "109": {
+      "results": {
+        "rule-tradeoff": {
+          "n": 100,
+          "accepted": 69,
+          "opportunities": 71,
+          "tradeoffs": 68,
+          "multiple": 16,
+          "distribution": {
+            "invalid": 31,
+            "bank": 53,
+            "form": 7,
+            "xg": 7,
+            "projection": 1,
+            "points": 1
+          },
+          "cases_hash": "a94df0c28f55ff08caa2bd972237fc452819d9ecf7a8e5de64a47bb6f2b16900",
+          "weights": "794462d415d85f3746fec70be9f102cad78e59272d9e0b15e2a9b8267a49b229",
+          "unsupported": 31,
+          "multiple_supported": 16,
+          "fallback": 0,
+          "checked_supported": 100,
+          "by_scenario_seed": {
+            "811": 16,
+            "1601": 12,
+            "2683": 16,
+            "3761": 11,
+            "4813": 14
+          },
+          "seconds": 21.53,
+          "tokens": 507,
+          "training": {
+            "seconds": 94.9112,
+            "peak_rss_mib": 3405.19
+          }
+        },
+        "stable-tradeoff": {
+          "n": 100,
+          "accepted": 62,
+          "opportunities": 71,
+          "tradeoffs": 61,
+          "multiple": 16,
+          "distribution": {
+            "invalid": 38,
+            "bank": 54,
+            "form": 6,
+            "projection": 1,
+            "points": 1
+          },
+          "cases_hash": "a94df0c28f55ff08caa2bd972237fc452819d9ecf7a8e5de64a47bb6f2b16900",
+          "weights": "dc1cbca751a0eeb116bd84ba751da1aed9a44998daddd8d313181b4f66b5cd7a",
+          "unsupported": 38,
+          "multiple_supported": 16,
+          "fallback": 0,
+          "checked_supported": 100,
+          "by_scenario_seed": {
+            "811": 14,
+            "1601": 12,
+            "2683": 14,
+            "3761": 9,
+            "4813": 13
+          },
+          "seconds": 21.31,
+          "tokens": 500,
+          "training": {
+            "seconds": 94.3793,
+            "peak_rss_mib": 3397.36
+          }
+        }
+      },
+      "paired": {
+        "estimate": -0.07,
+        "groups": 100,
+        "interval95": [
+          -0.12,
+          -0.02
+        ]
+      },
+      "changed_after_checks": 1
+    }
+  },
+  "blind_review_cases": 3,
+  "mean_difference": -0.0033
+}

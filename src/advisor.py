@@ -6,13 +6,17 @@ import re
 from pathlib import Path
 from random import Random
 
+from src.backtesting.decisions import plan as fixed_plan
 from src.core import CFG, ROOT, encode, index, read, require
 from src.forecast.model import project
+from src.forecast.rolling import build
 from src.generation.scenarios import sample, scenario
 from src.ingest.run import latest, load
 from src.optimiser.plan import compare
+from src.optimiser.timeline import timeline
 from src.optimiser.rules import check_move, rank, validate
 from src.questions import resolve_question
+from src.validation import tradeoff
 from src.validation.claims import assess, prompt
 
 
@@ -43,7 +47,7 @@ def shortlist(players, squad, out, scores):
     return dict(out=out, options=options, excluded=excluded)
 
 
-def explain(players, squad, result, forecast=True):
+def explain(players, squad, result, forecast=True, *, comparison=None):
     rows = result["options"]
     if not rows:
         return "No eligible replacement. Review the budget, club limits and availability filter."
@@ -63,55 +67,207 @@ def explain(players, squad, result, forecast=True):
             lines.append(
                 f"Tied with {runner['name']}. Ties use form, remaining cash and then player ID."
             )
-        else:
+        elif comparison != "projection":
             lines.append(f"Ahead of {runner['name']} by {margin:.3f} {title}.")
-        if runner["xg"] > best["xg"]:
+        if comparison != "xg" and runner["xg"] > best["xg"]:
             lines.append(f"{runner['name']} has higher season xG ({runner['xg']:.2f}).")
     return " ".join(lines)
 
 
-def advise(s, squad, out, horizon=4, limit=1, model=None, include_plan=True):
+def weekly_comparison(snapshot, squad, players, weekly, horizon, limit, settings):
+    """Keep the first action, full-window totals and weekly squads on one plan."""
+    outcome = timeline(snapshot, squad, horizon, limit, **settings)
+    selected = outcome["plan"]
+    weeks = selected["weeks"]
+    first = weeks[0]
+    original = {p["id"] for p in squad["picks"]}
+    owned = original
+    for step in weeks:
+        active = (owned - set(step["outs"])) | set(step["ins"])
+        require(
+            len(active) == 15 and set(step["xi"]) <= active, "Inconsistent weekly squad"
+        )
+        step["bench"] = sorted(active - set(step["xi"]))
+        if step["chip"] != "freehit":
+            owned = active
+    plan = dict(
+        weeks=weeks,
+        ins=first["ins"],
+        outs=first["outs"],
+        bank_after=first["bank"],
+        net_points=selected["net"],
+        hit=sum(w["hit"] for w in weeks),
+    )
+    hold = dict(
+        weeks=fixed_plan(players, original, weekly),
+        ins=[],
+        outs=[],
+        bank_after=squad["bank"],
+        net_points=outcome["hold"],
+        hit=0,
+    )
+    return dict(
+        plan=plan,
+        hold=hold,
+        gain=outcome["gain"],
+        selected=outcome["selected"],
+        totals=outcome["totals"],
+        stress=outcome["stress"],
+        joint={k: outcome["joint"][k] for k in ("net", "candidates")}
+        if outcome["joint"]
+        else None,
+    )
+
+
+def advise(
+    s,
+    squad,
+    out=None,
+    horizon=4,
+    limit=1,
+    model=None,
+    include_plan=True,
+    *,
+    schedule=None,
+):
     require(squad.get("season", s["season"]) == s["season"], "Squad season mismatch")
     players = index(s["players"])
-    validate(players, squad)
+    selling = validate(players, squad)
     weekly = project(s, horizon)
-    score = {i: round(sum(v.values()), 3) for i, v in weekly.items()}
-    result = shortlist(players, squad, out, score)
-    result.update(
+    result = dict(
         season=s["season"],
         gw=s["gw"],
         deadline=s["deadline"],
         captured=s["captured"],
         snapshot=s["raw_sha256"],
         horizon=horizon,
-        explanation=explain(players, squad, result),
         evidence_source="template",
+        out=out,
+        limit=limit,
+        options=[],
     )
+    if include_plan:
+        result["alerts"] = [
+            dict(
+                id=i,
+                status=players[i]["status"],
+                news=players[i].get("news") or "Check availability",
+            )
+            for i in sorted(selling)
+            if players[i]["status"] != "a"
+        ]
+    if out is None:
+        require(include_plan, "Automatic selection requires a plan")
+        comparison = (
+            weekly_comparison(s, squad, players, weekly, horizon, limit, schedule)
+            if schedule is not None
+            else compare(players, squad, weekly, limit)
+        )
+        plan = comparison["plan"]
+        count = len(plan["ins"])
+        result["comparison"] = comparison
+        result["sales"] = sum(selling[i] for i in plan["outs"])
+        result["purchases"] = sum(players[i]["now_cost"] for i in plan["ins"])
+        result["explanation"] = (
+            f"Transfer limit {limit}. The forecast includes captaincy and deducts {plan['hit']} points for transfers."
+            if count
+            else f"Hold your squad. No legal combination within the limit of {limit} improves projected points after hits."
+        )
+        if schedule is not None:
+            moves = sum(len(w["ins"]) for w in plan["weeks"])
+            result["explanation"] = (
+                f"{moves} transfer{'s' if moves != 1 else ''} over {horizon} gameweek{'s' if horizon != 1 else ''}. "
+                f"Projected total includes captaincy and deducts {plan['hit']} points for transfers."
+            )
+        return result
+
+    score = {i: round(sum(v.values()), 3) for i, v in weekly.items()}
+    result.update(shortlist(players, squad, out, score))
+    result["explanation"] = explain(players, squad, result)
+    profiles = build(s, horizon)
+    result["outgoing_profile"] = profiles[out]
+    for option in result["options"][:10]:
+        option["profile"] = profiles[option["id"]]
     for option in result["options"]:
         option["weekly"] = weekly[option["id"]]
     if model and result["options"]:
         task = scenario(s, players, squad, out, score, horizon, Random(CFG["seed"]))
         try:
-            raw, _ = model(prompt(task, "explain"))
-            checks = assess(task, raw, "explain")
-            if checks["success"]:
-                statement = json.loads(raw)["reason"]
+            if getattr(model, "tradeoff", False):
+                checks = tradeoff.checked_choice(
+                    task, model, teacher=getattr(model, "name", None) == CFG["teacher"]
+                )
+                metric = checks["metric"]
+                # Always supply a verified comparison, even if a learned label is wrong.
+                selected = metric or tradeoff.eligible(task)[0]
+                statement = tradeoff.render(task, selected)
+                result["explanation"] = explain(
+                    players, squad, result, comparison=selected
+                )
+            else:
+                raw, _ = model(prompt(task, "explain"))
+                checks = assess(task, raw, "explain")
+                statement = json.loads(raw)["reason"] if checks["success"] else None
+            if statement:
 
                 def name(match):
                     pid = int(match.group(1))
                     return f"{players[pid]['web_name']} ({pid})"
 
-                result["model_reason"] = re.sub(r"[Pp]layer (\d+)", name, statement)
+                reason = re.sub(r"[Pp]layer (\d+)", name, statement)
+                if checks["success"]:
+                    result["model_reason"] = reason
+                else:
+                    result["rule_reason"] = reason
             result["model_checks"] = checks
             result["evidence_source"] = (
-                "verified model" if checks["success"] else "template fallback"
+                "verified model"
+                if checks["success"]
+                else (
+                    "verified rule"
+                    if checks.get("reason") == "single option"
+                    else "template fallback"
+                )
             )
         except (RuntimeError, TimeoutError, OSError) as exc:
             result.update(
                 evidence_source="template fallback", model_error=type(exc).__name__
             )
     if include_plan:
+        owned = {p["id"] for p in squad["picks"]}
+        result["outgoing_weekly"] = weekly[out]
         result["comparison"] = compare(players, squad, weekly, limit)
+        held = fixed_plan(players, owned, weekly)
+        for option in result["options"][:10]:
+            after = (owned - {out}) | {option["id"]}
+            lines = fixed_plan(players, after, weekly)
+            first = lines[0]
+            pid = option["id"]
+            week = first["gw"]
+            absent = weekly | {pid: weekly[pid] | {week: 0.0}}
+            cover = fixed_plan(players, after, absent)[0]
+            option["scenario"] = dict(
+                captain=first["captain"],
+                captain_hold=held[0]["captain"],
+                early_gain=round(
+                    first["projected"] - held[0]["projected"] - option["hit"], 3
+                ),
+                captain_bonus=weekly[first["captain"]][week],
+                bench_points=round(
+                    sum(weekly[i][week] for i in after - set(first["xi"])), 3
+                ),
+                cover_captain=cover["captain"],
+                cover_in=sorted(set(cover["xi"]) - set(first["xi"])),
+                missed_gain=round(
+                    cover["projected"] - held[0]["projected"] - option["hit"], 3
+                ),
+            )
+            option["gain"] = round(
+                sum(w["projected"] for w in lines)
+                - option["hit"]
+                - result["comparison"]["hold"]["net_points"],
+                3,
+            )
         if result["options"] and limit:
             result["forced_comparison"] = compare(
                 players, squad, weekly, 1, out, result["options"][0]["id"]
@@ -125,6 +281,11 @@ def main():
     parser.add_argument("--benchmark", action="store_true")
     parser.add_argument("--squad", type=Path)
     targets = parser.add_mutually_exclusive_group()
+    targets.add_argument(
+        "--auto",
+        action="store_true",
+        help="Choose all sales and purchases, ignoring any saved sale",
+    )
     targets.add_argument("--out", type=int)
     targets.add_argument(
         "--ask", help="For example, Who should I replace Willock with for 3 weeks?"
@@ -154,26 +315,29 @@ def main():
             squad = read(args.squad)
             out = squad.get("out")
         else:
-            squad, out = sample(players, Random(44), 3)
+            squad, sample_out = sample(players, Random(44), 3)
+            out = sample_out if args.model else None
             if not args.json:
                 print("Illustrative simulated squad")
         if args.ask:
             out, args.horizon = resolve_question(s, squad, args.ask, args.horizon)
-        require(
-            args.out is not None or out is not None,
-            "Specify --out or include out in the squad",
-        )
+        if args.auto:
+            out = None
+        elif args.out is not None:
+            out = args.out
         require(
             not args.adapter or args.model == "mlx", "Use --model mlx with an adapter"
         )
-        from src.eval.run import engine
+        from src.inference.factory import engine
 
-        model = engine(args.model, args.adapter) if args.model else None
+        model = (
+            engine(args.model, args.adapter) if args.model and out is not None else None
+        )
         try:
             result = advise(
                 s,
                 squad,
-                args.out if args.out is not None else out,
+                out,
                 args.horizon,
                 args.limit,
                 model,
@@ -192,6 +356,8 @@ def main():
     print(result["explanation"])
     if "model_reason" in result:
         print("Verified model evidence ·", result["model_reason"])
+    if "rule_reason" in result:
+        print("Rule-based comparison ·", result["rule_reason"])
     for row in result["options"][:5]:
         print(
             f"{row['id']:>4}  {row['name']:<20} {row['score']:7.3f}   bank {money(row['bank_after'])}"

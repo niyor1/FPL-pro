@@ -1,13 +1,7 @@
-# Tested with Python 3.12 on Apple Silicon
-requests==2.32.3
-PyYAML==6.0.3
-numpy==1.26.4
-rapidfuzz==3.9.7
-pulp==3.0.2
-highspy==1.12.0
+# Full Apple Silicon environment. Use requirements/planner.txt for the dashboard.
+-r requirements/research.txt
 pytest==8.3.4
 mlx-lm==0.32.2
 mlx==0.32.4
 transformers==5.22.1
 huggingface_hub==2.4.0
-scikit-learn==1.7.2

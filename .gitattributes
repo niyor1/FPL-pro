@@ -1,0 +1,3 @@
+# Preserve source hashes across platform checkouts.
+* text=auto eol=lf
+*.png binary

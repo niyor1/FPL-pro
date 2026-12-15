@@ -31,11 +31,36 @@
           </button>
         </div>
       </div>
+      <details class="import">
+        <summary>Import a public FPL team</summary>
+        <p>
+          Load last deadline’s picks by team ID. No password needed. Any newer
+          transfers must be entered manually.
+        </p>
+        <form id="lookup">
+          <input
+            id="entry"
+            type="number"
+            aria-label="FPL team ID"
+            min="1"
+            max="9999999999"
+            placeholder="Team ID"
+            required
+          /><button>Import team</button>
+        </form>
+      </details>
       <div class="layout">
         <form id="controls">
           <div class="formtitle">
             <h2>Your squad</h2>
             <small id="kind">SIMULATED</small>
+          </div>
+          <div id="confirm" hidden>
+            <p id="warning"></p>
+            <label
+              ><input type="checkbox" id="review" /> I checked my players, bank
+              and selling prices.</label
+            >
           </div>
           <div class="controls">
             <label
@@ -73,12 +98,19 @@
                 required
             /></label>
           </div>
-          <p>Choose a player to sell. Edit each selling price in £m.</p>
+          <label
+            >Planning mode
+            <select id="mode">
+              <option value="auto">Optimise whole squad</option>
+              <option value="manual">Replace one player</option>
+            </select>
+          </label>
+          <p id="modehint"></p>
           <div class="squadrow heads">
             <span>Sell</span><span>Player · Club</span><span>Sale</span>
           </div>
           <div id="squad"></div>
-          <label class="ask"
+          <label class="ask" id="askbox"
             >Optional question · overrides selected sale<input
               id="ask"
               placeholder="Replace #460 for 3 weeks"
@@ -89,21 +121,46 @@
         <section id="content">
           <div role="status" id="status"></div>
           <div id="results" hidden>
+            <aside id="alerts" hidden></aside>
             <article class="hero">
               <small id="label"></small>
               <h2 id="headline"></h2>
+              <div id="moves" hidden></div>
               <div class="stats" id="stats"></div>
               <p id="reason"></p>
               <p hidden id="evidence"></p>
+              <details id="follow">
+                <summary>Ask about this recommendation</summary>
+                <p id="manualhelp">
+                  Try “Should I hold?”, “Why not the runner-up?”, “Bank?” or
+                  “What about #123?”. Try “Hit?”, “Cover?”, “Captain?”, “Chips?”
+                  or “Short vs long?” for the selected player.
+                </p>
+                <p id="autohelp">
+                  Try “Bank?”, “Hit?”, “Captain?” or “Should I hold?” for this
+                  plan.
+                </p>
+                <form id="followform">
+                  <input
+                    id="followtext"
+                    aria-label="Follow-up question"
+                    maxlength="120"
+                    required
+                  />
+                  <button>Ask</button>
+                </form>
+                <section id="answers" aria-live="polite"></section>
+              </details>
             </article>
-            <article>
+            <article id="shortlist">
               <div class="formtitle">
                 <h2>Replacement shortlist</h2>
                 <small id="eligible"></small>
               </div>
               <p>
-                Ranked by the incoming player’s projected points. Select a row
-                to see the weekly forecast.
+                Ranked by player forecast. XI gain includes hits and captaincy.
+                Select a row to compare fixtures with the player you are
+                selling.
               </p>
               <div class="scroller">
                 <table>
@@ -115,6 +172,7 @@
                       <th>Form</th>
                       <th>xG</th>
                       <th>Forecast</th>
+                      <th>XI gain</th>
                     </tr>
                   </thead>
                   <tbody id="rows"></tbody>
@@ -123,9 +181,79 @@
               <div id="chart"></div>
             </article>
             <article>
+              <h2 id="weektitle">Week-by-week transfer plan</h2>
+              <p id="weekhint"></p>
+              <section id="timeline" aria-live="polite"></section>
+              <details id="future">
+                <summary>Chip, price and search options</summary>
+                <p>
+                  Compare moving now with waiting one week. Each week uses the
+                  transfer limit above and today’s forecasts. This search can
+                  miss better combinations.
+                </p>
+                <p>
+                  Try one chip you still have in the selected half of the
+                  season. Check your chip history, including any previous Free
+                  Hit.
+                </p>
+                <div class="pitchbar">
+                  <select aria-label="Chip scenario" id="chip">
+                    <option value="">No chip</option>
+                    <option value="bench">Bench Boost</option>
+                    <option value="triple">Triple Captain</option>
+                    <option value="wildcard">Wildcard</option>
+                    <option value="freehit">Free Hit</option>
+                  </select>
+                  <select aria-label="Chip gameweek" id="chipweek"></select>
+                </div>
+                <p>
+                  <label
+                    ><input type="checkbox" id="stress" /> Raise future purchase
+                    prices by £0.1m. Keep existing sale values fixed.</label
+                  >
+                </p>
+                <label
+                  ><input type="checkbox" id="joint" /> Compare with a joint
+                  search across up to four deadlines using a shortlist.</label
+                >
+                <p><label>Chips already used this half</label></p>
+                <div id="usedchips" class="pitchbar">
+                  <label
+                    ><input type="checkbox" value="bench" /> Bench Boost</label
+                  >
+                  <label
+                    ><input type="checkbox" value="triple" /> Triple
+                    Captain</label
+                  >
+                  <label
+                    ><input type="checkbox" value="freehit" /> Free Hit</label
+                  >
+                  <label
+                    ><input type="checkbox" value="wildcard" /> Wildcard</label
+                  >
+                </div>
+                <label id="priorfree"
+                  ><input type="checkbox" id="previousfree" /> Played Free Hit
+                  last week</label
+                >
+                <button id="simulate">Compare timelines</button>
+                <p id="scenarioStatus" role="status"></p>
+              </details>
+            </article>
+            <article>
               <small>STARTING XI + CAPTAIN</small>
               <h2>Whole squad vs hold</h2>
               <p id="strategy"></p>
+              <div id="totals"></div>
+              <div class="pitchbar">
+                <div class="toggle">
+                  <button id="before">Hold</button
+                  ><button id="after">After moves</button>
+                </div>
+                <select id="pitchgw" aria-label="Preview gameweek"></select>
+              </div>
+              <div id="pitch"></div>
+              <p id="benchplayers"></p>
               <div id="lineups"></div>
             </article>
           </div>
@@ -134,7 +262,13 @@
               <h2>Recent comparisons</h2>
               <button id="clear">Clear</button>
             </div>
-            <p>Only in this tab. Reloading clears the list.</p>
+            <p>
+              Stored in this tab. Opt in to keep the last ten on this browser.
+            </p>
+            <label
+              ><input id="remember" type="checkbox" /> Remember on this
+              browser</label
+            >
             <div id="past"></div>
           </article>
           <article hidden id="quality">

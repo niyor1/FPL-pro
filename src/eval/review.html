@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FPL comparison review</title>
+<style>
+body{margin:3rem auto;max-width:46rem;padding:0 1rem;color:#102b33;background:#f3f7f6;font:1rem/1.5 system-ui,sans-serif}
+h1{line-height:1.2;letter-spacing:-.03em}
+small,legend{font-weight:700;color:#076859}
+fieldset{min-width:0;background:white;padding:1rem;margin:2rem 0;border:1px solid #cadeda;border-radius:.8rem}
+div{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;margin-bottom:1rem}
+td,th{text-align:right;padding:.4rem;font-size:.9rem;border-bottom:1px solid #d7e1df}
+th:first-child,td:first-child{text-align:left}
+label{display:block;padding:.65rem;cursor:pointer;border-radius:.5rem}
+label:hover,label:has(:checked){background:#def4ee}
+input{accent-color:#006957}button{border:0;background:#076859;color:white;font:inherit;font-weight:700;padding:.9rem 1.5rem;border-radius:.5rem;cursor:pointer}
+</style>
+</head>
+<body>
+<small>FPL-pro · Blind review</small>
+<h1>Which comparison would help you decide?</h1>
+<p>Assume you need a replacement for the next few gameweeks. The pick has the highest forecast. Choose the fact about the alternative that would most help you weigh the trade-off. Both facts follow from the table.</p>
+<p>Only cases with different explanations appear here. You can mark a tie or reject both. This page keeps your answers in this tab and saves them to a file when you finish.</p>
+<form>{{questions}}
+<button>Save responses</button>
+<p id="status" role="status"></p>
+</form>
+<script>
+document.querySelector("form").onsubmit = event => {
+  event.preventDefault();
+  const ratings = {};
+  for (const [id,value] of new FormData(event.target)) ratings[id] = Number(value);
+  const blob = new Blob([JSON.stringify({survey:"{{digest}}",ratings})],{type:"application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "ratings.local.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  document.getElementById("status").textContent = "Responses prepared for download. No answers were sent online.";
+};
+</script>
+</body>
+</html>

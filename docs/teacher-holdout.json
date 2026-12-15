@@ -1,0 +1,323 @@
+{
+  "gameweek": 16,
+  "seed": 9581,
+  "season": 2026,
+  "snapshot": "578aff1690c7693fd6552f06238b3e9c7fdf8f43ef668afa08c855f454827715",
+  "distinct_ordered_pairs": 38,
+  "training": {
+    "mode": "tradeoff",
+    "season": 2026,
+    "seed": 42,
+    "requested": 500,
+    "accepted": 500,
+    "train_weeks": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "valid_weeks": [
+      10
+    ],
+    "test_weeks": [
+      14,
+      15
+    ],
+    "split_hashes": {
+      "train": "51fdc1607a942d9eaabda52f16d8cfa2796d53a976f40a84f6f9504ee2467e3a",
+      "valid": "4ce620f9e961766c96c4e07de02bb2c79bf712f056b882a211f821cbf4445dd5",
+      "test": "2094b333cf3107735f097c0756330964546cec17642b2b82a59176956fe78120"
+    },
+    "source": {
+      "model": "qwen3.8:27b",
+      "digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+      "schema": true
+    },
+    "distribution": {
+      "form": 53,
+      "points": 156,
+      "bank": 189,
+      "projection": 74,
+      "xg": 28
+    },
+    "train_hash": "d9a0b0d04a7cef9d810cfdc25aa986c5f6a59e3600d5443e16b58ed8dc97fe26",
+    "teacher_requests": 538,
+    "verified_teacher_labels": 185,
+    "differences_from_rule": 191,
+    "agreement_required": true,
+    "rule_fallbacks": 84,
+    "single_option": 231,
+    "fallback": "least represented supported metric",
+    "differences_from_stable": 83
+  },
+  "results": {
+    "student": {
+      "n": 100,
+      "accepted": 81,
+      "opportunities": 92,
+      "tradeoffs": 81,
+      "multiple": 41,
+      "distribution": {
+        "invalid": 19,
+        "bank": 27,
+        "form": 43,
+        "points": 10,
+        "xg": 1
+      },
+      "cases_hash": "197a1ce8dd5aedb429bd8434a85544e09841d0f1b4daa645ec71ba62eb1a3722",
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": null
+      },
+      "by_task": {
+        "bank": {
+          "n": 9,
+          "passed": 9
+        },
+        "form": {
+          "n": 28,
+          "passed": 28
+        },
+        "xg": {
+          "n": 0,
+          "passed": 0
+        },
+        "points": {
+          "n": 14,
+          "passed": 10
+        },
+        "projection": {
+          "n": 8,
+          "passed": 0
+        },
+        "multiple": {
+          "n": 41,
+          "passed": 34
+        }
+      }
+    },
+    "rule-tradeoff": {
+      "n": 100,
+      "accepted": 86,
+      "opportunities": 92,
+      "tradeoffs": 83,
+      "multiple": 41,
+      "distribution": {
+        "invalid": 14,
+        "bank": 28,
+        "xg": 20,
+        "form": 29,
+        "points": 6,
+        "projection": 3
+      },
+      "cases_hash": "197a1ce8dd5aedb429bd8434a85544e09841d0f1b4daa645ec71ba62eb1a3722",
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "b8ced6f97a81bd66c6bf1888188919fb5c4a142b65fcbad92248fde9b5e5c203"
+      },
+      "by_task": {
+        "bank": {
+          "n": 9,
+          "passed": 9
+        },
+        "form": {
+          "n": 28,
+          "passed": 28
+        },
+        "xg": {
+          "n": 0,
+          "passed": 0
+        },
+        "points": {
+          "n": 14,
+          "passed": 5
+        },
+        "projection": {
+          "n": 8,
+          "passed": 3
+        },
+        "multiple": {
+          "n": 41,
+          "passed": 41
+        }
+      },
+      "versus_base": {
+        "improved": 10,
+        "regressed": 5,
+        "changed": 30
+      }
+    },
+    "teacher-tradeoff": {
+      "n": 100,
+      "accepted": 65,
+      "opportunities": 92,
+      "tradeoffs": 57,
+      "multiple": 41,
+      "distribution": {
+        "projection": 8,
+        "points": 33,
+        "invalid": 35,
+        "form": 6,
+        "bank": 17,
+        "xg": 1
+      },
+      "cases_hash": "197a1ce8dd5aedb429bd8434a85544e09841d0f1b4daa645ec71ba62eb1a3722",
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "a0de2b0698d479cae0f3250ddc8f2b225c12c2026ebc7755dcac8bb53ec000e2"
+      },
+      "by_task": {
+        "bank": {
+          "n": 9,
+          "passed": 8
+        },
+        "form": {
+          "n": 28,
+          "passed": 4
+        },
+        "xg": {
+          "n": 0,
+          "passed": 0
+        },
+        "points": {
+          "n": 14,
+          "passed": 14
+        },
+        "projection": {
+          "n": 8,
+          "passed": 8
+        },
+        "multiple": {
+          "n": 41,
+          "passed": 31
+        }
+      },
+      "versus_base": {
+        "improved": 17,
+        "regressed": 33,
+        "changed": 64
+      },
+      "versus_rule_adapter": {
+        "improved": 14,
+        "regressed": 35,
+        "changed": 68
+      }
+    },
+    "stable-tradeoff": {
+      "n": 100,
+      "accepted": 94,
+      "opportunities": 92,
+      "tradeoffs": 86,
+      "multiple": 41,
+      "distribution": {
+        "projection": 8,
+        "bank": 32,
+        "invalid": 6,
+        "points": 23,
+        "form": 31
+      },
+      "cases_hash": "197a1ce8dd5aedb429bd8434a85544e09841d0f1b4daa645ec71ba62eb1a3722",
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "2230760e760f1932fb6f3afb23671b6e95e2876a9082b158ea99d2e0febabf9d"
+      },
+      "by_task": {
+        "bank": {
+          "n": 9,
+          "passed": 9
+        },
+        "form": {
+          "n": 28,
+          "passed": 25
+        },
+        "xg": {
+          "n": 0,
+          "passed": 0
+        },
+        "points": {
+          "n": 14,
+          "passed": 14
+        },
+        "projection": {
+          "n": 8,
+          "passed": 8
+        },
+        "multiple": {
+          "n": 41,
+          "passed": 38
+        }
+      },
+      "versus_base": {
+        "improved": 18,
+        "regressed": 5,
+        "changed": 33
+      },
+      "versus_rule_adapter": {
+        "improved": 14,
+        "regressed": 6,
+        "changed": 38
+      }
+    },
+    "balanced-tradeoff": {
+      "n": 100,
+      "accepted": 60,
+      "opportunities": 92,
+      "tradeoffs": 52,
+      "multiple": 41,
+      "distribution": {
+        "projection": 8,
+        "points": 33,
+        "invalid": 40,
+        "bank": 16,
+        "form": 2,
+        "xg": 1
+      },
+      "cases_hash": "197a1ce8dd5aedb429bd8434a85544e09841d0f1b4daa645ec71ba62eb1a3722",
+      "model": {
+        "model": "mlx-community/Qwen3.5-4B-MLX-4bit",
+        "revision": "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        "adapter": "e2e1617bc09cebc12cd656939e03c97f878d4441eea27e08957c47253db00171"
+      },
+      "by_task": {
+        "bank": {
+          "n": 9,
+          "passed": 8
+        },
+        "form": {
+          "n": 28,
+          "passed": 2
+        },
+        "xg": {
+          "n": 0,
+          "passed": 0
+        },
+        "points": {
+          "n": 14,
+          "passed": 14
+        },
+        "projection": {
+          "n": 8,
+          "passed": 8
+        },
+        "multiple": {
+          "n": 41,
+          "passed": 28
+        }
+      },
+      "versus_base": {
+        "improved": 17,
+        "regressed": 38,
+        "changed": 69
+      },
+      "versus_rule_adapter": {
+        "improved": 14,
+        "regressed": 40,
+        "changed": 72
+      }
+    }
+  }
+}

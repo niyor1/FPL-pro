@@ -9,9 +9,10 @@ from pathlib import Path
 
 from src.core import CFG, DATA, ROOT, digest, read, require, save
 from src.inference.models import checkpoint
+from src.tracking import experiment
 
 
-def train(dataset, adapter, iters):
+def train(dataset, adapter, iters, *, seed=None):
     manifest = read(dataset / "manifest.json")
     records = [
         json.loads(line) for line in (dataset / "train.jsonl").read_text().splitlines()
@@ -23,6 +24,7 @@ def train(dataset, adapter, iters):
     )
     require(iters > 0, "Iterations must be positive")
     require(not adapter.exists(), "Choose a new adapter directory")
+    require(seed is None or (type(seed) is int and 0 <= seed < 2**32), "Invalid seed")
     model = checkpoint()
     adapter.mkdir(parents=True)
     save(
@@ -32,6 +34,7 @@ def train(dataset, adapter, iters):
             student=CFG["student"],
             revision=CFG["revision"],
             iters=iters,
+            **({"training_seed": seed} if seed is not None else {}),
         ),
     )
     cmd = [
@@ -51,8 +54,21 @@ def train(dataset, adapter, iters):
         "-c",
         str(ROOT / "configs/lora.yaml"),
     ]
-    subprocess.run(cmd, env={**os.environ, "HF_HUB_OFFLINE": "1"}, check=True)
-    require((adapter / "adapters.safetensors").exists(), "Missing weights")
+    if seed is not None:
+        cmd.extend(["--seed", str(seed)])
+    with experiment(
+        "train",
+        dataset=manifest,
+        student=CFG["student"],
+        revision=CFG["revision"],
+        adapter=str(adapter),
+        iters=iters,
+        training_seed=seed if seed is not None else CFG["seed"],
+        config=(ROOT / "configs/lora.yaml").read_text(),
+    ) as run:
+        subprocess.run(cmd, env={**os.environ, "HF_HUB_OFFLINE": "1"}, check=True)
+        require((adapter / "adapters.safetensors").exists(), "Missing weights")
+        run["weights_bytes"] = (adapter / "adapters.safetensors").stat().st_size
 
 
 if __name__ == "__main__":
@@ -60,5 +76,6 @@ if __name__ == "__main__":
     p.add_argument("--dataset", type=Path, default=DATA / "synthetic/teacher-context")
     p.add_argument("--adapter", type=Path, default=ROOT / "adapters/pilot")
     p.add_argument("--iters", type=int, default=20)
+    p.add_argument("--seed", type=int)
     a = p.parse_args()
-    train(a.dataset, a.adapter, a.iters)
+    train(a.dataset, a.adapter, a.iters, seed=a.seed)

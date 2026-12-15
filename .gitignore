@@ -1,49 +1,47 @@
-# Python
+# Python environments, builds, caches and test output
+.venv/
+.venv-*/
+venv/
 __pycache__/
 *.py[cod]
 *.so
 *.egg-info/
+.eggs/
 dist/
 build/
-.eggs/
-venv/
-.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# MLX / model weights
-*.safetensors
-*.mlx
-model.safetensors/
-
-# Data (large files)
+# Captures, experimental outputs and training weights
 data/raw/
 data/processed/
 data/synthetic/
+outputs/
+models/
+adapters/
+*.safetensors
+*.gguf
+*.mlx
+*.sqlite3
+*.sqlite3-*
+*.log
 
-# Config secrets
+# Local secrets and personal squad exports
+.env
+.env.*
+!.env.example
 configs/secrets.yaml
+*.local.json
 
-# IDE
+# Local tools
+.claude/
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS
 .DS_Store
-
-# Notebooks output
-notebooks/*.ipynb_checkpoints/
-
-# Model weights (additional)
-*.gguf
-models/
-adapters/
-
-# Outputs and logs
-outputs/
-
-.claude/
-
-.ruff_cache/
-.pytest_cache/
-*.local.json
+.ipynb_checkpoints/

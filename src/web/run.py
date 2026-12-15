@@ -9,10 +9,15 @@ from random import Random
 from socketserver import ThreadingTCPServer
 from threading import Lock
 
+from requests import RequestException
+
 from src.advisor import advise
 from src.core import ROOT, encode, index, read, require
 from src.generation.scenarios import sample
+from src.ingest.demo import demo_snapshot
 from src.ingest.run import latest, load
+from src.ingest.team import public_team
+from src.optimiser.timeline import timeline
 from src.questions import resolve_question
 
 WEB = Path(__file__).parent
@@ -46,7 +51,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send(404, {"error": "Not found"})
 
     def do_POST(self):
-        if self.path != "/advise":
+        if self.path not in ("/advise", "/team", "/timeline"):
             return self.send(404, {"error": "Not found"})
         if (
             self.headers.get("Origin") != self.server.origin
@@ -57,11 +62,43 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             require(0 < size <= 16384, "Invalid request size")
             request = json.loads(self.rfile.read(size))
+            if self.path == "/team":
+                require(
+                    not self.server.data["demo"],
+                    "Public import is disabled in demo mode",
+                )
+                try:
+                    return self.send(
+                        200, public_team(self.server.snapshot, request["entry"])
+                    )
+                except RequestException:
+                    return self.send(
+                        400,
+                        {
+                            "error": "Cannot fetch public picks. Check the team ID and connection."
+                        },
+                    )
             require(
                 type(request["limit"]) is int and 1 <= request["limit"] <= 5,
                 "Select 1–5 transfers",
             )
-            out = request["out"]
+            settings = dict(
+                chip=request.get("chip"),
+                chip_gw=request.get("chip_gw"),
+                stress=request.get("stress", False),
+                joint=request.get("joint", False),
+            )
+            if self.path == "/timeline":
+                with self.server.compute_lock:
+                    result = timeline(
+                        self.server.snapshot,
+                        request["squad"],
+                        request["horizon"],
+                        request["limit"],
+                        **settings,
+                    )
+                return self.send(200, result)
+            out = request.get("out")
             horizon = request["horizon"]
             if request.get("question"):
                 out, horizon = resolve_question(
@@ -79,6 +116,7 @@ class Handler(BaseHTTPRequestHandler):
                     horizon,
                     request["limit"],
                     self.server.model,
+                    schedule=settings if out is None else None,
                 )
             self.send(200, result)
         except (ValueError, TypeError, AttributeError, KeyError) as exc:
@@ -98,8 +136,17 @@ def serve(snapshot, port, model=None):
     squad, out = sample(index(snapshot["players"]), Random(44), 3)
     server.data = {
         k: snapshot[k]
-        for k in ("season", "gw", "deadline", "captured", "teams", "players")
+        for k in (
+            "season",
+            "gw",
+            "deadline",
+            "captured",
+            "teams",
+            "players",
+            "fixtures",
+        )
     }
+    server.data["demo"] = snapshot.get("source") == "demo"
     report = ROOT / "docs/metrics.json"
     if report.is_file():
         results = read(report)
@@ -118,12 +165,22 @@ def serve(snapshot, port, model=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--snapshot", type=Path)
-    parser.add_argument("--model", choices=["ollama", "mlx"])
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--snapshot", type=Path)
+    source.add_argument(
+        "--demo", action="store_true", help="Use fictional players and fixtures offline"
+    )
+    parser.add_argument("--model", choices=["ollama", "mlx", "teacher"])
     parser.add_argument("--adapter", type=Path)
     args = parser.parse_args()
-    require(not args.adapter or args.model == "mlx", "Adapters require MLX")
-    from src.eval.run import engine
+    if args.adapter and args.model != "mlx":
+        parser.error("Adapters require MLX")
+    try:
+        snapshot = demo_snapshot() if args.demo else load(args.snapshot or latest())
+    except (OSError, ValueError) as exc:
+        parser.error(f"{exc}. For the offline demo run python -m src.web.run --demo")
+
+    from src.inference.factory import engine
 
     # MLX creates thread-local Metal streams. Load and invoke on the same worker.
     with ThreadPoolExecutor(max_workers=1) as worker:
@@ -136,10 +193,11 @@ if __name__ == "__main__":
         def explain(text):
             return worker.submit(model, text).result()
 
+        explain.tradeoff = getattr(model, "tradeoff", False)
+        explain.name = getattr(model, "name", None)
+
         try:
-            serve(
-                load(args.snapshot or latest()), args.port, explain if model else None
-            )
+            serve(snapshot, args.port, explain if model else None)
         finally:
             if model:
                 worker.submit(model.close).result()
