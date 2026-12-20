@@ -5,7 +5,12 @@
 ### Transfer planner
 
 - Value a saved free transfer (1.5 points) and count each later week 10% less when choosing a plan. The planner now rolls a transfer when the best move gains less than a saved transfer is worth, and longer horizons no longer inflate the case for hits. Reported projections stay undiscounted. Set `ft_value` and `decay` in API requests, or `--ft-value` and `--decay` on the timeline command. Research and backtesting code keeps the neutral values (0 and 1), so published results reproduce.
+- Plan every week of the window in one optimisation by default. On the GW17 capture it took a median 0.4 s against 7.8 s for four gameweeks, and its plans were at least as good on the planner's objective in all 28 benchmark cases. In a closed-loop replay of GW7–15, realised points were indistinguishable from week-by-week planning. It covers up to eight gameweeks, and on a time limit it keeps the best plan found and says it is unproven. Tick "Also run the week-by-week planner" to compare both, or pass `planner` (`joint`, `rolling` or `best`) in API requests and on the timeline command.
 - The dashboard leads with this gameweek's gain over holding. The window total is labelled with its horizon, transfer count and hits. With no transfer, the headline says "Save your free transfer" when one is banked.
+
+### Research tools
+
+- Closed-loop replay (`python -m src.backtesting.closed_loop`) runs a policy week by week with selling prices, free transfers and the squad rolled forward, then scores the pre-deadline XI and captain. It reports actual points and a lower-variance expected-points target (luck in goals, assists and clean sheets replaced by xG, xA and xGC), paired differences between policies with intervals over gameweeks, and how many gameweeks 80% power would need.
 
 ## 0.1.0 · Initial source release candidate · 15 December 2026
 

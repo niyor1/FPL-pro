@@ -17,7 +17,7 @@ from src.generation.scenarios import sample
 from src.ingest.demo import demo_snapshot
 from src.ingest.run import latest, load
 from src.ingest.team import public_team
-from src.optimiser.plan import DECAY, FT_VALUE
+from src.optimiser.plan import DECAY, FT_VALUE, PLANNER
 from src.optimiser.timeline import timeline
 from src.questions import resolve_question
 
@@ -88,6 +88,10 @@ class Handler(BaseHTTPRequestHandler):
                 chip_gw=request.get("chip_gw"),
                 stress=request.get("stress", False),
                 joint=request.get("joint", False),
+            )
+            # Ticking "joint" now means: also run the rolling planner and keep the better.
+            settings["planner"] = (
+                "best" if settings["joint"] else request.get("planner", PLANNER)
             )
             strategy = dict(
                 ft_value=request.get("ft_value", FT_VALUE),

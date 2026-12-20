@@ -12,7 +12,7 @@ from src.forecast.model import project
 from src.forecast.rolling import build
 from src.generation.scenarios import sample, scenario
 from src.ingest.run import latest, load
-from src.optimiser.plan import DECAY, FT_VALUE, compare
+from src.optimiser.plan import DECAY, FT_VALUE, PLANNER, compare
 from src.optimiser.timeline import timeline
 from src.optimiser.rules import check_move, rank, validate
 from src.questions import resolve_question
@@ -118,7 +118,8 @@ def weekly_comparison(snapshot, squad, players, weekly, horizon, limit, settings
         selected=outcome["selected"],
         totals=outcome["totals"],
         stress=outcome["stress"],
-        joint={k: outcome["joint"][k] for k in ("net", "candidates")}
+        planner=outcome["planner"],
+        joint={k: outcome["joint"][k] for k in ("net", "candidates", "optimal", "gap")}
         if outcome["joint"]
         else None,
     )
@@ -140,7 +141,8 @@ def advise(
     require(squad.get("season", s["season"]) == s["season"], "Squad season mismatch")
     strategy = dict(ft_value=ft_value, decay=decay)
     if schedule is not None:
-        schedule = strategy | schedule
+        planner = "best" if schedule.get("joint") else PLANNER
+        schedule = strategy | dict(planner=planner) | schedule
     players = index(s["players"])
     selling = validate(players, squad)
     weekly = project(s, horizon)

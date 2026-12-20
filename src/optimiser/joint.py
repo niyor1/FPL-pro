@@ -15,27 +15,43 @@ from src.optimiser.rules import (
 )
 
 
-def candidates(players, owned, weekly, weeks):
+def candidates(players, owned, weekly, weeks, decay=1.0):
+    """Owned players plus, per position, the 3 cheapest, the 8 best over the window and
+    the 3 best in each of the first four weeks. Matched the full-pool optimum in review
+    tests (12/12 squads, 3 weeks). Later weeks enter through the decayed window total."""
     pool = set(owned)
     for pos in QUOTAS:
         ids = [
             i for i, p in players.items() if p["element_type"] == pos and available(p)
         ]
+
+        def window(i):
+            return sum(decay**t * weekly[i][g] for t, g in enumerate(weeks))
+
         pool.update(sorted(ids, key=lambda i: (players[i]["now_cost"], i))[:3])
-        pool.update(sorted(ids, key=lambda i: (-sum(weekly[i].values()), i))[:8])
-        for g in weeks:
+        pool.update(sorted(ids, key=lambda i: (-window(i), i))[:8])
+        for g in weeks[:4]:
             pool.update(sorted(ids, key=lambda i: (-weekly[i][g], i))[:3])
     return sorted(pool)
 
 
 def optimise(
-    players, squad, weekly, limit, chips, stress=False, *, ft_value=0.0, decay=1.0
+    players,
+    squad,
+    weekly,
+    limit,
+    chips,
+    stress=False,
+    *,
+    ft_value=0.0,
+    decay=1.0,
+    time_limit=12,
 ):
     neutral = check_strategy(ft_value, decay)
     owned = validate(players, squad)
     weeks = sorted(weekly[next(iter(owned))])
-    require(1 <= len(weeks) <= 4, "Joint planning supports one to four deadlines")
-    pool = candidates(players, owned, weekly, weeks)
+    require(1 <= len(weeks) <= 8, "Joint planning supports one to eight deadlines")
+    pool = candidates(players, owned, weekly, weeks, decay)
     model = lp.LpProblem("joint", lp.LpMaximize)
     prev = {i: int(i in owned) for i in pool}
     bank = squad["bank"]
@@ -118,12 +134,16 @@ def optimise(
         chosen[g] = x
     model += value if neutral else scored + ft_value * ft
     status = model.solve(
-        lp.HiGHS(msg=False, threads=1, gapRel=0, gapAbs=0, timeLimit=12)
+        lp.HiGHS(msg=False, threads=1, gapRel=0, gapAbs=0, timeLimit=time_limit)
     )
+    # On the time limit, keep the best plan found and report that it is unproven.
+    optimal = model.sol_status == lp.LpSolutionOptimal
     require(
-        status == lp.LpStatusOptimal and model.sol_status == lp.LpSolutionOptimal,
-        "Joint solver did not certify a plan in time. Shorten the horizon.",
+        status == lp.LpStatusOptimal
+        and (optimal or model.sol_status == lp.LpSolutionIntegerFeasible),
+        "Joint solver found no plan in time. Shorten the horizon.",
     )
+    gap = 0.0 if optimal else mip_gap(model)
     state = squad
     steps = []
     for t, g in enumerate(weeks):
@@ -168,8 +188,19 @@ def optimise(
             )
         )
     net = round(sum(w["net"] for w in steps), 3)
+    # The replay re-picks each week's best XI and captain for the chosen squads. That
+    # matches a proven optimum exactly, and can only improve an interrupted incumbent.
+    modelled = lp.value(value) or 0
     require(
-        abs(net - (lp.value(value) or 0)) < 0.001,
+        abs(net - modelled) < 0.001 if optimal else net > modelled - 0.001,
         "Replayed plan disagrees with optimiser",
     )
-    return dict(weeks=steps, net=net, candidates=len(pool))
+    return dict(weeks=steps, net=net, candidates=len(pool), optimal=optimal, gap=gap)
+
+
+def mip_gap(model):
+    """Relative gap between the incumbent and the best bound, if HiGHS reports it."""
+    try:
+        return round(float(model.solverModel.getInfo().mip_gap), 4)
+    except (AttributeError, TypeError, ValueError):
+        return None

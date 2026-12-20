@@ -104,3 +104,46 @@ UX-02, UX-01, FIX-02, FIX-03, FIX-01, UX-03, DATA-02. All seven together take ab
 2. `scripts/checks.sh` green on Linux and macOS (and on Windows after FIX-01).
 3. Any change to planner or forecast behaviour is reported through EVAL-01 as paired differences with intervals, not only point estimates.
 4. User-facing copy follows the wording rules in [06](06-dashboard-review.md).
+
+## 8. Progress log
+
+### OPT-01 and UX-02 implemented (working tree, not committed)
+- **Code:** `ft_value` and `decay` in `plan.solve`, `joint.optimise` and `timeline` (neutral by default, so research results reproduce). The product sets 1.5 and 0.9 (`plan.FT_VALUE`, `plan.DECAY`). The dashboard leads with this GW's gain and labels the window total. Tests: `tests/test_strategy.py` (16 cases). Full suite: 138 passed.
+- **Closed-loop replay** (same 16 squads, GW7–15, paired with the D2 runs; 95% intervals from a bootstrap over gameweeks):
+
+| Comparison | Δ points / 9 GW | 95% CI | FT banked (weeks with > 1 FT) |
+|---|---:|---|---:|
+| 4-GW ≤1/wk: new − old (dashboard default) | +0.75 | [−3.2, +4.6] | 0% → 6% |
+| 1-GW ≤1/wk: new − old | **+5.6** | **[+1.8, +9.2]** | 0% → 22% |
+| 4-GW ≤2/wk: new − old | +0.56 | [−9.1, +10.2] | 13% → 3%; hits 16.5 → 17.0 |
+
+- **Reading:** the change is safe, but it rarely binds at the 4-GW default. A move's 4-week gain usually exceeds 1.5 even after decay. It helps clearly at 1 GW. Decay 0.9 does not curb hits at 4 GW. These are in-sample results on one season (see [04](04-optimisation-review.md#power)): use them to choose what to test on more seasons, not as tuned values.
+- **Latency (GW17, median of 3 squads):** 4 GW ≤1: 6.5 s (unchanged). 4 GW ≤2: 2.7 s (was 3.2). 8 GW ≤1: 36 s (was 29 s). OPT-02 remains the latency fix.
+- **Acceptance (OPT-01):** small-gain roll ✔, large-gain buy ✔, banks on replay ✔ (6% of weeks at default). Horizon-8 hit test not yet re-run.
+
+### OPT-02 implemented: joint MILP is the product planner (working tree, not committed)
+- **Code:** `timeline(..., planner="rolling" | "joint" | "best")`. The library default stays `rolling` for research reproducibility; the product sets `plan.PLANNER = "joint"`. The dashboard checkbox now means "also run the week-by-week planner and keep the better plan". `joint.optimise` covers 1–8 weeks, ranks candidates by decayed window value, and on a time limit keeps the best plan found with `optimal=False` and the reported MIP gap. **Bug fixed on the way:** the replay check rejected interrupted incumbents whose XI was sub-optimal. It now requires equality only for proven optima.
+- **Benchmark** (GW17 capture, 12 realistic squads, FT value 1.5, decay 0.9, ≤1 move/wk):
+
+| Horizon | Joint median / worst | Rolling median | Joint objective ≥ rolling | Proven optimal |
+|---|---:|---:|---:|---:|
+| 4 GW | 0.43 s / 3.1 s | 7.8 s | 12/12 (mean +0.40) | 12/12 |
+| 6 GW | 1.0 s / 10.4 s | 19.7 s | 12/12 (mean +1.14) | 12/12 |
+| 8 GW | 1.9 s / 7.7 s (re-timed worst 10.9 s) | 35.9 s | 4/4 (mean +2.39) | 12/12 |
+
+- **Acceptance:** objective ≥ rolling in ≥ 95% of cases ✔ (28/28). Legal week-1 moves ✔. **p95 < 3 s at 6 GW ✘:** the tail reaches about 11 s for a few squads. A shorter time limit is not a remedy: with a 3 s limit the incumbent was up to 26% from optimal (gap 0.2–26%) and changed the week-1 move in 5 of the 12 slowest cases. At 1.5 s it was worse. Follow-up: tighten the formulation (symmetry, warm start from the rolling plan, fewer FT-state binaries).
+
+### EVAL-01 implemented: `src/backtesting/closed_loop.py` (working tree, not committed)
+- **Code:** policies as presets or `planner:horizon:limit[:ft[:decay]]`. Scores actual points and **xpoints**: actual points with goals, assists, clean sheets and goals conceded replaced by expectations from realised xG, xA and xGC. The scoring constants are checked against each record's breakdown, so a rules change fails loudly. Selling prices use the half-rise rule, free transfers roll, and snapshots captured after their deadline are rejected. `paired()` gives week-clustered intervals and gameweeks needed for 80% power. Tests: `tests/test_closed_loop.py` (15 cases on synthetic data). Full suite: 158 passed.
+- **Reproduces the review's D2 run exactly:** hold 399.56, rolling-4 415.94, rolling-4 − hold +16.4 (−17.1 to +52.4), about 311 GW for power.
+- **Real-data comparisons** (GW7–15, 16 squads, no aborted runs):
+
+| A − B | Points | xpoints | Ahead | GW for 80% power at +1/wk (points → xpoints) |
+|---|---|---|---:|---|
+| joint-4-ft − rolling-4-ft | −2.7 (−12.6 to +7.7) | −1.0 (−8.1 to +5.9) | 6/16 | 28 → 13 |
+| joint-6-ft − rolling-4-ft | −0.1 (−12.3 to +13.2) | +1.7 (−9.0 to +12.3) | 8/16 | 43 → 30 |
+| joint-6-ft − joint-4-ft | +2.6 (−3.6 to +9.6) | +2.7 (−2.3 to +8.1) | 5/16 | 12 → 7 |
+| rolling-1-ft − joint-4-ft | **+16.4 (+2.4 to +36.5)** | **+9.9 (+1.4 to +20.4)** | 14/16 | 82 → 25 |
+| planner − hold (any) | +14 to +31, all intervals include 0 | +28 to +38, all intervals exclude 0 | 10–15/16 | ~300–490 → ~155–190 |
+
+- **Reading:** the joint planner is a speed and consistency gain, not a points gain. xpoints cuts the gameweeks needed by a factor of 2–3, so EVAL-02 should report it alongside actual points. Against holding, every planner now shows a gain on xpoints with intervals above zero. A **1-GW horizon with FT value beat the 4-GW default on both targets**. This is one season, with several comparisons made, so it is a hypothesis to confirm on other seasons (EVAL-02) before changing the default.

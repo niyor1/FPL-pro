@@ -587,18 +587,36 @@ function showWeeks(weeks, comparison) {
     line.append(team);
     box.append(line);
   }
-  box.append(
-    node(
-      "p",
-      "Moves allowed now · " +
-        comparison.totals[0].toFixed(2) +
-        " pts" +
-        (comparison.totals.length > 1
-          ? " · Wait one week · " + comparison.totals[1].toFixed(2) + " pts"
-          : ""),
-    ),
-  );
-  if (comparison.joint)
+  if (comparison.planner === "joint")
+    box.append(
+      node(
+        "p",
+        "Joint plan over " +
+          comparison.joint.candidates +
+          " candidates · " +
+          comparison.joint.net.toFixed(2) +
+          " pts · " +
+          (comparison.joint.optimal
+            ? "proven best for these projections."
+            : "best found within the time limit" +
+              (comparison.joint.gap != null
+                ? " (within " + (100 * comparison.joint.gap).toFixed(1) + "%)."
+                : ".")),
+      ),
+    );
+  else
+    box.append(
+      node(
+        "p",
+        "Moves allowed now · " +
+          comparison.totals[0].toFixed(2) +
+          " pts" +
+          (comparison.totals.length > 1
+            ? " · Wait one week · " + comparison.totals[1].toFixed(2) + " pts"
+            : ""),
+      ),
+    );
+  if (comparison.joint && comparison.planner !== "joint")
     box.append(
       node(
         "p",

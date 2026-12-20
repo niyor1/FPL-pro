@@ -444,8 +444,8 @@ def test_joint_chip_reset_and_history(synthetic):
             "freehit",
             20,
         )
-    with pytest.raises(ValueError, match="four deadlines"):
-        timeline(s, squad, 5, 1, joint=True)
+    # The joint planner now covers up to eight deadlines.
+    assert len(timeline(s, squad, 5, 1, joint=True)["plan"]["weeks"]) == 5
 
 
 def test_followup_single_week_net_matches_total(synthetic):

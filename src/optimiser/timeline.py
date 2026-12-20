@@ -25,8 +25,17 @@ def timeline(
     *,
     ft_value=0.0,
     decay=1.0,
+    planner=None,
 ):
+    """Plan transfers week by week.
+
+    planner: "rolling" re-solves one move set per week (the original method), "joint"
+    solves all weeks in one MILP over a pruned pool, and "best" runs both and keeps the
+    better. Default: "best" with joint=True, otherwise "rolling".
+    """
     neutral = check_strategy(ft_value, decay)
+    planner = planner or ("best" if joint else "rolling")
+    require(planner in ("rolling", "joint", "best"), "Unknown planner")
     require(type(horizon) is int and 1 <= horizon <= 8, "Select 1–8 weeks")
     require(type(limit) is int and 1 <= limit <= 5, "Select 1–5 moves per week")
     require(
@@ -39,10 +48,7 @@ def timeline(
     start = snapshot["gw"]
     weeks = range(start, start + horizon)
     require(chip in (None, "wildcard", "freehit", "bench", "triple"), "Unknown chip")
-    require(
-        type(joint) is bool and (not joint or horizon <= 4),
-        "Joint planning supports one to four deadlines",
-    )
+    require(type(joint) is bool, "Invalid joint option")
     if chip:
         require(
             snapshot["season"] == 2026 and type(chip_gw) is int and chip_gw in weeks,
@@ -181,15 +187,17 @@ def timeline(
             delay=delay, weeks=steps, net=round(sum(w["net"] for w in steps), 3)
         )
 
-    plans = [simulate(False)]
-    if chips.get(start) not in ("freehit", "wildcard"):
-        plans.append(simulate(True))
+    plans = []
+    if planner != "joint":
+        plans.append(simulate(False))
+        if chips.get(start) not in ("freehit", "wildcard"):
+            plans.append(simulate(True))
     hold = sum(
         lineup(players, validate(players, squad), weekly, gw)["projected"]
         for gw in weeks
     )
     candidate = None
-    if joint:
+    if planner != "rolling":
         from src.optimiser.joint import optimise
 
         candidate = optimise(
@@ -217,8 +225,9 @@ def timeline(
         hold=round(hold, 3),
         gain=round(winner["net"] - hold, 3),
         stress=stress,
-        totals=[p["net"] for p in plans],
+        totals=[p["net"] for p in plans] or [candidate["net"]],
         strategy=dict(ft_value=ft_value, decay=decay),
+        planner=planner,
     )
 
 
@@ -231,6 +240,7 @@ if __name__ == "__main__":
     parser.add_argument("--chip-gw", type=int)
     parser.add_argument("--stress", action="store_true")
     parser.add_argument("--joint", action="store_true")
+    parser.add_argument("--planner", choices=["rolling", "joint", "best"])
     parser.add_argument("--ft-value", type=float, default=FT_VALUE)
     parser.add_argument("--decay", type=float, default=DECAY)
     args = parser.parse_args()
@@ -248,6 +258,7 @@ if __name__ == "__main__":
         args.joint,
         ft_value=args.ft_value,
         decay=args.decay,
+        planner=args.planner,
     )
     for w in result["plan"]["weeks"]:
         print(

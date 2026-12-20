@@ -110,3 +110,56 @@ def test_dashboard_plan_reports_this_week_separately():
         plan["weeks"][0]["net"] - hold["weeks"][0]["projected"], 3
     )
     assert comparison["moves"] == sum(len(w["ins"]) for w in plan["weeks"])
+
+
+def plan_score(plan, ft_value=FT_VALUE, decay=DECAY):
+    weeks = plan["weeks"]
+    points = sum(
+        decay**t * (w["net"] + w["hit"]) - w["hit"] for t, w in enumerate(weeks)
+    )
+    return points + ft_value * weeks[-1]["free_next"]
+
+
+@pytest.mark.parametrize("seed", [44, 45, 46])
+def test_joint_planner_matches_or_beats_rolling(seed):
+    from src.optimiser.timeline import timeline
+
+    demo = demo_snapshot()
+    squad, _ = sample(index(demo["players"]), Random(seed), 3)
+    kw = dict(ft_value=FT_VALUE, decay=DECAY)
+    joint = timeline(demo, squad, 4, 1, planner="joint", **kw)
+    rolling = timeline(demo, squad, 4, 1, planner="rolling", **kw)
+    assert joint["selected"] == "joint" and joint["planner"] == "joint"
+    assert joint["totals"] == [joint["joint"]["net"]] and joint["joint"]["optimal"]
+    assert plan_score(joint["plan"]) >= plan_score(rolling["plan"]) - 1e-6
+    best = timeline(demo, squad, 4, 1, planner="best", **kw)
+    assert plan_score(best["plan"]) == pytest.approx(
+        max(plan_score(joint["plan"]), plan_score(rolling["plan"]))
+    )
+
+
+def test_joint_keeps_the_best_plan_found_on_time_limit(case, monkeypatch):
+    import pulp as lp
+
+    players, squad = case
+    weekly = flat(players, [1, 2], [1.0, 1.0])
+    solve_ = lp.LpProblem.solve
+
+    def interrupted(self, *args, **kwargs):
+        status = solve_(self, *args, **kwargs)
+        self.sol_status = lp.LpSolutionIntegerFeasible  # As HiGHS reports a time-out.
+        return status
+
+    monkeypatch.setattr(lp.LpProblem, "solve", interrupted)
+    plan = optimise(players, squad, weekly, 1, {}, time_limit=1)
+    assert plan["optimal"] is False
+    assert plan["weeks"][0]["ins"] == [BUY]
+
+
+def test_product_defaults_to_joint_planner():
+    demo = demo_snapshot()
+    squad, _ = sample(index(demo["players"]), Random(44), 3)
+    default = advise(demo, squad, horizon=2, limit=1, schedule={})["comparison"]
+    assert default["planner"] == "joint" and default["joint"]["optimal"]
+    both = advise(demo, squad, horizon=2, limit=1, schedule=dict(joint=True))
+    assert both["comparison"]["planner"] == "best"

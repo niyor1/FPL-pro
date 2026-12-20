@@ -18,6 +18,9 @@ from src.optimiser.rules import (
 # Library functions default to the neutral values (0 and 1), so research results reproduce.
 FT_VALUE = 1.5
 DECAY = 0.9
+# The product plans all weeks in one MILP over a pruned pool: in review benchmarks it
+# matched or beat the rolling planner in every case at a fraction of the time.
+PLANNER = "joint"
 
 
 def check_strategy(ft_value, decay):
