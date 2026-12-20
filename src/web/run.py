@@ -17,6 +17,7 @@ from src.generation.scenarios import sample
 from src.ingest.demo import demo_snapshot
 from src.ingest.run import latest, load
 from src.ingest.team import public_team
+from src.optimiser.plan import DECAY, FT_VALUE
 from src.optimiser.timeline import timeline
 from src.questions import resolve_question
 
@@ -88,6 +89,10 @@ class Handler(BaseHTTPRequestHandler):
                 stress=request.get("stress", False),
                 joint=request.get("joint", False),
             )
+            strategy = dict(
+                ft_value=request.get("ft_value", FT_VALUE),
+                decay=request.get("decay", DECAY),
+            )
             if self.path == "/timeline":
                 with self.server.compute_lock:
                     result = timeline(
@@ -96,6 +101,7 @@ class Handler(BaseHTTPRequestHandler):
                         request["horizon"],
                         request["limit"],
                         **settings,
+                        **strategy,
                     )
                 return self.send(200, result)
             out = request.get("out")
@@ -117,6 +123,7 @@ class Handler(BaseHTTPRequestHandler):
                     request["limit"],
                     self.server.model,
                     schedule=settings if out is None else None,
+                    **strategy,
                 )
             self.send(200, result)
         except (ValueError, TypeError, AttributeError, KeyError) as exc:

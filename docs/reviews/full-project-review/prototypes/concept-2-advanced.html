@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B · Analyst workstation (prototype, fictional data)</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  body { font-size: 14px; line-height: 20px; }
+  .shell { display: grid; grid-template-columns: 360px minmax(0, 1fr) 320px; gap: 12px; padding: 12px; }
+  .pane { min-width: 0; }
+  .grid { grid-column: 1 / -1; }
+  .timeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .tchip { text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-surface-2); min-height: 0; }
+  .tchip[aria-pressed="true"] { outline: 2px solid var(--c-brand-500); background: var(--c-surface-2); color: inherit; }
+  .pp { width: 70px; font-size: 11px; padding: 5px 3px; }
+  .pitch { padding: 12px 8px; }
+  .pitch .line, .bench { gap: 6px; flex-wrap: wrap; }
+  #detail td { white-space: normal; }
+  #detail table { table-layout: fixed; }
+  .pp strong { font-size: 12px; }
+  .lockbar button { min-height: 30px; padding: 0 10px; font-size: 13px; }
+  .tablewrap { max-height: 340px; overflow: auto; }
+  td.name { font-weight: 650; }
+  .spark { width: 90px; height: 24px; }
+  .tabs { display: none; }
+  @media (max-width: 1100px) {
+    .shell { grid-template-columns: 1fr; }
+    .tabs { display: flex; gap: 6px; position: sticky; top: 52px; z-index: 4; padding: 8px 12px; background: var(--c-bg); overflow-x: auto; }
+    .pane[data-tab]:not(.active) { display: none; }
+    .timeline { grid-template-columns: repeat(5, 140px); overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">FPL Pro · Analyst</span>
+  <span class="meta">GW18 · <span id="cd"></span> · Data 3h old · <a href="index.html" style="color:#fff">All concepts</a>
+    <button class="ghost" style="color:#fff" id="theme">Dark</button></span>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" data-t="squad" aria-pressed="true">Squad</button>
+  <button role="tab" data-t="plan">Plan</button>
+  <button role="tab" data-t="detail">Detail</button>
+  <button role="tab" data-t="players">Players</button>
+</div>
+<div class="shell">
+  <section class="pane card active" data-tab="squad" aria-labelledby="sq">
+    <div class="row" style="justify-content:space-between"><div class="label" id="sq">Squad · GW<span id="sqgw">18</span></div><span class="small muted">click a player for detail</span></div>
+    <div id="pitch" style="margin-top:8px"></div>
+    <div class="label" style="margin-top:12px">Constraints</div>
+    <div class="row lockbar" id="locks" style="margin-top:6px"></div>
+    <p class="small muted" id="lockhelp">Select a player, then lock (keep) or ban (never buy). In the real tool, the solver re-runs.</p>
+  </section>
+
+  <section class="pane card" data-tab="plan" aria-labelledby="pl">
+    <div class="row" style="justify-content:space-between">
+      <div class="label" id="pl">Plan timeline</div>
+      <div class="row" role="group" aria-label="Scenario" id="scn"></div>
+    </div>
+    <div class="timeline" id="timeline" style="margin-top:10px"></div>
+    <div id="wkdetail" style="margin-top:12px"></div>
+    <table style="margin-top:12px" aria-label="Scenario comparison">
+      <thead><tr><th>Scenario</th><th>GW18</th><th>GW19</th><th>GW20</th><th>GW21</th><th>GW22</th><th>Total</th><th>Range</th><th>P(beat hold)</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+  </section>
+
+  <aside class="pane card" data-tab="detail" aria-live="polite" id="detail"></aside>
+
+  <section class="pane card grid" data-tab="players" aria-labelledby="pg">
+    <div class="row">
+      <div class="label" id="pg">Players</div>
+      <label class="sr" for="q">Search players</label>
+      <input id="q" placeholder="Search…" style="height:34px;padding:0 10px;border-radius:6px;border:1px solid var(--c-border);background:var(--c-surface)">
+      <label class="small">Position <select id="pos"><option value="">All</option><option>GK</option><option>DEF</option><option>MID</option><option>FWD</option></select></label>
+      <label class="small">Max £ <input id="maxp" type="number" step="0.5" value="15" style="width:70px"></label>
+      <span class="small muted" style="margin-left:auto">xP = calibrated projected points · P(start) from minutes model</span>
+    </div>
+    <div class="tablewrap" style="margin-top:8px">
+      <table><thead><tr><th>Name</th><th>Club</th><th>Pos</th><th>£</th><th>GW18</th><th>GW19</th><th>GW20</th><th>GW21</th><th>GW22</th><th>5 GW</th><th>Trend</th><th>P(start)</th><th></th></tr></thead>
+      <tbody id="players"></tbody></table>
+    </div>
+    <div class="label" style="margin-top:16px">Fixtures (opponent · difficulty 1 easy – 5 hard, capitals = home)</div>
+    <div style="overflow-x:auto"><table class="heat" id="fixtures" style="margin-top:6px"></table></div>
+  </section>
+</div>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+  const { D, P, fmt, esc, squadAt, countdown, pitch, moveText, themeToggle } = UI;
+  document.getElementById("cd").textContent = countdown();
+  themeToggle(document.getElementById("theme"));
+  let scnKey = "recommended", week = 0, selected = 13, locks = new Set([13]), bans = new Set();
+  const all = D.squad.concat(D.market);
+  const owned = (scn, w) => new Set(squadAt(D.scenarios[scn], w).map((p) => p.id));
+
+  const spark = (xs) => {
+    const max = 8, w = 90, h = 24, step = w / (xs.length - 1);
+    const pts = xs.map((x, i) => `${(i * step).toFixed(1)},${(h - (x / max) * h).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" role="img" aria-label="xP by week ${xs.join(", ")}"><polyline points="${pts}" fill="none" stroke="var(--c-brand-500)" stroke-width="2"/></svg>`;
+  };
+
+  function renderPlan() {
+    const s = D.scenarios[scnKey];
+    document.getElementById("scn").innerHTML = Object.entries(D.scenarios).map(([k, v]) =>
+      `<button aria-pressed="${k === scnKey}" data-k="${k}" style="min-height:32px">${esc(v.label)}</button>`).join("");
+    document.getElementById("timeline").innerHTML = s.weeks.map((w, i) =>
+      `<button class="tchip" aria-pressed="${i === week}" data-w="${i}">
+        <div class="label">GW${w.gw}${w.chip ? " · " + esc(w.chip) : ""}</div>
+        <strong>${w.outs.length ? "⇄ " + w.outs.length : "↻ roll"}${w.hit ? ` <span class="loss">−${w.hit}</span>` : ""}</strong>
+        <div class="${w.gain - w.hit >= 0 ? "gain" : "loss"}">${fmt(w.gain - w.hit)}</div>
+        <div class="small muted">FT ${w.ft[0]} → ${w.ft[1]}</div></button>`).join("");
+    const w = s.weeks[week];
+    document.getElementById("wkdetail").innerHTML = `<strong>GW${w.gw}: ${moveText(w)}</strong>
+      <span class="muted"> · captain ${esc(P(w.cap).name)}, vice ${esc(P(w.vice).name)}</span><p class="small muted" style="margin:4px 0 0">${esc(w.why)}</p>`;
+    const base = D.scenarios.recommended;
+    document.getElementById("cmp").innerHTML = Object.entries(D.scenarios).map(([k, v]) =>
+      `<tr${k === scnKey ? ' style="font-weight:700"' : ""}><td>${esc(v.label)}</td>${v.weeks.map((x) => `<td>${fmt(x.gain - x.hit)}</td>`).join("")}
+       <td>${fmt(v.total)}${k !== "recommended" ? ` <span class="small muted">(${fmt(v.total - base.total)})</span>` : ""}</td><td>${v.range[0]} … ${fmt(v.range[1], 0)}</td><td>${Math.round(v.beatHold * 100)}%</td></tr>`).join("");
+    document.getElementById("sqgw").textContent = D.weeks[week];
+    document.getElementById("pitch").innerHTML = pitch(s, week, { caption: false });
+  }
+
+  function renderDetail() {
+    const p = P(selected);
+    const fx = D.fixtures[p.club];
+    document.getElementById("detail").innerHTML = `<div class="label">Player detail</div>
+      <h2 style="margin:4px 0">${esc(p.name)}</h2><div class="muted">${D.clubs[p.club]} · ${p.pos} · £${p.price.toFixed(1)}m ${UI.statusChip(p)}</div>
+      <div style="margin:10px 0">${spark(p.xp)}</div>
+      <table><tbody>
+        <tr><td>Projected (5 GW)</td><td>${p.xp.reduce((a, b) => a + b, 0).toFixed(1)}</td></tr>
+        <tr><td>P(start) next GW</td><td>${Math.round(p.start * 100)}%</td></tr>
+        <tr><td>Next fixtures</td><td>${fx.map(([o, d]) => `${o}(${d})`).join(" ")}</td></tr>
+        <tr><td>Locked / banned</td><td>${locks.has(p.id) ? "🔒 locked" : bans.has(p.id) ? "⛔ banned" : "—"}</td></tr>
+      </tbody></table>
+      <div class="label" style="margin-top:14px">Compare with best replacement</div>
+      ${compare(p)}`;
+    document.getElementById("locks").innerHTML =
+      `<button data-a="lock">${locks.has(p.id) ? "Unlock" : "🔒 Lock"} ${esc(p.name)}</button>
+       <button data-a="ban">${bans.has(p.id) ? "Unban" : "⛔ Ban"} ${esc(p.name)}</button>
+       ${[...locks].map((id) => `<span class="chip">🔒 ${esc(P(id).name)}</span>`).join("")}
+       ${[...bans].map((id) => `<span class="chip loss">⛔ ${esc(P(id).name)}</span>`).join("")}`;
+  }
+
+  function compare(p) {
+    const mine = owned(scnKey, week);
+    const pool = all.filter((q) => q.pos === p.pos && q.id !== p.id && !bans.has(q.id) && mine.has(q.id) !== mine.has(p.id));
+    if (!pool.length) return '<p class="small muted">No same-position alternative in this demo set.</p>';
+    const tot = (q) => q.xp.reduce((a, b) => a + b, 0);
+    const q = pool.sort((a, b) => tot(b) - tot(a))[0];
+    return `<table><thead><tr><th></th><th>${esc(p.name)}</th><th>${esc(q.name)}</th></tr></thead><tbody>
+      <tr><td>£</td><td>${p.price.toFixed(1)}</td><td>${q.price.toFixed(1)}</td></tr>
+      <tr><td>5-GW xP</td><td>${tot(p).toFixed(1)}</td><td>${tot(q).toFixed(1)}</td></tr>
+      <tr><td>P(start)</td><td>${Math.round(p.start * 100)}%</td><td>${Math.round(q.start * 100)}%</td></tr>
+      <tr><td>Trend</td><td>${spark(p.xp)}</td><td>${spark(q.xp)}</td></tr></tbody></table>`;
+  }
+
+  function renderPlayers() {
+    const q = document.getElementById("q").value.toLowerCase(), pos = document.getElementById("pos").value, maxp = +document.getElementById("maxp").value || 99;
+    const mine = owned(scnKey, week);
+    const rows = all.filter((p) => (!q || p.name.toLowerCase().includes(q)) && (!pos || p.pos === pos) && p.price <= maxp)
+      .sort((a, b) => b.xp.reduce((x, y) => x + y) - a.xp.reduce((x, y) => x + y));
+    document.getElementById("players").innerHTML = rows.map((p) =>
+      `<tr><td class="name"><a href="#" data-pid="${p.id}">${esc(p.name)}</a> ${UI.statusChip(p)}</td><td>${p.club}</td><td>${p.pos}</td><td>${p.price.toFixed(1)}</td>
+       ${p.xp.map((x) => `<td>${x.toFixed(1)}</td>`).join("")}<td><strong>${p.xp.reduce((a, b) => a + b).toFixed(1)}</strong></td><td>${spark(p.xp)}</td>
+       <td>${Math.round(p.start * 100)}%</td><td>${mine.has(p.id) ? '<span class="chip">owned</span>' : bans.has(p.id) ? '<span class="chip loss">banned</span>' : '<span class="chip new">candidate</span>'}</td></tr>`).join("")
+      || '<tr><td colspan="13" class="muted">No players match these filters.</td></tr>';
+  }
+
+  function renderFixtures() {
+    const col = (d) => `var(--v-${d})`;
+    document.getElementById("fixtures").innerHTML = `<thead><tr><th>Club</th>${D.weeks.map((w) => `<th style="text-align:center">GW${w}</th>`).join("")}</tr></thead><tbody>` +
+      Object.entries(D.fixtures).map(([c, fx]) => `<tr><td>${D.clubs[c]}</td>${fx.map(([o, d]) =>
+        `<td class="h" style="background:${col(d)};${d === 3 ? "color:var(--c-text)" : ""}">${o} ${d}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  }
+
+  document.addEventListener("click", (e) => {
+    const pid = e.target.closest("[data-pid]");
+    if (pid) { e.preventDefault(); selected = +pid.dataset.pid; renderDetail(); }
+    const k = e.target.closest("#scn [data-k]"); if (k) { scnKey = k.dataset.k; renderPlan(); renderPlayers(); }
+    const w = e.target.closest("[data-w]"); if (w) { week = +w.dataset.w; renderPlan(); renderPlayers(); }
+    const a = e.target.closest("#locks [data-a]");
+    if (a) {
+      const set = a.dataset.a === "lock" ? locks : bans, other = a.dataset.a === "lock" ? bans : locks;
+      set.has(selected) ? set.delete(selected) : (set.add(selected), other.delete(selected));
+      renderDetail(); renderPlayers();
+    }
+    const t = e.target.closest(".tabs [data-t]");
+    if (t) {
+      document.querySelectorAll(".tabs [data-t]").forEach((b) => b.setAttribute("aria-pressed", b === t));
+      document.querySelectorAll(".pane[data-tab]").forEach((p) => p.classList.toggle("active", p.dataset.tab === t.dataset.t));
+    }
+  });
+  ["q", "pos", "maxp"].forEach((id) => document.getElementById(id).addEventListener("input", renderPlayers));
+  renderPlan(); renderDetail(); renderPlayers(); renderFixtures();
+</script>
+</body>
+</html>

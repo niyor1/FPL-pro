@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Transfer planner
+
+- Value a saved free transfer (1.5 points) and count each later week 10% less when choosing a plan. The planner now rolls a transfer when the best move gains less than a saved transfer is worth, and longer horizons no longer inflate the case for hits. Reported projections stay undiscounted. Set `ft_value` and `decay` in API requests, or `--ft-value` and `--decay` on the timeline command. Research and backtesting code keeps the neutral values (0 and 1), so published results reproduce.
+- The dashboard leads with this gameweek's gain over holding. The window total is labelled with its horizon, transfer count and hits. With no transfer, the headline says "Save your free transfer" when one is banked.
+
 ## 0.1.0 · Initial source release candidate · 15 December 2026
 
 ### Transfer planner

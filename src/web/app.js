@@ -1,6 +1,8 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const money = (n) => "£" + (n / 10).toFixed(1) + "m";
+const signed = (n, digits = 1) =>
+  (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(digits);
 const price = (n) => Math.round(Number(n) * 10);
 const node = (tag, text) => {
   const el = document.createElement(tag);
@@ -728,10 +730,13 @@ function render(result) {
     " · " +
     result.horizon +
     " GW WINDOW";
+  const first = plan.weeks && plan.weeks[0];
   $("headline").textContent = auto
     ? count
       ? "Make " + count + (count === 1 ? " transfer" : " transfers")
-      : "Hold this week"
+      : first && first.free_next > first.free
+        ? "Save your free transfer"
+        : "Hold this week"
     : best
       ? byId[result.out].web_name + " → " + best.name
       : "No eligible move";
@@ -760,8 +765,9 @@ function render(result) {
           ? " · " +
             money(chosen.plan.bank_after) +
             " left · " +
-            chosen.gain.toFixed(2) +
-            " pts vs hold"
+            (auto && chosen.gain_now !== undefined
+              ? signed(chosen.gain_now) + " pts this GW vs hold"
+              : signed(chosen.gain) + " pts vs hold")
           : ""),
     ),
   );
@@ -770,11 +776,22 @@ function render(result) {
   $("stats").replaceChildren();
   if (chosen) {
     const gain = chosen.gain;
+    // Lead with the decision being made now. The window total covers transfers in
+    // later weeks that the manager is not committing to yet, so it is labelled as such.
+    const moves = chosen.moves ?? count;
+    const window =
+      result.horizon +
+      "-GW plan · " +
+      moves +
+      (moves === 1 ? " transfer" : " transfers") +
+      (plan.hit ? " · " + plan.hit + " hit pts" : "");
     const stats = auto
       ? [
-          [(gain > 0 ? "+" : "") + gain.toFixed(2), "Net points vs hold"],
+          ...(chosen.gain_now !== undefined
+            ? [[signed(chosen.gain_now), "This GW vs hold"]]
+            : []),
+          [signed(gain), window],
           [money(plan.bank_after), "Bank after GW " + result.gw],
-          [plan.hit + " pts", "Total hits"],
         ]
       : [
           [best.score.toFixed(2), "Player forecast"],

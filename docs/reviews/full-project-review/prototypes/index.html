@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL Pro · Dashboard concepts (review prototypes)</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .cards a { text-decoration: none; color: inherit; display: block; }
+  .cards a:hover .card { border-color: var(--c-brand-500); }
+  h1 { font-size: 28px; line-height: 34px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<header class="topbar"><span class="brand">FPL Pro · review prototypes</span><span class="meta"><button class="ghost" style="color:#fff" id="theme">Dark</button></span></header>
+<main>
+  <h1>Three dashboard concepts</h1>
+  <p class="muted">Standalone, offline prototypes for <a href="../06-dashboard-review.md">06 · Dashboard review</a> and
+    <a href="../07-dashboard-wireframes.md">07 · Wireframes</a>. <strong>All players, clubs and numbers are fictional.</strong>
+    Solver outputs are precomputed. Nothing here talks to a server or to FPL.</p>
+  <div class="cards">
+    <a href="concept-1-minimal.html"><div class="card"><div class="label">Concept A</div><h2 style="margin:4px 0">Deadline card</h2>
+      <p class="small muted">Casual managers. One decision, captain, alerts. About 30 seconds per gameweek.</p><span class="chip">Complexity S–M</span></div></a>
+    <a href="concept-2-advanced.html"><div class="card"><div class="label">Concept B</div><h2 style="margin:4px 0">Analyst workstation</h2>
+      <p class="small muted">Experienced managers. Pitch, plan timeline, scenarios, player grid, fixture heatmap, locks and bans.</p><span class="chip">Complexity L</span></div></a>
+    <a href="concept-3-progressive.html"><div class="card" style="border-color:var(--c-brand-500)"><div class="label">Concept C · recommended</div><h2 style="margin:4px 0">Progressive</h2>
+      <p class="small muted">A's card first, then a plan strip and pitch, with B's tools in a drawer. Settings re-solve progressively.</p><span class="chip new">Recommended</span> <span class="chip">Complexity M</span></div></a>
+  </div>
+  <h2 style="margin-top:32px;font-size:20px">What to try</h2>
+  <ul class="muted">
+    <li>Resize to phone width: each concept has a distinct mobile layout (stacked card, tabs, bottom action bar).</li>
+    <li>Concept C: move "Value of a saved transfer" to 2.5 → the recommendation changes to rolling, while the old result stays visible during the update.</li>
+    <li>Concept B: click any player (pitch or table) for detail and a comparison; lock or ban them; switch scenarios and weeks.</li>
+    <li>Toggle dark mode in the top bar; the default follows your system setting.</li>
+  </ul>
+</main>
+<script src="data.js"></script><script src="common.js"></script>
+<script>UI.themeToggle(document.getElementById("theme"));</script>
+</body>
+</html>

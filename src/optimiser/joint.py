@@ -4,6 +4,7 @@ import pulp as lp
 
 from src.backtesting.decisions import lineup
 from src.core import require
+from src.optimiser.plan import check_strategy
 from src.optimiser.rules import (
     MAXIMUM,
     MINIMUM,
@@ -27,7 +28,10 @@ def candidates(players, owned, weekly, weeks):
     return sorted(pool)
 
 
-def optimise(players, squad, weekly, limit, chips, stress=False):
+def optimise(
+    players, squad, weekly, limit, chips, stress=False, *, ft_value=0.0, decay=1.0
+):
+    neutral = check_strategy(ft_value, decay)
     owned = validate(players, squad)
     weeks = sorted(weekly[next(iter(owned))])
     require(1 <= len(weeks) <= 4, "Joint planning supports one to four deadlines")
@@ -40,6 +44,9 @@ def optimise(players, squad, weekly, limit, chips, stress=False):
     original = {i: 1 for i in owned}
     cheap = prev.copy()
     value = lp.LpAffineExpression()
+    # Decayed points and the value of transfers left at the end steer the choice.
+    # Hits are certain costs, so they are not discounted. Reported totals stay undiscounted.
+    scored = lp.LpAffineExpression()
     chosen = {}
     for t, g in enumerate(weeks):
         chip = chips.get(g)
@@ -102,17 +109,14 @@ def optimise(players, squad, weekly, limit, chips, stress=False):
         if chip != "freehit":
             prev, bank, original, cheap = x, cash, kept, first
         starters = x if chip == "bench" else xi
-        value += (
-            lp.lpSum(
-                weekly[i][g]
-                * (starters[i] + (2 if chip == "triple" else 1) * captain[i])
-                for i in pool
-            )
-            - hits
-            - 0.00001 * count
+        points = lp.lpSum(
+            weekly[i][g] * (starters[i] + (2 if chip == "triple" else 1) * captain[i])
+            for i in pool
         )
+        value += points - hits - 0.00001 * count
+        scored += decay**t * points - hits - 0.00001 * count
         chosen[g] = x
-    model += value
+    model += value if neutral else scored + ft_value * ft
     status = model.solve(
         lp.HiGHS(msg=False, threads=1, gapRel=0, gapAbs=0, timeLimit=12)
     )

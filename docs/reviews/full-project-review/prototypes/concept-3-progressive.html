@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C · Progressive (recommended; prototype, fictional data)</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  .layout { max-width: 1280px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .stack { display: grid; gap: 16px; min-width: 0; }
+  .stack > *, .layout > * { min-width: 0; }
+  .bench { flex-wrap: wrap; }
+  .strip { display: grid; grid-template-columns: repeat(5, minmax(96px, 1fr)); gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .tchip { scroll-snap-align: start; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-surface-2); min-height: 0; }
+  .tchip[aria-pressed="true"] { outline: 2px solid var(--c-brand-500); background: var(--c-surface-2); color: inherit; }
+  .updating { opacity: .55; transition: opacity .15s; }
+  .status { min-height: 22px; }
+  .drawer { grid-column: 1 / -1; }
+  .drawer summary { cursor: pointer; font-weight: 700; }
+  .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--c-border); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; min-height: 36px; }
+  .sheet { position: fixed; inset: auto 0 0 0; max-height: 75vh; overflow: auto; background: var(--c-surface); border-top: 1px solid var(--c-border); border-radius: 16px 16px 0 0; padding: 20px; box-shadow: 0 -8px 24px rgb(0 0 0 / .2); transform: translateY(110%); transition: transform .2s; z-index: 10; }
+  .sheet.open { transform: none; }
+  @media (min-width: 900px) { .sheet { inset: 80px 24px auto auto; width: 420px; border-radius: 16px; transform: translateX(120%); } .sheet.open { transform: none; } }
+  .bottombar { display: none; }
+  @media (max-width: 899px) {
+    .layout { grid-template-columns: 1fr; padding-bottom: 88px; }
+    .topbar nav { display: none; }
+    .bottombar { display: flex; gap: 8px; position: fixed; inset: auto 0 0 0; padding: 10px 12px; background: var(--c-surface); border-top: 1px solid var(--c-border); z-index: 6; }
+    .bottombar button { flex: 1; }
+    .pp { width: 74px; font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sheet, .updating { transition: none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">FPL Pro</span>
+  <nav aria-label="Views"><a href="#" aria-current="page">This week</a><a href="#plan">Plan</a><a href="concept-2-advanced.html">Players</a><a href="concept-2-advanced.html">Fixtures</a></nav>
+  <span class="meta">GW18 · <span id="cd"></span> · <span class="chip" style="background:transparent;color:#fff">Data 3h old ⟳</span>
+    <button class="ghost" style="color:#fff" id="theme">Dark</button></span>
+</header>
+<div class="layout">
+  <div class="stack">
+    <p class="small muted" style="margin:0">Prototype with fictional players and clubs. Change the settings at the bottom to see progressive updates. <a href="index.html">All concepts</a></p>
+    <section class="card" id="decision" aria-labelledby="dl">
+      <div class="row" style="justify-content:space-between"><div class="label" id="dl">Recommendation · GW18</div><span class="status small muted" id="status" role="status"></span></div>
+      <div class="display" id="move"></div>
+      <div class="row"><span class="gain" id="gainNow"></span><span class="muted">this GW</span><span class="muted">·</span>
+        <span class="gain" id="gainWin"></span><span class="muted">over <span id="hz">5</span> GW</span></div>
+      <div id="range"></div>
+      <details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:650">Why?</summary><p class="muted small" id="why"></p>
+        <p class="small muted">Projections are calibrated against past gameweeks. A gain of +2 means the plan's expected points exceed holding by 2. About a third of the time it will not.</p></details>
+      <div class="row" style="margin-top:12px">
+        <button class="primary" id="altBtn" aria-haspopup="dialog">Alternatives (3)</button>
+        <button id="rollBtn">Roll the free transfer</button>
+      </div>
+    </section>
+
+    <section class="card" id="plan" aria-labelledby="pl">
+      <div class="row" style="justify-content:space-between"><div class="label" id="pl">Plan</div><span class="small muted">Tap a week to see that week's team</span></div>
+      <div class="strip" id="strip" style="margin-top:10px"></div>
+      <p class="small" id="weeknote" style="margin:10px 0 0"></p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="xi">
+    <div class="row" style="justify-content:space-between">
+      <div class="label" id="xi">Your XI · GW<span id="xigw">18</span></div>
+      <div class="row"><button class="ghost" id="prev" aria-label="Previous gameweek">◂</button><button class="ghost" id="next" aria-label="Next gameweek">▸</button></div>
+    </div>
+    <div id="pitch" style="margin-top:8px"></div>
+  </section>
+
+  <details class="card drawer" id="adv">
+    <summary>⚙ Advanced settings</summary>
+    <div class="settings">
+      <div><div class="label">Horizon</div><div class="seg" role="group" aria-label="Horizon" id="hzSeg">
+        <button data-v="3">3 GW</button><button data-v="5" aria-pressed="true">5 GW</button><button data-v="8">8 GW</button></div></div>
+      <div><label class="label" for="ftv">Value of a saved transfer</label>
+        <div class="row"><input id="ftv" type="range" min="0" max="3" step="0.5" value="1.5" style="flex:1"><strong id="ftvOut">1.5</strong></div>
+        <p class="small muted" style="margin:2px 0 0">Higher means bank more often. 1.5 matches common solver practice.</p></div>
+      <div><div class="label">Points hits</div><div class="seg" role="group" aria-label="Hit policy" id="hitSeg">
+        <button data-v="never" aria-pressed="true">Never</button><button data-v="worth">If worth ≥ +2 net</button></div></div>
+      <div><div class="label">Locks and bans</div><p class="small muted" style="margin:4px 0">🔒 Mbeki · ⛔ none. Edit from a player's menu (long-press on mobile).</p></div>
+    </div>
+  </details>
+</div>
+
+<div class="bottombar"><button id="mAlt" class="primary">Alternatives</button><button onclick="document.getElementById('adv').open=true;document.getElementById('adv').scrollIntoView()">⚙ Settings</button></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shT">
+  <div class="row" style="justify-content:space-between"><h2 id="shT" style="margin:0;font-size:20px">Alternatives</h2><button class="ghost" id="close" aria-label="Close">✕</button></div>
+  <p class="small muted">Same solver, different strategies. Differences are relative to the recommended plan.</p>
+  <div id="altList" style="display:grid;gap:10px"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+  const { D, P, fmt, esc, countdown, rangeBar, pitch, moveText, themeToggle } = UI;
+  document.getElementById("cd").textContent = countdown();
+  themeToggle(document.getElementById("theme"));
+  const st = { scn: "recommended", week: 0, horizon: 5, ftv: 1.5, hits: "never", manual: false };
+
+  // Map settings to the precomputed scenario the real solver would return.
+  function solve() {
+    if (st.manual) return st.scn;
+    if (st.hits === "worth" && st.ftv < 1) return "aggressive";
+    if (st.ftv >= 2.5) return "roll";
+    return "recommended";
+  }
+
+  function render() {
+    const s = D.scenarios[st.scn], h = Math.min(st.horizon, s.weeks.length), wk = s.weeks[0];
+    const total = s.weeks.slice(0, h).reduce((a, w) => a + w.gain - w.hit, 0);
+    document.getElementById("move").textContent = (wk.outs.length ? "⇄ " : "↻ ") + moveText(wk).replace(/&amp;/g, "&");
+    document.getElementById("gainNow").textContent = fmt(wk.gain - wk.hit) + " pts";
+    document.getElementById("gainNow").className = wk.gain - wk.hit >= 0 ? "gain" : "loss";
+    document.getElementById("gainWin").textContent = fmt(total) + " pts";
+    document.getElementById("hz").textContent = h;
+    document.getElementById("range").innerHTML = rangeBar(s.range[0], s.range[1], total) +
+      `<p class="small" style="margin:6px 0 0">Beats holding in <strong>${Math.round(s.beatHold * 100)}%</strong> of simulations. ${esc(s.note)}</p>`;
+    document.getElementById("why").textContent = wk.why;
+    document.getElementById("rollBtn").hidden = st.scn === "roll";
+    document.getElementById("strip").innerHTML = s.weeks.slice(0, h).map((w, i) =>
+      `<button class="tchip" data-w="${i}" aria-pressed="${i === st.week}"><div class="label">GW${w.gw}</div>
+        <strong>${w.outs.length ? "⇄ " + w.outs.length : "↻ roll"}${w.hit ? ' <span class="loss">−4</span>' : ""}</strong>${w.chip ? `<div class="chip" style="margin-top:2px">${esc(w.chip)}</div>` : ""}
+        <div class="${w.gain - w.hit >= 0 ? "gain" : "loss"}">${fmt(w.gain - w.hit)}</div><div class="small muted">FT ${w.ft[0]}→${w.ft[1]}</div></button>`).join("");
+    const w = s.weeks[st.week] || s.weeks[0];
+    document.getElementById("weeknote").innerHTML = `<strong>GW${w.gw}:</strong> ${moveText(w)}. Captain ${esc(P(w.cap).name)}, vice ${esc(P(w.vice).name)}. <span class="muted">${esc(w.why)}</span>`;
+    document.getElementById("xigw").textContent = w.gw;
+    document.getElementById("pitch").innerHTML = pitch(s, Math.min(st.week, h - 1));
+    document.getElementById("altList").innerHTML = Object.entries(D.scenarios).map(([k, v]) => {
+      const d = v.total - D.scenarios.recommended.total;
+      return `<button class="tchip" data-k="${k}" aria-pressed="${k === st.scn}"><strong>${esc(v.label)}</strong>
+        <div>${moveText(v.weeks[0])}${v.weeks[0].hit ? " (−4)" : ""}</div>
+        <div class="small"><span class="gain">${fmt(v.total)}</span> / 5 GW ${k !== "recommended" ? `<span class="muted">(${fmt(d)} vs recommended)</span>` : ""} · ${Math.round(v.beatHold * 100)}% beats hold</div>
+        <div class="small muted">${esc(v.note)}</div></button>`;
+    }).join("");
+  }
+
+  // Progressive update: keep the old result visible but dimmed, then swap in the new one.
+  let timer;
+  function resolve() {
+    const card = document.getElementById("decision"), plan = document.getElementById("plan");
+    card.classList.add("updating"); plan.classList.add("updating");
+    document.getElementById("status").textContent = "Updating plan…";
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      st.scn = solve(); st.week = Math.min(st.week, st.horizon - 1); render();
+      card.classList.remove("updating"); plan.classList.remove("updating");
+      document.getElementById("status").textContent = "Updated · solved in 0.8 s";
+    }, 650);
+  }
+
+  const sheet = document.getElementById("sheet");
+  const openSheet = () => { sheet.classList.add("open"); document.getElementById("close").focus(); };
+  document.getElementById("altBtn").onclick = openSheet;
+  document.getElementById("mAlt").onclick = openSheet;
+  document.getElementById("close").onclick = () => sheet.classList.remove("open");
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") sheet.classList.remove("open"); });
+  document.getElementById("rollBtn").onclick = () => { st.manual = true; st.scn = "roll"; render(); };
+  document.addEventListener("click", (e) => {
+    const w = e.target.closest("#strip [data-w]"); if (w) { st.week = +w.dataset.w; render(); }
+    const k = e.target.closest("#altList [data-k]"); if (k) { st.manual = true; st.scn = k.dataset.k; render(); sheet.classList.remove("open"); }
+  });
+  document.getElementById("prev").onclick = () => { st.week = Math.max(0, st.week - 1); render(); };
+  document.getElementById("next").onclick = () => { st.week = Math.min(Math.min(st.horizon, 5) - 1, st.week + 1); render(); };
+  function seg(id, key, conv) {
+    document.getElementById(id).addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      document.querySelectorAll(`#${id} button`).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      st[key] = conv(b.dataset.v); st.manual = false; resolve();
+    });
+  }
+  seg("hzSeg", "horizon", Number); seg("hitSeg", "hits", String);
+  document.getElementById("ftv").addEventListener("input", (e) => {
+    st.ftv = +e.target.value; document.getElementById("ftvOut").textContent = st.ftv.toFixed(1); st.manual = false; resolve();
+  });
+  render();
+</script>
+</body>
+</html>

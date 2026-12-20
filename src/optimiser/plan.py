@@ -12,11 +12,51 @@ from src.optimiser.rules import (
     validate,
 )
 
+# Product defaults for the planner objective. A banked free transfer is worth about
+# 1.5 points of flexibility, and each later week's projection counts 10% less because
+# forecasts and news degrade. Common solver practice. Retune with closed-loop replay.
+# Library functions default to the neutral values (0 and 1), so research results reproduce.
+FT_VALUE = 1.5
+DECAY = 0.9
+
+
+def check_strategy(ft_value, decay):
+    number = (int, float)
+    require(
+        isinstance(ft_value, number)
+        and not isinstance(ft_value, bool)
+        and 0 <= ft_value <= 4,
+        "Value of a saved transfer must be 0–4 points",
+    )
+    require(
+        isinstance(decay, number) and not isinstance(decay, bool) and 0 < decay <= 1,
+        "Weekly decay must be above 0 and at most 1",
+    )
+    return ft_value == 0 and decay == 1
+
+
+def banked(model, moves, free, cap, name):
+    """Exact free transfers next week, min(5, max(0, free − moves) + 1), for 0..cap moves."""
+    states = lp.LpVariable.dicts(name, range(cap + 1), cat="Binary")
+    model += lp.lpSum(states.values()) == 1
+    model += lp.lpSum(n * v for n, v in states.items()) == moves
+    return lp.lpSum(min(5, max(0, free - n) + 1) * v for n, v in states.items())
+
 
 def solve(
-    players, squad, weekly, limit=1, force_out=None, force_in=None, *, chips=None
+    players,
+    squad,
+    weekly,
+    limit=1,
+    force_out=None,
+    force_in=None,
+    *,
+    chips=None,
+    ft_value=0.0,
+    decay=1.0,
 ):
     chips = chips or {}
+    neutral = check_strategy(ft_value, decay)
     owned = validate(players, squad)
     require(type(limit) is int and 0 <= limit <= 15, "Invalid transfer limit")
     require(force_out is None or force_out in owned, "Not owned")
@@ -44,6 +84,9 @@ def solve(
     m += hits >= moves - (15 if unlimited else squad["free_transfers"])
     lineups = {}
     value = lp.LpAffineExpression()
+    # Decayed points steer the choice. Reported totals stay undiscounted.
+    scored = lp.LpAffineExpression()
+    order = sorted(weeks)
     for gw in weeks:
         y = lp.LpVariable.dicts(f"xi{gw}", pool, cat="Binary")
         c = lp.LpVariable.dicts(f"captain{gw}", pool, cat="Binary")
@@ -58,10 +101,18 @@ def solve(
             m += n <= MAXIMUM[pos]
         starters = x if chips.get(gw) == "bench" else y
         bonus = 2 if chips.get(gw) == "triple" else 1
-        value += lp.lpSum(weekly[i][gw] * (starters[i] + bonus * c[i]) for i in pool)
+        week = lp.lpSum(weekly[i][gw] * (starters[i] + bonus * c[i]) for i in pool)
+        value += week
+        scored += decay ** order.index(gw) * week
         lineups[gw] = (y, c)
+    objective = value
+    if not neutral:
+        objective = scored
+        if ft_value and not unlimited:
+            free = squad["free_transfers"]
+            objective += ft_value * banked(m, moves, free, limit, "banked")
     # At millipoint precision, break ties by conserving transfers.
-    m += value - 4 * hits - 0.00001 * moves
+    m += objective - 4 * hits - 0.00001 * moves
     status = m.solve(lp.HiGHS(msg=False, threads=1, gapRel=0, gapAbs=0))
     require(status == lp.LpStatusOptimal, "No feasible plan")
 
@@ -86,9 +137,9 @@ def solve(
     )
 
 
-def compare(players, squad, weekly, limit, force_out=None, force_in=None):
+def compare(players, squad, weekly, limit, force_out=None, force_in=None, **strategy):
     hold = solve(players, squad, weekly, 0)
-    plan = solve(players, squad, weekly, limit, force_out, force_in)
+    plan = solve(players, squad, weekly, limit, force_out, force_in, **strategy)
     return dict(
         plan=plan, hold=hold, gain=round(plan["net_points"] - hold["net_points"], 3)
     )

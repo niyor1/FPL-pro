@@ -12,7 +12,7 @@ from src.forecast.model import project
 from src.forecast.rolling import build
 from src.generation.scenarios import sample, scenario
 from src.ingest.run import latest, load
-from src.optimiser.plan import compare
+from src.optimiser.plan import DECAY, FT_VALUE, compare
 from src.optimiser.timeline import timeline
 from src.optimiser.rules import check_move, rank, validate
 from src.questions import resolve_question
@@ -98,8 +98,9 @@ def weekly_comparison(snapshot, squad, players, weekly, horizon, limit, settings
         net_points=selected["net"],
         hit=sum(w["hit"] for w in weeks),
     )
+    held = fixed_plan(players, original, weekly)
     hold = dict(
-        weeks=fixed_plan(players, original, weekly),
+        weeks=held,
         ins=[],
         outs=[],
         bank_after=squad["bank"],
@@ -110,6 +111,10 @@ def weekly_comparison(snapshot, squad, players, weekly, horizon, limit, settings
         plan=plan,
         hold=hold,
         gain=outcome["gain"],
+        # This gameweek only: the decision the manager commits to now.
+        gain_now=round(first["net"] - held[0]["projected"], 3),
+        moves=sum(len(w["ins"]) for w in weeks),
+        strategy=outcome["strategy"],
         selected=outcome["selected"],
         totals=outcome["totals"],
         stress=outcome["stress"],
@@ -129,8 +134,13 @@ def advise(
     include_plan=True,
     *,
     schedule=None,
+    ft_value=FT_VALUE,
+    decay=DECAY,
 ):
     require(squad.get("season", s["season"]) == s["season"], "Squad season mismatch")
+    strategy = dict(ft_value=ft_value, decay=decay)
+    if schedule is not None:
+        schedule = strategy | schedule
     players = index(s["players"])
     selling = validate(players, squad)
     weekly = project(s, horizon)
@@ -161,7 +171,7 @@ def advise(
         comparison = (
             weekly_comparison(s, squad, players, weekly, horizon, limit, schedule)
             if schedule is not None
-            else compare(players, squad, weekly, limit)
+            else compare(players, squad, weekly, limit, **strategy)
         )
         plan = comparison["plan"]
         count = len(plan["ins"])
@@ -171,7 +181,12 @@ def advise(
         result["explanation"] = (
             f"Transfer limit {limit}. The forecast includes captaincy and deducts {plan['hit']} points for transfers."
             if count
-            else f"Hold your squad. No legal combination within the limit of {limit} improves projected points after hits."
+            else f"Hold your squad. No legal combination within the limit of {limit} improves projected points after hits"
+            + (
+                f" by more than the {ft_value:g}-point value of a saved free transfer."
+                if ft_value
+                else "."
+            )
         )
         if schedule is not None:
             moves = sum(len(w["ins"]) for w in plan["weeks"])
@@ -179,6 +194,11 @@ def advise(
                 f"{moves} transfer{'s' if moves != 1 else ''} over {horizon} gameweek{'s' if horizon != 1 else ''}. "
                 f"Projected total includes captaincy and deducts {plan['hit']} points for transfers."
             )
+            if schedule["ft_value"] or schedule["decay"] != 1:
+                result["explanation"] += (
+                    f" When choosing, a saved free transfer counts as {schedule['ft_value']:g} points"
+                    f" and each later week counts {round((1 - schedule['decay']) * 100):g}% less."
+                )
         return result
 
     score = {i: round(sum(v.values()), 3) for i, v in weekly.items()}
@@ -236,7 +256,7 @@ def advise(
     if include_plan:
         owned = {p["id"] for p in squad["picks"]}
         result["outgoing_weekly"] = weekly[out]
-        result["comparison"] = compare(players, squad, weekly, limit)
+        result["comparison"] = compare(players, squad, weekly, limit, **strategy)
         held = fixed_plan(players, owned, weekly)
         for option in result["options"][:10]:
             after = (owned - {out}) | {option["id"]}

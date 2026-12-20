@@ -1,0 +1,1014 @@
+{
+  "generated": "2026-12-20",
+  "repository_commit": "554c7dc",
+  "scales": {
+    "priority": {
+      "P0": "Wrong advice or blocks evaluation",
+      "P1": "High value, do next",
+      "P2": "Important",
+      "P3": "Valuable later",
+      "P4": "Optional"
+    },
+    "effort": {
+      "XS": "< 2 h",
+      "S": "2-6 h",
+      "M": "6-12 h",
+      "L": "12-30 h",
+      "XL": "> 30 h"
+    },
+    "plan": {
+      "10h": "first 10 hours",
+      "50h": "next 40 hours (cumulative 50)",
+      "200h": "next 150 hours (cumulative 200)",
+      "later": "after 200 hours"
+    }
+  },
+  "plan_hours": {
+    "10h": 10,
+    "50h": 43,
+    "200h": 140,
+    "later": 116
+  },
+  "tasks": [
+    {
+      "id": "OPT-01",
+      "title": "Value saved free transfers and decay future weeks",
+      "description": "The planner spends a free transfer on any projected gain above 0.00001 and weights week 8 like week 1. In closed-loop replay it transferred in 144/144 decisions and never banked a transfer; longer horizons inflated projected gains and hits.",
+      "category": "optimisation",
+      "priority": "P0",
+      "effort": "S",
+      "affected_files": [
+        "src/optimiser/plan.py",
+        "src/optimiser/timeline.py",
+        "src/optimiser/joint.py",
+        "src/web/app.js"
+      ],
+      "dependencies": [],
+      "estimated_hours": 6,
+      "computational_cost": "Negligible: one extra integer variable per week",
+      "expected_impact": "Removes the structural always-transfer bias (DEF-04). Enables the 'roll' recommendation. Expected to cut hit losses; size to be measured by EVAL-01 (the design target is no loss vs current on replay with fewer moves).",
+      "implementation_approach": "Add ft_value (default 1.5) times the end-of-horizon free transfers, and gamma^(t-1) weights (default 0.9) to every week's points in plan.solve and joint.optimise. Expose both in /advise and as advanced settings. Retire the 'now vs wait' heuristic once joint is the default (OPT-02).",
+      "acceptance_criteria": [
+        "A synthetic case where the best swap gains 0.5 xP returns 'roll' with ft_value=1.5",
+        "The same case with a 2.0 xP gain returns the swap",
+        "On the D2 replay, the default policy banks at least one transfer for some squads",
+        "Week-1 hits at horizon 8 no higher than at horizon 2 on the D2b horizon test"
+      ],
+      "required_tests": [
+        "tests/test_plan.py::test_ft_value_rolls_small_gain",
+        "tests/test_plan.py::test_decay_reduces_far_week_weight",
+        "closed-loop invariant test from EVAL-01"
+      ],
+      "plan": "10h",
+      "source": "04-optimisation-review.md#w1-the-planner-never-banks-a-free-transfer-no-ft-value"
+    },
+    {
+      "id": "UX-02",
+      "title": "Honest headline: this week's gain, window total and range",
+      "description": "'Make 1 transfer' is shown next to '+51.64 net points vs hold', a 4-week, 4-transfer total. Closed-loop reality was about +1.8 points per week.",
+      "category": "dashboard",
+      "priority": "P1",
+      "effort": "S",
+      "affected_files": [
+        "src/web/app.js",
+        "src/web/index.html",
+        "src/web/style.css",
+        "src/advisor.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 4,
+      "computational_cost": "None",
+      "expected_impact": "Removes the most misleading number in the product; sets correct expectations",
+      "implementation_approach": "Return weeks[0].gain and the window total separately from /advise; render 'gain this GW' prominently, the window total secondarily, with a range once FC-06 exists (until then an empirical range from replay residuals).",
+      "acceptance_criteria": [
+        "Headline number equals weeks[0].gain",
+        "Window total labelled with its horizon and transfer count",
+        "No number shown with more than 1 decimal"
+      ],
+      "required_tests": [
+        "Playwright: headline matches API weeks[0].gain on demo data"
+      ],
+      "plan": "10h",
+      "source": "06-dashboard-review.md"
+    },
+    {
+      "id": "EVAL-01",
+      "title": "Closed-loop policy replay harness in the repository",
+      "description": "Existing backtests score open-loop recommendations; nothing replays the planner week by week with state rolled forward, so the always-transfer behaviour was invisible. Port the review's D2 harness.",
+      "category": "evaluation",
+      "priority": "P0",
+      "effort": "M",
+      "affected_files": [
+        "src/backtesting/closed_loop.py (new)",
+        "tests/test_closed_loop.py (new)",
+        "docs/results.md"
+      ],
+      "dependencies": [],
+      "estimated_hours": 10,
+      "computational_cost": "~25 min for 16 squads x 5 policies x 9 GW on 4 cores; cache projections per week",
+      "expected_impact": "Makes every planner change measurable in points, transfers, hits and banked FTs, with week-clustered intervals and power stated",
+      "implementation_approach": "Generate realistic starting squads with a noisy MILP; for each week load the pre-deadline capture, compute selling prices from purchase prices, call the policy, execute week 1, score real points (and xP-based points from realised minutes/xG/xA to reduce variance), roll FTs. Report paired differences with a bootstrap over gameweeks.",
+      "acceptance_criteria": [
+        "Reproduces the review's D2 table within rounding",
+        "Outputs per-week paired differences and a power statement",
+        "Runs on CI for 2 squads x 3 weeks in < 2 min"
+      ],
+      "required_tests": [
+        "tests/test_closed_loop.py::test_hold_policy_scores_xi_only",
+        "tests/test_closed_loop.py::test_ft_rolls_and_caps_at_5",
+        "tests/test_closed_loop.py::test_selling_price_half_rise"
+      ],
+      "plan": "50h",
+      "source": "04-optimisation-review.md#w4-hits-lost-points-longer-horizons-did-not-help-closed-loop"
+    },
+    {
+      "id": "OPT-02",
+      "title": "Make the joint multi-period MILP the default planner",
+      "description": "The default rolling planner takes 6.8 s (4 GW) to 34 s (8 GW) and was 0.27 pts below the full-pool optimum on average; the joint MILP on its pruned pool matched the full-pool optimum in 12/12 squads in 0.76 s. The dashboard's 'joint' option runs both and is slower.",
+      "category": "optimisation",
+      "priority": "P0",
+      "effort": "M",
+      "affected_files": [
+        "src/optimiser/joint.py",
+        "src/optimiser/timeline.py",
+        "src/advisor.py",
+        "src/web/run.py"
+      ],
+      "dependencies": [
+        "OPT-01"
+      ],
+      "estimated_hours": 10,
+      "computational_cost": "~0.5-1 s per solve at 3 GW (measured); 6 GW must be benchmarked (target p95 < 3 s)",
+      "expected_impact": "5-30x faster plans; equal or better objective; one planner instead of three code paths",
+      "implementation_approach": "Lift the 4-week cap; return the incumbent with the reported gap instead of raising on the time limit; prune the pool by decayed xP; route /advise auto mode and /timeline to joint; keep rolling only as a test oracle.",
+      "acceptance_criteria": [
+        "p95 latency < 3 s for horizon 6 on the GW17 capture across 12 realistic squads",
+        "Objective >= rolling planner on the same inputs in >= 95% of cases",
+        "No illegal plan (rules.check_move) across the D2 replay"
+      ],
+      "required_tests": [
+        "tests/test_joint.py::test_matches_full_pool_on_fixture",
+        "tests/test_joint.py::test_timeout_returns_incumbent",
+        "benchmark entry in benchmarks/bench.py"
+      ],
+      "plan": "50h",
+      "source": "04-optimisation-review.md#w6-the-default-planner-is-slow-and-slightly-suboptimal"
+    },
+    {
+      "id": "DATA-01",
+      "title": "Team import with true selling prices and free transfers",
+      "description": "team.py sets selling_price = now_cost and free_transfers = None, so budgets are overstated after rises and FTs must be typed in.",
+      "category": "data",
+      "priority": "P1",
+      "effort": "M",
+      "affected_files": [
+        "src/ingest/team.py",
+        "src/web/run.py",
+        "src/web/app.js",
+        "tests/test_team.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 6,
+      "computational_cost": "Two extra public API calls per import",
+      "expected_impact": "No unaffordable recommendations; one-step onboarding by team ID",
+      "implementation_approach": "Fetch entry/{id}/transfers and history; derive purchase price per current pick (latest buy), selling price = purchase + floor((now - purchase)/2) in 0.1m units; infer FTs from the event history with chips; mark inferred fields and ask the user to confirm only those.",
+      "acceptance_criteria": [
+        "Fixture with +0.3m rise yields +0.1m selling gain",
+        "Inferred FT matches a hand-checked fixture across a WC and FH",
+        "UI shows an 'inferred' badge with an edit affordance"
+      ],
+      "required_tests": [
+        "tests/test_team.py::test_selling_price_half_rise",
+        "tests/test_team.py::test_ft_inference_with_chips"
+      ],
+      "plan": "50h",
+      "source": "08-testing-and-performance.md#def-06"
+    },
+    {
+      "id": "FC-01",
+      "title": "Calibration layer for projections",
+      "description": "Projection calibration slope is 0.78 and the top decile is over-predicted (4.77 projected vs 4.03 realised), which inflates gains and captain picks.",
+      "category": "forecasting",
+      "priority": "P1",
+      "effort": "S",
+      "affected_files": [
+        "src/forecast/calibrate.py (new)",
+        "src/advisor.py",
+        "docs/results.md"
+      ],
+      "dependencies": [],
+      "estimated_hours": 6,
+      "computational_cost": "Negligible at inference; fitting takes seconds",
+      "expected_impact": "Calibration slope from 0.78 toward 1.0; smaller inflated window gains; MAE change expected small (measure)",
+      "implementation_approach": "Fit a per-position linear (or isotonic) map from raw projection to realised points on prior weeks only (walk-forward), shrink toward identity with few weeks; store coefficients with the snapshot hash. Apply it as a post-processing step in a new module called by the advisor: src/forecast/model.py is hashed by configs/final-lock.json and must not change before GW20-23 are scored.",
+      "acceptance_criteria": [
+        "Walk-forward calibration slope within [0.9, 1.1] on GW7-15",
+        "Top-decile bias < 0.3 points",
+        "MAE not worse than the uncalibrated projection by more than 0.01"
+      ],
+      "required_tests": [
+        "tests/test_calibrate.py::test_walk_forward_uses_only_past_weeks",
+        "tests/test_calibrate.py::test_identity_when_no_history"
+      ],
+      "plan": "50h",
+      "source": "03-data-and-forecasting.md"
+    },
+    {
+      "id": "FIX-02",
+      "title": "Prospective evaluation: report status instead of crashing",
+      "description": "main() hashes adapters before checking whether any reserved gameweek is pending, so a clone without adapters gets a FileNotFoundError.",
+      "category": "evaluation",
+      "priority": "P1",
+      "effort": "XS",
+      "affected_files": [
+        "src/eval/prospective.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 1,
+      "computational_cost": "None",
+      "expected_impact": "The GW20-23 run can be checked safely before the weeks are final",
+      "implementation_approach": "Check `pending` first and return a status line; wrap adapter hashing in require() with an actionable message. prospective.py is not among the files hashed by configs/final-lock.json (verified), so this can ship before scoring.",
+      "acceptance_criteria": [
+        "No traceback without adapters",
+        "Exit code 0 and a status line when nothing is pending"
+      ],
+      "required_tests": [
+        "tests/test_prospective.py::test_status_without_adapters"
+      ],
+      "plan": "50h",
+      "source": "08-testing-and-performance.md#def-05"
+    },
+    {
+      "id": "ML-01",
+      "title": "Finish the reserved GW20-23 evaluation, publish the negative result, remove the LLM from the product",
+      "description": "Across three seeds the teacher-distilled arm is indistinguishable from the rule arm (237 vs 236 of 300) and paired estimates flip sign. The LLM only picks a 2-4-way label. Score the frozen protocol once, write it up, and archive the programme.",
+      "category": "ml",
+      "priority": "P1",
+      "effort": "S",
+      "affected_files": [
+        "src/eval/prospective.py (read-only if frozen)",
+        "docs/results.md",
+        "docs/experiments.md",
+        "README.md",
+        "src/advisor.py"
+      ],
+      "dependencies": [
+        "FIX-02"
+      ],
+      "estimated_hours": 6,
+      "computational_cost": "One inference pass over the reserved set on Apple silicon (minutes)",
+      "expected_impact": "Closes the research loop credibly; removes a slow, opaque dependency from the user path; strong portfolio artefact (pre-registered negative result)",
+      "implementation_approach": "When GW20-23 are final, run the frozen protocol unchanged; report with intervals and the pre-registered criterion; move LLM code to research/ and make the advisor's explanation template-only.",
+      "acceptance_criteria": [
+        "Frozen protocol hash unchanged at scoring time",
+        "Write-up states the decision rule, result and decision",
+        "Product runs with no model weights present"
+      ],
+      "required_tests": [
+        "Existing freeze tests pass",
+        "tests/test_advisor.py runs without adapters"
+      ],
+      "plan": "50h",
+      "source": "05-machine-learning-review.md"
+    },
+    {
+      "id": "UX-01",
+      "title": "Keep results visible on change; fix 'Edit squad'",
+      "description": "Any control input hides the results (app.js:950-953) and 'Edit squad' only focuses the bank input (app.js:903).",
+      "category": "dashboard",
+      "priority": "P1",
+      "effort": "S",
+      "affected_files": [
+        "src/web/app.js",
+        "src/web/style.css"
+      ],
+      "dependencies": [],
+      "estimated_hours": 3,
+      "computational_cost": "None",
+      "expected_impact": "Users can compare settings; the edit flow works on mobile",
+      "implementation_approach": "Replace hidden=true with a 'stale' class (dimmed, 'Updating...' chip) and a 400 ms debounced re-solve; 'Edit squad' scrolls to and focuses the first squad slot.",
+      "acceptance_criteria": [
+        "Changing the horizon keeps #results visible with class stale until the new plan renders",
+        "Clicking Edit squad brings the squad editor into the viewport at 390 px"
+      ],
+      "required_tests": [
+        "Playwright: stale state on horizon change",
+        "Playwright: edit squad scrolls into view"
+      ],
+      "plan": "50h",
+      "source": "08-testing-and-performance.md#def-10"
+    },
+    {
+      "id": "FIX-03",
+      "title": "Catch-all JSON 500 in the HTTP handler",
+      "description": "Only ValueError/TypeError/AttributeError/KeyError are caught; other exceptions drop the connection.",
+      "category": "engineering",
+      "priority": "P2",
+      "effort": "XS",
+      "affected_files": [
+        "src/web/run.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 1,
+      "computational_cost": "None",
+      "expected_impact": "Clear error state instead of a generic network failure",
+      "implementation_approach": "Add `except Exception` after the 400 branch: log with traceback, return 500 with a short message.",
+      "acceptance_criteria": [
+        "A RuntimeError inside advise returns HTTP 500 JSON"
+      ],
+      "required_tests": [
+        "tests/test_web.py::test_unexpected_error_returns_500"
+      ],
+      "plan": "50h",
+      "source": "08-testing-and-performance.md#def-14"
+    },
+    {
+      "id": "EVAL-02",
+      "title": "Multi-season replay data",
+      "description": "One season of 9-15 weeks cannot rank policies: ~310 GW are needed for 80% power at +1 pt/week vs hold, ~72 GW for horizon choices.",
+      "category": "evaluation",
+      "priority": "P1",
+      "effort": "L",
+      "affected_files": [
+        "src/ingest/previous.py",
+        "src/backtesting/closed_loop.py",
+        "docs/validation.md"
+      ],
+      "dependencies": [
+        "EVAL-01"
+      ],
+      "estimated_hours": 16,
+      "computational_cost": "Tens of MB of public CSV per season; replays ~1-2 h per season on 4 cores",
+      "expected_impact": "Turns planner tuning (FT value, decay, horizon, hit policy) from guesswork into measured choices",
+      "implementation_approach": "Ingest public per-gameweek archives for 2022/23-2025/26 (document provenance and licence), reconstruct pre-deadline state, run EVAL-01 policies, pool by gameweek with season fixed effects.",
+      "acceptance_criteria": [
+        ">= 100 replayable gameweeks",
+        "Power statement printed with every comparison",
+        "Default policy parameters chosen on seasons excluding the test season"
+      ],
+      "required_tests": [
+        "tests/test_previous.py::test_reconstructed_state_is_pre_deadline"
+      ],
+      "plan": "200h",
+      "source": "04-optimisation-review.md#power"
+    },
+    {
+      "id": "ARCH-01",
+      "title": "Typed domain core with one squad state machine",
+      "description": "Squad state transitions (FTs, bank, selling prices, chips) are re-implemented in plan, timeline, joint, backtesting and the advisor.",
+      "category": "architecture",
+      "priority": "P2",
+      "effort": "L",
+      "affected_files": [
+        "src/domain.py (new)",
+        "src/optimiser/*.py",
+        "src/backtesting/*.py",
+        "src/advisor.py"
+      ],
+      "dependencies": [
+        "OPT-02",
+        "EVAL-01",
+        "ML-01"
+      ],
+      "estimated_hours": 16,
+      "computational_cost": "None",
+      "expected_impact": "One place for rules; fewer subtle bugs; enables property tests",
+      "implementation_approach": "Frozen dataclasses Player, Pick, SquadState with SquadState.apply(Move) -> SquadState performing legality, hits, FT roll, chip effects; migrate callers one by one behind tests.",
+      "acceptance_criteria": [
+        "All FT/bank arithmetic lives in domain.py",
+        "Existing tests pass unchanged"
+      ],
+      "required_tests": [
+        "hypothesis property tests (TEST-03)",
+        "tests/test_domain.py::test_free_hit_reverts"
+      ],
+      "plan": "200h",
+      "source": "02-architecture-review.md"
+    },
+    {
+      "id": "ARCH-02",
+      "title": "Separate research code from the product path",
+      "description": "67% of src (about 4,800 of 7,200 lines) is research/evaluation; the product path is about 2,100 lines.",
+      "category": "architecture",
+      "priority": "P2",
+      "effort": "M",
+      "affected_files": [
+        "src/eval/",
+        "src/generation/",
+        "src/train/",
+        "src/validation/",
+        "src/inference/",
+        "pyproject/requirements"
+      ],
+      "dependencies": [
+        "ML-01"
+      ],
+      "estimated_hours": 8,
+      "computational_cost": "None",
+      "expected_impact": "Smaller dependency surface for users; clearer portfolio story",
+      "implementation_approach": "Move LLM research modules to research/ (or a separate package) with its own requirements; product imports nothing from it; keep frozen evaluation files byte-identical.",
+      "acceptance_criteria": [
+        "`python -m src.web.run` works with only core requirements installed",
+        "Frozen hashes unchanged"
+      ],
+      "required_tests": [
+        "import-linter or a test that src.web/src.advisor do not import research modules"
+      ],
+      "plan": "200h",
+      "source": "02-architecture-review.md"
+    },
+    {
+      "id": "DATA-02",
+      "title": "Capture-time assertions and source de-duplication",
+      "description": "ep_next equals form for 94-96% of players, so blending them double-counts; result files were all captured after the fact; duplicate web_names exist.",
+      "category": "data",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "src/ingest/run.py",
+        "src/ingest/verify.py",
+        "src/matching/run.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 3,
+      "computational_cost": "None",
+      "expected_impact": "Guards against look-ahead; avoids redundant features",
+      "implementation_approach": "Record captured_at per file; assert captured_at < next deadline for backtest inputs; drop ep_next as a separate feature; disambiguate names by id+team in the UI.",
+      "acceptance_criteria": [
+        "Backtest refuses a snapshot captured after its deadline"
+      ],
+      "required_tests": [
+        "tests/test_ingest.py::test_rejects_post_deadline_capture"
+      ],
+      "plan": "200h",
+      "source": "03-data-and-forecasting.md"
+    },
+    {
+      "id": "DOC-01",
+      "title": "Portfolio case study",
+      "description": "The project's strongest evidence (pre-registered evaluation, closed-loop replay, calibration) is spread across long docs.",
+      "category": "documentation",
+      "priority": "P2",
+      "effort": "M",
+      "affected_files": [
+        "docs/case-study.md (new)",
+        "README.md"
+      ],
+      "dependencies": [
+        "EVAL-01",
+        "ML-01",
+        "FC-01"
+      ],
+      "estimated_hours": 8,
+      "computational_cost": "None",
+      "expected_impact": "A reviewer understands the problem, method, results and honest limits in 5 minutes",
+      "implementation_approach": "One page: problem, architecture diagram, forecast calibration plot, closed-loop table with intervals and power, the negative LLM result and what it taught, screenshots of the new UI.",
+      "acceptance_criteria": [
+        "Every number links to a reproducible command"
+      ],
+      "required_tests": [
+        "test_local_documentation_links_ship covers the new page"
+      ],
+      "plan": "200h",
+      "source": "01-executive-summary.md#portfolio-assessment"
+    },
+    {
+      "id": "FC-02",
+      "title": "Pure forecast function with explicit history",
+      "description": "history_before reads result files from disk and mutates the snapshot, so a forecast is not a function of its inputs.",
+      "category": "forecasting",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "src/forecast/rolling.py",
+        "src/forecast/model.py",
+        "src/advisor.py"
+      ],
+      "dependencies": [
+        "ML-01"
+      ],
+      "estimated_hours": 4,
+      "computational_cost": "None",
+      "expected_impact": "Reproducible forecasts; safe caching; removes look-ahead risk",
+      "implementation_approach": "project(snapshot, history) with history loaded by the caller and its hash stored in the output; no mutation of the snapshot.",
+      "acceptance_criteria": [
+        "Same inputs give the same hash",
+        "Adding a later result file does not change a past forecast"
+      ],
+      "required_tests": [
+        "tests/test_rolling.py::test_forecast_is_pure"
+      ],
+      "plan": "200h",
+      "source": "08-testing-and-performance.md#def-15"
+    },
+    {
+      "id": "FC-06",
+      "title": "Distributional forecast for ranges and P(beat hold)",
+      "description": "All outputs are point estimates; the dashboard cannot show uncertainty honestly.",
+      "category": "forecasting",
+      "priority": "P2",
+      "effort": "M",
+      "affected_files": [
+        "src/forecast/events.py",
+        "src/forecast/model.py",
+        "src/advisor.py"
+      ],
+      "dependencies": [
+        "FC-01"
+      ],
+      "estimated_hours": 12,
+      "computational_cost": "~1,000 correlated scenarios per plan; < 0.5 s vectorised",
+      "expected_impact": "Ranges and probabilities in the UI; enables risk-aware objectives later",
+      "implementation_approach": "Per fixture sample team goals (Poisson from team strength), allocate to players by shares, sample minutes; evaluate the recommended and hold squads on the same scenarios.",
+      "acceptance_criteria": [
+        "Empirical coverage of 80% intervals within 75-85% on walk-forward weeks"
+      ],
+      "required_tests": [
+        "tests/test_events.py::test_interval_coverage_on_fixture"
+      ],
+      "plan": "200h",
+      "source": "03-data-and-forecasting.md#monte-carlo"
+    },
+    {
+      "id": "FIX-01",
+      "title": "Windows portability and Windows CI",
+      "description": "`import resource` breaks test collection on Windows; release.py compares backslash paths with a forward-slash allow-list; tests read UTF-8 with the platform encoding.",
+      "category": "engineering",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "src/tracking.py",
+        "scripts/release.py",
+        "tests/test_release.py",
+        ".github/workflows/checks.yml"
+      ],
+      "dependencies": [],
+      "estimated_hours": 3,
+      "computational_cost": "One extra CI job",
+      "expected_impact": "Test suite runs on the user's own OS; release archives identical across platforms",
+      "implementation_approach": "Guard the resource import; use name.as_posix(); read_text(encoding='utf-8'); add windows-latest to the CI matrix with PYTHONUTF8=1.",
+      "acceptance_criteria": [
+        "pytest passes on windows-latest",
+        "sources() identical on Windows and Linux"
+      ],
+      "required_tests": [
+        "tests/test_tracking.py::test_without_resource_module",
+        "tests/test_release.py::test_sources_posix_names"
+      ],
+      "plan": "200h",
+      "source": "08-testing-and-performance.md#def-01"
+    },
+    {
+      "id": "OPT-03",
+      "title": "Hit policy, locks and bans as planner inputs",
+      "description": "The per-week 'transfer limit' conflates FT budget and hit appetite; there is no way to keep or exclude players.",
+      "category": "optimisation",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "src/optimiser/joint.py",
+        "src/advisor.py",
+        "src/web/app.js"
+      ],
+      "dependencies": [
+        "OPT-02"
+      ],
+      "estimated_hours": 6,
+      "computational_cost": "None (fixes variables)",
+      "expected_impact": "Matches how experienced managers use solvers; prerequisite for NL constraints",
+      "implementation_approach": "Add locks (own_i,t = 1), bans (buy_i,t = 0), max_hits_per_week and a min net gain per hit; replace 'limit' in the API with these.",
+      "acceptance_criteria": [
+        "Locked player never sold; banned never bought",
+        "max_hits=0 produces zero hits"
+      ],
+      "required_tests": [
+        "tests/test_joint.py::test_locks_and_bans",
+        "tests/test_joint.py::test_hit_policy"
+      ],
+      "plan": "200h",
+      "source": "04-optimisation-review.md#6-transfer-strategy-recommendations-for-the-product"
+    },
+    {
+      "id": "OPT-04",
+      "title": "Vice-captain, bench order and bench value",
+      "description": "No vice-captain, no bench order and no value for bench cover; users must set these by hand and bench depth is undervalued.",
+      "category": "optimisation",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "src/backtesting/decisions.py",
+        "src/optimiser/joint.py",
+        "src/web/app.js"
+      ],
+      "dependencies": [
+        "OPT-02"
+      ],
+      "estimated_hours": 5,
+      "computational_cost": "Negligible",
+      "expected_impact": "Complete weekly instructions; small expected-points gain from bench cover",
+      "implementation_approach": "Vice = second-best XI player by xP with a different club if possible; order bench by xP x P(start); add beta (0.1) x bench xP to the objective.",
+      "acceptance_criteria": [
+        "Every plan week includes captain, vice and ordered bench"
+      ],
+      "required_tests": [
+        "tests/test_decisions.py::test_vice_and_bench_order"
+      ],
+      "plan": "200h",
+      "source": "04-optimisation-review.md#w7-lower-severity-gaps"
+    },
+    {
+      "id": "OPT-05",
+      "title": "K-best alternative plans",
+      "description": "Users see one plan; experienced managers want 'roll' and 'aggressive' alternatives with deltas.",
+      "category": "optimisation",
+      "priority": "P2",
+      "effort": "M",
+      "affected_files": [
+        "src/optimiser/joint.py",
+        "src/advisor.py",
+        "src/web/app.js"
+      ],
+      "dependencies": [
+        "OPT-02"
+      ],
+      "estimated_hours": 6,
+      "computational_cost": "K extra solves (~1 s each); run in parallel or after the primary result",
+      "expected_impact": "Supports the alternatives sheet in concept C",
+      "implementation_approach": "Re-solve with a no-good cut on the week-1 transfer set, plus fixed-strategy variants (forced roll; hits allowed).",
+      "acceptance_criteria": [
+        "Three distinct week-1 actions returned with deltas vs recommended"
+      ],
+      "required_tests": [
+        "tests/test_joint.py::test_k_best_distinct"
+      ],
+      "plan": "200h",
+      "source": "04-optimisation-review.md#4-alternative-algorithms"
+    },
+    {
+      "id": "TEST-01",
+      "title": "HTTP server tests",
+      "description": "src/web/run.py has 0% coverage.",
+      "category": "testing",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "tests/test_web.py (new)"
+      ],
+      "dependencies": [],
+      "estimated_hours": 4,
+      "computational_cost": "Seconds",
+      "expected_impact": "Catches API and security-header regressions",
+      "implementation_approach": "Start serve() on an ephemeral port with the demo snapshot; exercise /data, /advise, /timeline, 400, 500, Origin rejection, CSP header.",
+      "acceptance_criteria": [
+        "web/run.py coverage >= 80%"
+      ],
+      "required_tests": [
+        "tests/test_web.py"
+      ],
+      "plan": "200h",
+      "source": "08-testing-and-performance.md#5-missing-tests-and-evaluation-limitations"
+    },
+    {
+      "id": "TEST-02",
+      "title": "Playwright smoke and accessibility tests in CI",
+      "description": "No JavaScript is tested; DEF-07, DEF-09 and DEF-10 were all UI-level.",
+      "category": "testing",
+      "priority": "P2",
+      "effort": "M",
+      "affected_files": [
+        "tests/ui/ (new)",
+        ".github/workflows/checks.yml",
+        "requirements/dev.txt"
+      ],
+      "dependencies": [],
+      "estimated_hours": 6,
+      "computational_cost": "~1 min CI with a cached browser",
+      "expected_impact": "Prevents UI regressions",
+      "implementation_approach": "5-8 flows on demo data at 390 and 1366 px; axe-core scan. Dev-only dependency.",
+      "acceptance_criteria": [
+        "Runs in CI under 2 minutes"
+      ],
+      "required_tests": [
+        "tests/ui/test_smoke.py"
+      ],
+      "plan": "200h",
+      "source": "08-testing-and-performance.md#5-missing-tests-and-evaluation-limitations"
+    },
+    {
+      "id": "UI-01",
+      "title": "Progressive dashboard (concept C)",
+      "description": "Replace the single long form with a decision card, plan strip, pitch and an advanced drawer; team-ID-first onboarding; search-to-replace squad editing; mobile layout with a sticky action bar.",
+      "category": "dashboard",
+      "priority": "P2",
+      "effort": "XL",
+      "affected_files": [
+        "src/web/index.html",
+        "src/web/app.js",
+        "src/web/style.css",
+        "src/web/vendor/ (new)",
+        "src/web/run.py"
+      ],
+      "dependencies": [
+        "UX-02",
+        "OPT-02",
+        "DATA-01",
+        "OPT-05"
+      ],
+      "estimated_hours": 40,
+      "computational_cost": "None server-side; ~15 KB vendored Preact+htm",
+      "expected_impact": "Time to a decision from minutes to < 30 s; usable on mobile; credible portfolio UI",
+      "implementation_approach": "Follow 07-dashboard-wireframes.md and prototypes/concept-3-progressive.html; Preact+htm vendored (no build step); hash routing; design tokens from 07; keep the stdlib server and CSP.",
+      "acceptance_criteria": [
+        "First decision visible < 2 s after load on demo data",
+        "No control < 44 px on touch viewports",
+        "axe-core: no serious violations",
+        "Works with JS module CSP"
+      ],
+      "required_tests": [
+        "Playwright smoke suite (TEST-02)",
+        "axe-core scan"
+      ],
+      "plan": "200h",
+      "source": "07-dashboard-wireframes.md"
+    },
+    {
+      "id": "UX-03",
+      "title": "Remove research metrics and the regex chat box from the product",
+      "description": "'Local evaluation results' shows LLM research metrics in the dashboard; the follow-up box looks like chat but accepts one question family.",
+      "category": "dashboard",
+      "priority": "P2",
+      "effort": "S",
+      "affected_files": [
+        "src/web/index.html",
+        "src/web/app.js",
+        "src/web/run.py",
+        "src/questions.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 3,
+      "computational_cost": "None",
+      "expected_impact": "Less confusion; product surface matches what works",
+      "implementation_approach": "Delete the metrics panel (link to an About page); replace the text box with chips: 'Replace a player...', 'Compare two players...', 'Plan a chip...'.",
+      "acceptance_criteria": [
+        "No research metrics in the main UI",
+        "Each chip yields a non-help response on demo data"
+      ],
+      "required_tests": [
+        "Playwright: chips produce results"
+      ],
+      "plan": "200h",
+      "source": "06-dashboard-review.md"
+    },
+    {
+      "id": "FC-03",
+      "title": "Team strength model replacing the FDR multiplier",
+      "description": "Fixture difficulty enters as 1 - 0.12 x (FDR - 3), a coarse official rating.",
+      "category": "forecasting",
+      "priority": "P2",
+      "effort": "L",
+      "affected_files": [
+        "src/forecast/model.py",
+        "src/forecast/team_strength.py (new)",
+        "src/ingest/shots.py"
+      ],
+      "dependencies": [
+        "FC-02"
+      ],
+      "estimated_hours": 20,
+      "computational_cost": "Seconds to fit per week",
+      "expected_impact": "Better fixture sensitivity, particularly for defenders and clean sheets; measurable on D1 metrics",
+      "implementation_approach": "Dixon-Coles (or Poisson GLM on xG) attack/defence with time decay and home advantage; expected goals per fixture feeds player shares and clean-sheet probability.",
+      "acceptance_criteria": [
+        "D1 MAE and top-k not worse; clean-sheet Brier better than the FDR baseline on GW7-15"
+      ],
+      "required_tests": [
+        "tests/test_team_strength.py::test_recovers_simulated_strengths"
+      ],
+      "plan": "later",
+      "source": "03-data-and-forecasting.md"
+    },
+    {
+      "id": "ARCH-03",
+      "title": "Cache projections and plans; remove the global compute lock",
+      "description": "One lock serialises all requests; the same projection is recomputed per request.",
+      "category": "architecture",
+      "priority": "P3",
+      "effort": "M",
+      "affected_files": [
+        "src/web/run.py",
+        "src/advisor.py"
+      ],
+      "dependencies": [
+        "FC-02",
+        "OPT-02"
+      ],
+      "estimated_hours": 6,
+      "computational_cost": "Memory for a small LRU",
+      "expected_impact": "Multiple tabs work; repeated plans are instant",
+      "implementation_approach": "LRU keyed by (snapshot hash, history hash, settings); a process pool of 1-2 solver workers instead of a lock.",
+      "acceptance_criteria": [
+        "Two concurrent requests both complete without waiting for each other's solve"
+      ],
+      "required_tests": [
+        "tests/test_web.py::test_concurrent_requests"
+      ],
+      "plan": "later",
+      "source": "08-testing-and-performance.md#3-benchmarks"
+    },
+    {
+      "id": "FC-04",
+      "title": "Player share and minutes model",
+      "description": "The projection uses shrunk points-per-90 and a minutes share; it ignores xG/xA shares and rotation structure.",
+      "category": "forecasting",
+      "priority": "P3",
+      "effort": "L",
+      "affected_files": [
+        "src/forecast/model.py",
+        "src/forecast/shares.py (new)",
+        "src/forecast/availability.py"
+      ],
+      "dependencies": [
+        "FC-03"
+      ],
+      "estimated_hours": 24,
+      "computational_cost": "Seconds per week",
+      "expected_impact": "Expected to lift ranking quality (top-k realised); must beat the current model on D1 metrics",
+      "implementation_approach": "Hierarchical shrinkage of npxG and xA shares by position; minutes model from recent starts, substitutions and flags; combine with team expected goals.",
+      "acceptance_criteria": [
+        "Top-k realised improves with a CI excluding zero on multi-season data"
+      ],
+      "required_tests": [
+        "tests/test_shares.py::test_shrinkage_to_position_prior"
+      ],
+      "plan": "later",
+      "source": "03-data-and-forecasting.md"
+    },
+    {
+      "id": "FC-05",
+      "title": "Analytic event expectation",
+      "description": "events.simulate is a Monte Carlo mean of independent Bernoulli draws capped at 1 goal and 1 assist: noisy and biased against braces.",
+      "category": "forecasting",
+      "priority": "P3",
+      "effort": "S",
+      "affected_files": [
+        "src/forecast/events.py"
+      ],
+      "dependencies": [],
+      "estimated_hours": 4,
+      "computational_cost": "Lower than now",
+      "expected_impact": "Deterministic, slightly better upside estimates",
+      "implementation_approach": "Closed-form expectation from Poisson rates; keep simulation only in FC-06.",
+      "acceptance_criteria": [
+        "Matches simulation mean within tolerance at N = 1e5 with caps removed"
+      ],
+      "required_tests": [
+        "tests/test_events.py::test_analytic_matches_simulation"
+      ],
+      "plan": "later",
+      "source": "08-testing-and-performance.md#def-16"
+    },
+    {
+      "id": "ML-02",
+      "title": "Tool-calling assistant over the planner",
+      "description": "Replace the regex follow-up with an assistant that calls planner, projection and comparison tools and explains results; it never generates numbers itself.",
+      "category": "ml",
+      "priority": "P3",
+      "effort": "L",
+      "affected_files": [
+        "src/assistant/ (new)",
+        "src/web/run.py",
+        "src/web/app.js"
+      ],
+      "dependencies": [
+        "OPT-03",
+        "OPT-05",
+        "UX-03",
+        "ARCH-02"
+      ],
+      "estimated_hours": 24,
+      "computational_cost": "One LLM call chain per question (local or API); optional feature",
+      "expected_impact": "Natural questions answered with grounded numbers; differentiator",
+      "implementation_approach": "Tools: project(player, weeks), compare(a, b), plan(constraints), explain(plan); all numbers come from tool outputs and are verified by the existing claim checker.",
+      "acceptance_criteria": [
+        "100% of numbers in answers traceable to tool outputs on a 50-question test set"
+      ],
+      "required_tests": [
+        "tests/test_assistant.py with a stub model"
+      ],
+      "plan": "later",
+      "source": "05-machine-learning-review.md"
+    },
+    {
+      "id": "OPT-06",
+      "title": "Chip timing in the joint MILP; season-agnostic chip rules",
+      "description": "Chip week is chosen by the user and chip rules are hard-coded to season 2026.",
+      "category": "optimisation",
+      "priority": "P3",
+      "effort": "L",
+      "affected_files": [
+        "src/optimiser/joint.py",
+        "src/optimiser/timeline.py",
+        "src/backtesting/planning.py"
+      ],
+      "dependencies": [
+        "OPT-02",
+        "ARCH-01"
+      ],
+      "estimated_hours": 16,
+      "computational_cost": "Adds chip binaries; solve time to be measured (target < 3 s)",
+      "expected_impact": "Chip advice, the most valuable decision after transfers in DGW/BGW weeks",
+      "implementation_approach": "Binary chip_t per chip with <= 1 per week and per-half availability derived from events; FH reversion via a separate squad variable set.",
+      "acceptance_criteria": [
+        "Synthetic DGW: bench boost placed in the DGW",
+        "A 2027 snapshot accepts chips"
+      ],
+      "required_tests": [
+        "tests/test_joint.py::test_chip_in_double_gameweek",
+        "tests/test_timeline.py::test_season_agnostic_chips"
+      ],
+      "plan": "later",
+      "source": "08-testing-and-performance.md#def-13"
+    },
+    {
+      "id": "TEST-03",
+      "title": "Property tests for rules and FT transitions",
+      "description": "Edge cases (5 FT cap, FH reversion, budget with selling prices) are tested by examples only.",
+      "category": "testing",
+      "priority": "P3",
+      "effort": "S",
+      "affected_files": [
+        "tests/test_properties.py (new)",
+        "requirements/dev.txt"
+      ],
+      "dependencies": [
+        "ARCH-01"
+      ],
+      "estimated_hours": 4,
+      "computational_cost": "Seconds",
+      "expected_impact": "Confidence in the rules core",
+      "implementation_approach": "hypothesis strategies for legal squads and moves; assert invariants of SquadState.apply.",
+      "acceptance_criteria": [
+        "1,000 examples per property pass"
+      ],
+      "required_tests": [
+        "tests/test_properties.py"
+      ],
+      "plan": "later",
+      "source": "08-testing-and-performance.md#5-missing-tests-and-evaluation-limitations"
+    },
+    {
+      "id": "DATA-03",
+      "title": "DuckDB/Parquet for derived tables",
+      "description": "Derived tables are JSON files; fine at current scale, slow for multi-season analysis.",
+      "category": "data",
+      "priority": "P4",
+      "effort": "M",
+      "affected_files": [
+        "src/ingest/*.py",
+        "src/backtesting/*.py"
+      ],
+      "dependencies": [
+        "EVAL-02"
+      ],
+      "estimated_hours": 8,
+      "computational_cost": "Less I/O",
+      "expected_impact": "Faster multi-season replays; ad-hoc analysis",
+      "implementation_approach": "Keep raw JSON as the source of truth; build Parquet derived tables; query via DuckDB.",
+      "acceptance_criteria": [
+        "Multi-season replay load time reduced by >= 5x"
+      ],
+      "required_tests": [
+        "tests/test_store.py::test_roundtrip"
+      ],
+      "plan": "later",
+      "source": "03-data-and-forecasting.md"
+    },
+    {
+      "id": "ML-03",
+      "title": "Natural language to solver constraints",
+      "description": "'Keep Haaland, no hits, bench boost in GW26' -> constraint JSON.",
+      "category": "ml",
+      "priority": "P4",
+      "effort": "M",
+      "affected_files": [
+        "src/assistant/constraints.py (new)"
+      ],
+      "dependencies": [
+        "OPT-03",
+        "ML-02"
+      ],
+      "estimated_hours": 10,
+      "computational_cost": "One LLM call per request",
+      "expected_impact": "Convenience for power users",
+      "implementation_approach": "Schema-constrained output validated against the snapshot; show the parsed constraints for confirmation before solving.",
+      "acceptance_criteria": [
+        ">= 95% exact-match on a 100-utterance test set"
+      ],
+      "required_tests": [
+        "tests/test_constraints.py"
+      ],
+      "plan": "later",
+      "source": "05-machine-learning-review.md"
+    }
+  ]
+}

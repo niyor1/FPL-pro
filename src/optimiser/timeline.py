@@ -9,7 +9,7 @@ from src.core import index, read, require
 from src.forecast.model import project
 from src.generation.scenarios import sample
 from src.ingest.run import latest, load
-from src.optimiser.plan import solve
+from src.optimiser.plan import DECAY, FT_VALUE, check_strategy, solve
 from src.optimiser.rules import check_move, validate
 
 
@@ -22,7 +22,11 @@ def timeline(
     chip_gw=None,
     stress=False,
     joint=False,
+    *,
+    ft_value=0.0,
+    decay=1.0,
 ):
+    neutral = check_strategy(ft_value, decay)
     require(type(horizon) is int and 1 <= horizon <= 8, "Select 1–8 weeks")
     require(type(limit) is int and 1 <= limit <= 5, "Select 1–5 moves per week")
     require(
@@ -129,7 +133,15 @@ def timeline(
                     remaining = {
                         i: {g: row[g] for g in target} for i, row in weekly.items()
                     }
-                    plan = solve(prices, current, remaining, cap, chips=chips)
+                    plan = solve(
+                        prices,
+                        current,
+                        remaining,
+                        cap,
+                        chips=chips,
+                        ft_value=ft_value,
+                        decay=decay,
+                    )
                     cache[key] = (plan["outs"], plan["ins"])
                 else:
                     cache[key] = ([], [])
@@ -180,10 +192,23 @@ def timeline(
     if joint:
         from src.optimiser.joint import optimise
 
-        candidate = optimise(players, squad, weekly, limit, chips, stress)
+        candidate = optimise(
+            players, squad, weekly, limit, chips, stress, ft_value=ft_value, decay=decay
+        )
+
+    def score(p):
+        # Choose between plans on the objective the solvers use.
+        if neutral:
+            return p["net"]
+        weeks = p["weeks"]
+        points = sum(
+            decay**t * (w["net"] + w["hit"]) - w["hit"] for t, w in enumerate(weeks)
+        )
+        return points + ft_value * weeks[-1]["free_next"]
+
     winner = max(
         plans + ([candidate] if candidate else []),
-        key=lambda p: (p["net"], -sum(len(w["ins"]) for w in p["weeks"])),
+        key=lambda p: (score(p), -sum(len(w["ins"]) for w in p["weeks"])),
     )
     return dict(
         plan=winner,
@@ -193,6 +218,7 @@ def timeline(
         gain=round(winner["net"] - hold, 3),
         stress=stress,
         totals=[p["net"] for p in plans],
+        strategy=dict(ft_value=ft_value, decay=decay),
     )
 
 
@@ -205,6 +231,8 @@ if __name__ == "__main__":
     parser.add_argument("--chip-gw", type=int)
     parser.add_argument("--stress", action="store_true")
     parser.add_argument("--joint", action="store_true")
+    parser.add_argument("--ft-value", type=float, default=FT_VALUE)
+    parser.add_argument("--decay", type=float, default=DECAY)
     args = parser.parse_args()
     snapshot = load(latest())
     players = index(snapshot["players"])
@@ -218,6 +246,8 @@ if __name__ == "__main__":
         args.chip_gw,
         args.stress,
         args.joint,
+        ft_value=args.ft_value,
+        decay=args.decay,
     )
     for w in result["plan"]["weeks"]:
         print(

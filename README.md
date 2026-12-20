@@ -15,7 +15,7 @@ python -m pip install -r requirements/planner.txt
 python -m src.web.run --demo
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765). The offline demo uses 40 fictional players. Try a **Transfer limit** of 2 over 4 **Gameweeks**, leave **Optimise whole squad** selected and click **Find best plan**. Scroll to **Week-by-week transfer plan**. The limit is a maximum for each normal week. The headline shows the first action and the projected gain covers the whole window.
+Open [127.0.0.1:8765](http://127.0.0.1:8765). The offline demo uses 40 fictional players. Try a **Transfer limit** of 2 over 4 **Gameweeks**, leave **Optimise whole squad** selected and click **Find best plan**. Scroll to **Week-by-week transfer plan**. The limit is a maximum for each normal week. The headline shows the first action. The first figure is this gameweek's gain over holding; the next covers the whole window and the transfers planned in it.
 
 ![Offline demo showing a first-week transfer and the weekly plan](docs/dashboard.png)
 
@@ -40,7 +40,7 @@ Open [the same local address](http://127.0.0.1:8765) on the laptop. The server l
 
 ## How to interpret a plan
 
-- The solver compares legal squads and starting lineups against holding. It uses current projections for future weeks. Wildcard and Free Hit override the normal transfer limit.
+- The solver compares legal squads and starting lineups against holding. It uses current projections for future weeks. When choosing, it values a saved free transfer at 1.5 points and counts each later week 10% less, so it holds when a move is not worth a transfer. Wildcard and Free Hit override the normal transfer limit.
 - **Replace one player** ranks candidates by their own projected points. Check the XI comparison as the best individual score can leave the team worse off.
 - Automatic substitutions and vice-captain fallback are absent. Joint search and chip scenarios are experimental. See the [known limits and planned fixes](ROADMAP.md).
 - In a six-week replay with 24 simulated starting squads, the projection policy averaged 249.04 points and the local model policy averaged 248.50. This small historical test cannot establish a season-long advantage. [Methods and results](docs/validation.md)

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A · Deadline card (prototype, fictional data)</title>
+<link rel="stylesheet" href="proto.css">
+<style>
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 96px; display: grid; gap: 16px; }
+  .alts { display: none; gap: 10px; }
+  .alts.open { display: grid; }
+  .alt { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-surface-2); text-align: left; }
+  .alt[aria-pressed="true"] { outline: 2px solid var(--c-brand-500); background: var(--c-surface-2); color: inherit; }
+  details summary { cursor: pointer; font-weight: 650; padding: 6px 0; }
+  .alert { display: flex; gap: 10px; align-items: baseline; padding: 10px 12px; border-radius: 10px; background: var(--c-warn-bg); color: var(--c-text); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">FPL Pro</span>
+  <span class="meta"><span id="gw"></span><span id="cd"></span><span title="Time since FPL data was captured">Data 3h old</span>
+    <button class="ghost" style="color:#fff" id="theme">Dark</button></span>
+</header>
+<main>
+  <p class="small muted" style="margin:0">Prototype with fictional players and clubs. <a href="index.html">All concepts</a></p>
+  <section class="card" aria-labelledby="dlabel">
+    <div class="label" id="dlabel">This week</div>
+    <div class="display" id="move"></div>
+    <div class="row"><span class="gain" id="gainNow"></span><span class="muted">this gameweek</span>
+      <span class="muted">·</span><span class="gain" id="gainWin"></span><span class="muted">over 5 gameweeks</span></div>
+    <div id="range"></div>
+    <p id="why" class="muted"></p>
+    <div class="row">
+      <button class="primary" id="altBtn" aria-expanded="false" aria-controls="alts">See alternatives</button>
+      <button id="rollBtn">Roll instead</button>
+    </div>
+    <div class="alts" id="alts" style="margin-top:12px"></div>
+  </section>
+
+  <section class="card row" style="justify-content:space-between" aria-label="Captaincy">
+    <div><div class="label">Captain</div><strong id="cap"></strong></div>
+    <div><div class="label">Vice</div><strong id="vice"></strong></div>
+    <div><div class="label">Free transfers</div><strong id="ft"></strong></div>
+    <div><div class="label">Bank</div><strong>£0.4m</strong></div>
+  </section>
+
+  <section aria-label="Alerts" id="alerts" style="display:grid;gap:8px"></section>
+
+  <details class="card">
+    <summary>Show my XI</summary>
+    <div id="pitch"></div>
+  </details>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+  const { D, P, fmt, esc, countdown, rangeBar, pitch, moveText, themeToggle } = UI;
+  let current = "recommended";
+  document.getElementById("gw").textContent = `GW${D.gw}`;
+  document.getElementById("cd").textContent = countdown();
+  themeToggle(document.getElementById("theme"));
+
+  function render() {
+    const s = D.scenarios[current], wk = s.weeks[0];
+    document.getElementById("move").innerHTML = (wk.outs.length ? "⇄ " : "↻ ") + moveText(wk);
+    document.getElementById("gainNow").textContent = fmt(wk.gain - wk.hit) + " pts";
+    document.getElementById("gainNow").className = wk.gain - wk.hit >= 0 ? "gain" : "loss";
+    document.getElementById("gainWin").textContent = fmt(s.total, 0) + " pts";
+    document.getElementById("range").innerHTML = rangeBar(s.range[0], s.range[1], s.total) +
+      `<p class="small" style="margin:6px 0 0">Beats holding your team in <strong>${Math.round(s.beatHold * 100)}%</strong> of simulated outcomes. ${esc(s.note)}</p>`;
+    document.getElementById("why").textContent = "Why: " + wk.why;
+    document.getElementById("cap").textContent = `${P(wk.cap).name} · ${P(wk.cap).xp[0].toFixed(1)} xP`;
+    document.getElementById("vice").textContent = P(wk.vice).name;
+    document.getElementById("ft").textContent = `${wk.ft[0]} → ${wk.ft[1]} next GW`;
+    document.getElementById("pitch").innerHTML = pitch(s, 0);
+    document.getElementById("rollBtn").hidden = current === "roll";
+    document.querySelectorAll(".alt").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === current));
+  }
+
+  document.getElementById("alts").innerHTML = Object.entries(D.scenarios).map(([k, s]) =>
+    `<button class="alt" data-k="${k}"><strong>${esc(s.label)}</strong><span class="${s.total >= 0 ? "gain" : "loss"}">${fmt(s.total, 1)} / 5 GW</span>
+     <span class="small muted">${moveText(s.weeks[0])}${s.weeks[0].hit ? " (−4 hit)" : ""}</span><span class="small muted">${Math.round(s.beatHold * 100)}% beats hold</span></button>`).join("");
+  document.getElementById("alts").addEventListener("click", (e) => {
+    const b = e.target.closest(".alt"); if (!b) return; current = b.dataset.k; render();
+  });
+  document.getElementById("altBtn").addEventListener("click", (e) => {
+    const el = document.getElementById("alts"); el.classList.toggle("open");
+    e.currentTarget.setAttribute("aria-expanded", el.classList.contains("open"));
+  });
+  document.getElementById("rollBtn").addEventListener("click", () => { current = "roll"; render(); });
+
+  document.getElementById("alerts").innerHTML = D.squad.filter((p) => p.status !== "fit").map((p) =>
+    `<div class="alert"><strong>⚠ ${esc(p.name)}</strong><span>${p.status === "injured" ? esc(p.news) : p.chance + "% chance of playing"}</span></div>`).join("");
+  render();
+</script>
+</body>
+</html>
