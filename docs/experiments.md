@@ -15,6 +15,48 @@ python -m pip check
 
 The [lock file](../requirements.lock) pins the full Python environment. [Direct requirements](../requirements.txt) are for resolving that environment again. The archive omits local captures, raw model replies, weights, trained adapters and the simulation ledger. Some historical results require the original inputs. Check the hashes in the reports before comparing runs.
 
+## Train on 2025/26
+
+Run from the project root with the Python 3.12 environment activated. Training uses the CPU and downloads about 175 MB on the first run. It works independently of the dashboard, LLMs and local 2026/27 data.
+
+```bash
+python -m pip install -r requirements/research.txt
+python -m src.forecast.season train
+```
+
+The [training command](../src/forecast/season.py) fits gradient-boosted trees to predict next-gameweek FPL points. It first trains on GW2–10 and predicts GW11. It then adds one completed week and repeats through GW38. Each forecast in `outputs/points-2025/walk-forward.json` comes from a model fitted on earlier weeks. The final fit uses GW2–38 and writes `models/points-2025.joblib`. Only load models you trained locally.
+
+With saved 2026/27 captures, run either command independently after training.
+
+```bash
+python -m src.forecast.season predict
+python -m src.forecast.season evaluate
+```
+
+- `predict` reads the latest local 2026/27 capture and writes player rankings, availability, fixture counts and both point estimates to `outputs/points-2025/2026-gwN.json`. Check the capture time and deadline. Refresh with `python -m src.ingest.run` when needed.
+- `evaluate` requires captures and completed results for GW7–15 and uses GW6 for recent minutes when present. It scores the frozen 2025/26 fit without retraining and writes `outputs/points-2025/retrospective.json`. See [historical replay](#data-and-historical-replay) for data setup. These weeks have been used in earlier project research.
+
+### Data and limits
+
+The [manifest](../configs/deadlines-2025.json) pins the last [FPL-Core-Insights](https://github.com/olbauday/FPL-Core-Insights) Git revision found before each deadline and hashes the files used. The [loader](../src/ingest/deadlines.py) caches them in `data/raw/2025/deadlines/`. Commit times cannot establish the freshness of every news or price update. The final archive supplies labels and audit checks. The loader checks pre-deadline minutes, starts, points, xG, xA and xG conceded against the prior round. GW1 supplies fixture history because its player totals include the previous season.
+
+The dated fixture files need corrections for [GW31](https://www.premierleague.com/en/news/4593685), [GW33](https://www.premierleague.com/en/news/4624106) and [GW36](https://www.premierleague.com/en/news/4637009). The model gives blanks zero points. For doubles it averages opponent features, fits average points per match with double weight and multiplies the prediction by two. Of 28,961 player-weeks, 28,552 have fixtures and contribute to fitting. Players who miss a scheduled game stay in the sample.
+
+Inputs include price, position, availability, form, playing time, scoring, venue and team and opponent expected goals. Team totals approximate strength by grouping player statistics by current club, which can misattribute earlier performances after a transfer. Missing one- or three-week minutes history falls back to the season average. The baseline uses neutral fixture difficulty for 2025/26 because the archive lacks official ratings. It uses captured difficulty for 2026/27.
+
+### Initial comparison
+
+For players marked selectable and available who had already played this season, lower mean absolute error (MAE) and root mean squared error (RMSE) are better. RMSE gives extra weight to large misses. The last column averages actual points for each method's five highest-ranked players per position per week.
+
+| Evaluation | Method | MAE | RMSE | Points per top pick |
+|---|---|---:|---:|---:|
+| 2025/26 GW11–38 | Formula, neutral difficulty | 1.712 | 2.688 | 4.30 |
+| 2025/26 GW11–38 | Boosted trees | 1.724 | 2.612 | 4.60 |
+| 2026/27 GW7–15 | Dashboard formula | 1.766 | 2.698 | 4.37 |
+| 2026/27 GW7–15 | Boosted trees | 1.791 | 2.622 | 4.46 |
+
+The experiment measures one-week player forecasts. The rankings ignore squad budgets, hits and captaincy. Nine retrospective weeks give limited evidence of transfer gains. The dashboard continues to use its existing formula.
+
 ## Data and historical replay
 
 ```bash

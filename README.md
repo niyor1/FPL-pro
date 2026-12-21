@@ -47,6 +47,7 @@ Open [the same local address](http://127.0.0.1:8765) on the laptop. The server l
 
 ## More
 
+- [Train a 2025/26 player points model](docs/experiments.md#train-on-202526) and compare its one-week rankings with the dashboard forecast.
 - [Planner and CLI guide](docs/planner.md) covers saved squads, chip scenarios, weekly commands and troubleshooting.
 - [Experiment guide](docs/experiments.md) covers historical data, backtesting, Ollama and optional MLX training on Apple Silicon.
 - [Documentation index](docs/README.md) links research, reports and project history.
