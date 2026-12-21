@@ -2,9 +2,20 @@
 
 import argparse
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+
+def signed_gain(points):
+    # Match JavaScript's toFixed(1), including exact halfway values.
+    magnitude = Decimal.from_float(abs(points)).quantize(
+        Decimal("0.1"), rounding=ROUND_HALF_UP
+    )
+    sign = "+" if points > 0 else "−" if points < 0 else ""
+    return f"{sign}{magnitude}"
+
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--model", action="store_true")
@@ -74,7 +85,9 @@ with sync_playwright() as p:
     assert scenario["plan"]["weeks"][1]["chip"] == "triple"
     page.get_by_text("Weekly plan updated.", exact=True).wait_for()
     assert "Triple Captain" in page.locator("#timeline .weekrow").nth(1).inner_text()
-    assert f"{scenario['gain']:.2f}" in page.inner_text("#stats")
+    for label, key in (("This GW vs hold", "gain_now"), ("4-GW plan", "gain")):
+        tile = page.locator("#stats > div").filter(has_text=label)
+        assert tile.locator("b").inner_text() == signed_gain(scenario[key])
     page.select_option("#mode", "manual")
     page.locator("#limit").fill("1")
     page.locator("#submit").click()
@@ -93,12 +106,31 @@ with sync_playwright() as p:
     assert page.locator("#pitch strong").count() == 11
     assert page.locator("#pitch span").count() == 1
     page.locator("#follow summary").click()
+    buttons = page.locator("#rows button")
+    leader, runner = [buttons.nth(n).inner_text() for n in (0, 1)]
+    buttons.nth(1).click()
+    for question, expected in (
+        ("Bank?", runner),
+        ("Captain?", runner),
+        ("Compare " + buttons.first.get_attribute("title"), leader),
+        ("Bank?", leader),
+    ):
+        page.fill("#followtext", question)
+        page.press("#followtext", "Enter")
+        assert expected in page.inner_text("#focusplayer")
+        assert expected in page.inner_text("#chart b")
+        assert page.inner_text("#rows tr.active button") == expected
+        if not question.startswith("Compare"):
+            assert expected in page.locator("#answers p").first.inner_text()
+        if question == "Bank?":
+            bank = page.locator("#rows tr.active td").nth(2).inner_text()
+            assert bank in page.locator("#answers p").first.inner_text()
     for question in ("Why not the runner-up?", "Bank?", "Should I hold?", "Minutes?"):
         page.locator("#followtext").fill(question)
         page.locator("#followtext").press("Enter")
-    assert page.locator("#answers p").count() == 4
-    runner = page.locator("#rows button").nth(1).inner_text()
-    assert all(runner in line for line in page.locator("#answers p").all_inner_texts())
+    assert all(
+        runner in line for line in page.locator("#answers p").all_inner_texts()[:4]
+    )
     for question in ("Hit?", "Cover?", "Chips?", "Captain?", "Short vs long?"):
         page.locator("#followtext").fill(question)
         page.locator("#followtext").press("Enter")
@@ -121,6 +153,8 @@ with sync_playwright() as p:
     page.locator("#limit").fill("2")
     page.locator("#submit").click()
     page.wait_for_selector("#headline")
+    assert buttons.first.inner_text() in page.text_content("#focusplayer")
+    assert page.locator("#answers p").count() == 0
     print(page.inner_text("#strategy"))
     selected = page.locator("#squad .squadrow:has(input:checked) select").input_value()
     page.locator("#ask").fill(f"Replace #{selected} for 3 weeks")
@@ -159,6 +193,50 @@ with sync_playwright() as p:
     if page.evaluate("data.demo"):
         assert "OFFLINE DEMO" in page.inner_text("#stamp")
         assert page.locator(".import").is_hidden()
+        squad = page.evaluate("data.sample")
+        squad["chip_history"] = [{"gw": 14, "chip": "triple"}]
+        page.locator("#file").set_input_files(
+            {
+                "name": "dated.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(squad).encode(),
+            }
+        )
+        page.wait_for_selector("#headline")
+        page.locator("#future summary").first.click()
+        used = page.locator("#usedchips input[value=triple]")
+        assert used.is_checked() and used.is_disabled()
+        page.select_option("#chip", "triple")
+        with page.expect_response("**/advise") as attempt:
+            page.click("#simulate")
+        assert attempt.value.status == 400
+        assert "already used" in attempt.value.json()["error"]
+        page.locator("#usedchips input[value=bench]").check()
+        with page.expect_download() as saved:
+            page.click("#export")
+        exported = json.loads(saved.value.path().read_text())
+        assert exported["chip_history"] == squad["chip_history"]
+        assert exported["chips_as_of"] == 16
+        assert set(exported["used_this_half"]) == {"bench", "triple"}
+        # Project a saved file across the reset without requesting real data.
+        states = page.evaluate(
+            """squad => {
+            const states = [];
+            const gw = data.gw;
+            for (data.gw of [19, 20, 21]) {
+                if (data.gw === 20)
+                    squad.chip_history.push({gw: 19, chip: "freehit"});
+                loadChips(squad);
+                states.push(readSquad());
+            }
+            data.gw = gw;
+            return states;
+        }""",
+            exported,
+        )
+        assert set(states[0]["used_this_half"]) == {"bench", "triple"}
+        assert states[1]["used_this_half"] == states[2]["used_this_half"] == []
+        assert states[1]["last_chip"] == "freehit" and states[2]["last_chip"] is None
         response = page.request.post(
             f"http://127.0.0.1:{args.port}/team",
             data={"entry": 99},

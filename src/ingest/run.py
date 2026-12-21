@@ -134,18 +134,57 @@ def latest():
     return paths[-1]
 
 
-def live(due=False):
-    if due:
-        files = sorted((DATA / "processed").glob("*/gw*.json"))
-        if files:
-            s = load(files[-1])
-            left = (datetime.fromisoformat(s["deadline"]) - now()).total_seconds()
-            age = (now() - datetime.fromisoformat(s["captured"])).total_seconds()
-            if left > 0 and age < (900 if left < 3600 else 21600):
-                return
-    boot = fetch(CFG["api"] + "/bootstrap-static/")
+def fresh_snapshot():
+    files = sorted((DATA / "processed").glob("*/gw*.json"))
+    if files:
+        s = load(files[-1])
+        clock = now()
+        left = (datetime.fromisoformat(s["deadline"]) - clock).total_seconds()
+        age = (clock - datetime.fromisoformat(s["captured"])).total_seconds()
+        if left > 0 and age < (900 if left <= 3600 else 21600):
+            return s
+
+
+def capture_live(boot):
     fixtures = fetch(CFG["api"] + "/fixtures/")
     return capture(boot, fixtures, now(), CFG["api"])
+
+
+def live(due=False):
+    if not due:
+        return capture_live(fetch(CFG["api"] + "/bootstrap-static/"))
+
+    from src.backtesting import league
+
+    recent = fresh_snapshot()
+    if recent and not league.enabled(recent["season"]):
+        return
+    boot = fetch(CFG["api"] + "/bootstrap-static/")
+    season = int(boot["events"][0]["deadline_time"][:4])
+    enabled = league.enabled(season)
+    try:
+        upcoming = [e for e in boot["events"] if e["is_next"]]
+        if not upcoming:
+            return
+        if (
+            recent
+            and len(upcoming) == 1
+            and recent["season"] == season
+            and recent["gw"] == upcoming[0]["id"]
+            and recent["deadline"] == upcoming[0]["deadline_time"]
+        ):
+            if enabled:
+                league.scheduled(recent)
+            return
+        path = capture_live(boot)
+        if enabled:
+            league.scheduled(load(path))
+        return path
+    finally:
+        # Final results remain available even when the next capture or freeze fails.
+        if enabled:
+            outcomes(season, boot=boot)
+            league.report(season)
 
 
 def archive():
@@ -187,8 +226,9 @@ def archive():
         list(pool.map(replay, events))
 
 
-def outcomes(season):
-    boot = fetch(CFG["api"] + "/bootstrap-static/")
+def outcomes(season, *, boot=None):
+    if boot is None:
+        boot = fetch(CFG["api"] + "/bootstrap-static/")
     require(
         int(boot["events"][0]["deadline_time"][:4]) == season,
         "Live season differs from requested season",
@@ -214,8 +254,4 @@ if __name__ == "__main__":
     elif args.mode == "results":
         outcomes(args.season)
     else:
-        path = live(args.mode == "due")
-        if path and args.mode == "due":
-            from src.backtesting.league import scheduled
-
-            scheduled(path)
+        live(args.mode == "due")

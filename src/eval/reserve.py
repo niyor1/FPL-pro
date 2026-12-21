@@ -3,11 +3,11 @@
 from collections import Counter
 from random import Random
 
-from src.core import DATA, OUT, ROOT, digest, encode, index, require, save
+from src.core import DATA, OUT, ROOT, digest, encode, index, read, require, save
 from src.eval.offline import logged_cases, players
+from src.eval.teacher_report import recorded_splits
 from src.forecast.model import scores
 from src.generation.scenarios import sample, scenario
-from src.generation.tradeoff import splits
 from src.ingest.run import load
 from src.optimiser.rules import rank
 from src.validation.tradeoff import eligible, prompt
@@ -98,7 +98,7 @@ def final_protocol():
 
 
 def reserve():
-    data = splits(2026, 500)
+    data = recorded_splits(read(DATA / "synthetic/rule-tradeoff/manifest.json"))
     data["gw16"] = logged_cases(OUT / "tradeoff/gw16")
     excluded = {p["id"] for items in data.values() for c in items for p in c["cards"]}
     expected = data["gw16"][0]["snapshot"]

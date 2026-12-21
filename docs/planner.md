@@ -37,11 +37,11 @@ A squad has a season, 15 distinct picks with FPL IDs and selling prices, a bank 
 
 ## Weekly plans
 
-The single-player view ranks replacements by individual projected points and assumes the specified sale. Check the separate XI gain before acting. Follow-up answers can still refer to the recommended pair when you highlight a different chart row.
+The single-player view ranks replacements by individual projected points and assumes the specified sale. Check the separate XI gain before acting. Click a shortlist row or type “Compare #123” with a shortlisted ID. The chart and follow-up answers use the player named above the question box. A new comparison resets the selection to the first row.
 
 The whole-squad solver allows zero to five transfers now, selects a legal XI and captain for each week, and subtracts four points per extra transfer. A negative gain in the forced view favours holding. The planner only buys selectable players with status `a`. The dashboard automatically compares allowing transfers immediately with waiting one week.
 
-Use **Chip, price and search options** and **Update weekly plan** to change the scenario. It rolls bank and free transfers forward and re-solves at each deadline using today's projections. Optionally choose a single chip you still have and raise future purchase prices by £0.1m. Mark chips already used in this half and indicate a previous Free Hit. The dashboard stores these fields with an exported squad.
+Use **Chip, price and search options** and **Update weekly plan** to change the scenario. It rolls bank and free transfers forward and re-solves at each deadline using today's projections. Optionally choose a single chip you still have and raise future purchase prices by £0.1m. Mark chips already used in this half and indicate a previous Free Hit. The dashboard stores these flags with the gameweek they refer to (`chips_as_of`). A saved squad can also include dated entries such as `"chip_history": [{"gw": 14, "chip": "triple"}]`. The planner preserves these entries and locks the corresponding checkboxes. Correct a mistaken date in the JSON file and reload it. The half resets in GW20, but a GW19 Free Hit still rules out a GW20 Free Hit. Review undated flags in older files before applying chips.
 
 For horizons up to four weeks, enable the optional joint search to compare a shortlist across all deadlines with both rolling alternatives. This search does not model vice-captain fallback or automatic substitutions.
 
@@ -65,5 +65,5 @@ The dashboard also accepts “Hit?”, “Cover?”, “Chips?”, “Captain?�
 - **No upcoming deadline**. Live capture needs a unique upcoming gameweek. Use `--demo` or `--snapshot` between seasons.
 - **Stale data**. Compare the capture time and deadline in the header. Capture again, restart the server and reload the page.
 - **Port busy**. Run `python -m src.web.run --port 8766` and open the matching address. When using SSH, forward that same port at both ends. The dashboard checks the browser origin.
-- **Imported squad differs from the app**. Public picks lag the current squad. Review recent transfers, actual selling prices, bank, free transfers and used chips before relying on a plan. Keep a separate record of previous chip dates.
+- **Imported squad differs from the app**. Public picks lag the current squad. Review recent transfers, actual selling prices, bank, free transfers and used chips before relying on a plan. Public import includes the chip reported for the last deadline. Enter earlier chip use yourself.
 - **Demo file rejected**. Fictional players have separate IDs. Open saved demo squads in demo mode.

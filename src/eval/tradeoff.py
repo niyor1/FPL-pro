@@ -10,6 +10,7 @@ from src.core import CFG, OUT, digest, encode, require, save
 from src.generation.scenarios import cases
 from src.inference.models import MLX, Ollama
 from src.tracking import experiment
+from src.train.checkpoint import verify_adapter
 from src.validation.tradeoff import FALLBACK, SCHEMA, eligible, prompt, select
 
 
@@ -117,6 +118,8 @@ if __name__ == "__main__":
     if args.reverse:
         require(args.engine == "teacher", "Only reverse teacher options")
         label += "-reverse"
+    if args.adapter and (args.adapter / "source.json").exists():
+        verify_adapter(args.adapter)
     model = teacher_model() if teacher else MLX(args.adapter, max_tokens=24)
     try:
         evaluate(

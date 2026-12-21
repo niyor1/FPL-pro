@@ -215,18 +215,15 @@ def report(season):
     return result
 
 
-def scheduled(path):
-    s = load(path)
-    season = s["season"]
-    if not (OUT / f"league-{season}.enabled").is_file():
-        return
+def enabled(season):
+    return (OUT / f"league-{season}.enabled").is_file()
+
+
+def scheduled(s):
+    """Retry a missed freeze even when the most recent capture is still fresh."""
     remaining = (datetime.fromisoformat(s["deadline"]) - now()).total_seconds()
     if 0 < remaining <= 3600:
         freeze(s, resume=True)
-    from src.ingest.run import outcomes
-
-    outcomes(season)
-    report(season)
 
 
 if __name__ == "__main__":

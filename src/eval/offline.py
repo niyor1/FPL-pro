@@ -6,8 +6,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from src.core import DATA, OUT, ROOT, digest, encode, read, require, save
-from src.eval.teacher_report import load_run, pair_ids
-from src.generation.tradeoff import splits
+from src.eval.teacher_report import load_run, pair_ids, recorded_splits
 from src.validation.tradeoff import (
     FALLBACK,
     FIELDS,
@@ -193,7 +192,7 @@ def labels(training):
 
 
 def audit():
-    data = splits(2026, 500)
+    data = recorded_splits(read(DATA / "synthetic/rule-tradeoff/manifest.json"))
     train = data["train"]
     folder = OUT / "tradeoff"
     late = logged_cases(folder / "gw16")

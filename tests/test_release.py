@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 from scripts.release import ROOT, build, sources
 from src.core import CFG, digest, read
+from src.eval.prospective import locked_source
 from src.eval.reserve import final_protocol
 
 
@@ -15,27 +16,38 @@ def test_frozen_sources_match_evaluation_protocol():
     assert digest(final_protocol()) == lock["plan"]
     assert CFG["revision"] == lock["revision"]
     for name, checksum in lock["code"].items():
-        assert sha256((ROOT / f"src/{name}.py").read_bytes()).hexdigest() == checksum
+        assert sha256(locked_source(name).read_bytes()).hexdigest() == checksum
 
 
 def test_local_documentation_links_ship():
     files = set(sources(ROOT))
+    directories = {parent for file in files for parent in file.parents}
     for name in files:
-        if name.suffix != ".md":
-            continue
         page = ROOT / name
-        for link in re.findall(r"\]\(([^)]+)\)", page.read_text()):
+        if name.suffix == ".md":
+            links = re.findall(r"\]\(([^)]+)\)", page.read_text(encoding="utf-8"))
+        elif name.suffix == ".html" and "prototypes" in name.parts:
+            links = re.findall(
+                r'(?:href|src)="([^"]+)"', page.read_text(encoding="utf-8")
+            )
+        else:
+            continue
+        for link in links:
             if link.startswith(("http:", "https:")):
                 continue
             path, _, anchor = link.partition("#")
             target = (page.parent / path).resolve() if path else page
-            assert target.relative_to(ROOT) in files, (name, link)
+            destinations = directories if path.endswith("/") else files
+            assert target.relative_to(ROOT) in destinations, (name, link)
             if anchor and target.suffix == ".md":
-                headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
-                assert anchor in {
+                text = target.read_text(encoding="utf-8")
+                headings = re.findall(r"^#+ (.+)$", text, re.MULTILINE)
+                anchors = set(re.findall(r'<a\s+id="([^"]+)"', text))
+                anchors.update(
                     re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
                     for h in headings
-                }, (name, link)
+                )
+                assert anchor in anchors, (name, link)
 
 
 def test_archive_is_reproducible_and_excludes_local_state(tmp_path):
@@ -50,6 +62,7 @@ def test_archive_is_reproducible_and_excludes_local_state(tmp_path):
         "data/raw/capture.json",
         "outputs/session.log",
         "docs/private.local.json",
+        "docs/reviews/full-project-review/screenshots/private.png",
         "adapters/model.safetensors",
         "scripts/debug.local.py",
         "examples/personal.json",

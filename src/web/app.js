@@ -11,6 +11,7 @@ const node = (tag, text) => {
 };
 let data,
   byId,
+  chipHistory = [],
   revision = 0;
 const historyKey = () =>
   data.demo ? "fpl-pro-demo-history-v1" : "fpl-pro-history-v1";
@@ -35,6 +36,72 @@ function setMode() {
   for (const radio of $("squad").querySelectorAll("input[name=sell]"))
     radio.disabled = auto;
 }
+function loadChips(squad) {
+  const inputs = Array.from(document.querySelectorAll("#usedchips input"));
+  const validChip = (name) => inputs.some((input) => input.value === name);
+  const {
+    chip_history: history = [],
+    used_this_half: flags = [],
+    chips_as_of: saved = data.gw,
+  } = squad;
+  if (
+    !Number.isInteger(saved) ||
+    saved < 1 ||
+    saved > data.gw ||
+    !Array.isArray(flags) ||
+    !flags.every(validChip) ||
+    !Array.isArray(history)
+  )
+    throw new Error("Invalid chip history.");
+  const half = (gw) => (gw <= 19 ? "first" : "second");
+  const entries = [...history];
+  if (
+    squad.last_chip === "freehit" &&
+    !entries.some((r) => r?.chip === "freehit" && r.gw === saved - 1)
+  )
+    entries.push({ gw: saved - 1, chip: "freehit" });
+  const dates = new Set(),
+    used = new Set(),
+    freeHits = new Set();
+  for (const row of entries) {
+    if (
+      !validChip(row?.chip) ||
+      !Number.isInteger(row.gw) ||
+      row.gw < 1 ||
+      row.gw >= data.gw ||
+      (row.chip === "freehit" && row.gw === 1)
+    )
+      throw new Error("Invalid chip history.");
+    const key = row.chip + "-" + half(row.gw);
+    if (dates.has(row.gw) || used.has(key))
+      throw new Error("Duplicate chip history.");
+    dates.add(row.gw);
+    used.add(key);
+    if (row.chip === "freehit") freeHits.add(row.gw);
+  }
+  if (freeHits.has(19) && freeHits.has(20))
+    throw new Error("No consecutive Free Hits.");
+  const sameHalf = (gw) => half(gw) === half(data.gw);
+  const previous = entries.find((r) => r.gw === data.gw - 1);
+  const firstOfHalf = data.gw === 1 || data.gw === 20;
+  chipHistory = entries;
+  $("chipwarning").hidden =
+    squad.chips_as_of !== undefined || (!flags.length && !squad.last_chip);
+  for (const input of inputs) {
+    const dated = entries.some((r) => r.chip === input.value && sameHalf(r.gw));
+    input.disabled = firstOfHalf || dated;
+    input.checked =
+      dated || (!firstOfHalf && sameHalf(saved) && flags.includes(input.value));
+  }
+  $("priorfree").hidden = data.gw <= 2;
+  $("previousfree").checked = previous?.chip === "freehit";
+  $("previousfree").disabled =
+    Boolean(previous) ||
+    freeHits.has(data.gw - 2) ||
+    entries.some(
+      (r) => r.chip === "freehit" && half(r.gw) === half(data.gw - 1),
+    );
+}
 function loadSquad(squad, kind) {
   if (
     (squad.season && squad.season !== data.season) ||
@@ -49,16 +116,9 @@ function loadSquad(squad, kind) {
   const picks = [...squad.picks].sort(
     (a, b) => byId[a.id].element_type - byId[b.id].element_type,
   );
+  loadChips(squad);
   $("mode").value = squad.mode === "manual" ? "manual" : "auto";
   $("ask").value = "";
-  const firstOfHalf = data.gw === 1 || data.gw === 20;
-  for (const input of document.querySelectorAll("#usedchips input")) {
-    input.disabled = firstOfHalf;
-    input.checked =
-      !firstOfHalf && (squad.used_this_half || []).includes(input.value);
-  }
-  $("priorfree").hidden = data.gw <= 2;
-  $("previousfree").checked = data.gw > 2 && squad.last_chip === "freehit";
   $("kind").textContent = kind;
   $("squad").replaceChildren();
   $("bank").value = (squad.bank / 10).toFixed(1);
@@ -71,7 +131,7 @@ function loadSquad(squad, kind) {
     $("warning").textContent =
       "GW " +
       squad.source_gw +
-      " picks. Bank is historical. Current market prices are placeholders. Correct your sale values and enter your free transfers.";
+      " picks. Bank is historical. Current market prices are placeholders. Correct your sale values, enter your free transfers and check earlier chips.";
   picks.forEach((p, i) => {
     const row = node("div");
     row.className = "squadrow";
@@ -122,12 +182,16 @@ function readSquad() {
     bank: price($("bank").value),
     free_transfers: Number($("free").value),
     picks: [],
+    chip_history: [...chipHistory],
+    chips_as_of: data.gw,
     used_this_half: Array.from(
       document.querySelectorAll("#usedchips input:checked"),
       (x) => x.value,
     ),
     last_chip: $("previousfree").checked ? "freehit" : null,
   };
+  if (squad.last_chip && !squad.chip_history.some((r) => r.gw === data.gw - 1))
+    squad.chip_history.push({ gw: data.gw - 1, chip: "freehit" });
   for (const row of $("squad").children) {
     const [radio, select, sale] = row.children;
     const id = Number(select.value);
@@ -331,8 +395,21 @@ function setupFollowup(result) {
   const rows = result.options.slice(0, 10),
     best = rows[0],
     answers = $("answers");
-  let focus = best;
+  let focus;
   const auto = result.out === null;
+  function selectPlayer(row) {
+    focus = row;
+    $("focusplayer").textContent = "Selected player · " + playerName(row.id);
+    chart(row, $("rows").children[rows.indexOf(row)], result);
+  }
+  $("focusplayer").hidden = !best;
+  if (best) {
+    rows.forEach((row, i) => {
+      $("rows").children[i].querySelector("button").onclick = () =>
+        selectPlayer(row);
+    });
+    selectPlayer(best);
+  }
   $("follow").hidden = !auto && !best;
   $("manualhelp").hidden = auto;
   $("autohelp").hidden = !auto;
@@ -384,7 +461,7 @@ function setupFollowup(result) {
           );
       if (found.length !== 1)
         return "Choose a unique player from this shortlist. Use the #ID shown in the player list.";
-      focus = found[0];
+      selectPlayer(found[0]);
       if (focus.id === best.id) return result.explanation;
       const margin = best.score - focus.score;
       const lead =
@@ -441,8 +518,8 @@ function setupFollowup(result) {
         " in the bank."
       );
     if (/^(?:why|why this (?:player|move)|explain)$/.test(q)) {
-      focus = best;
-      return result.explanation;
+      if (focus === best) return result.explanation;
+      return reply("compare #" + focus.id);
     }
     if (/^(?:minutes|expected minutes|will they play)$/.test(q))
       return (
@@ -717,7 +794,6 @@ function setupTimeline(result) {
 }
 function render(result) {
   setupTimeline(result);
-  setupFollowup(result);
   const best = result.options[0];
   const auto = result.out === null;
   const { plan, hold, gain } = result.comparison;
@@ -825,12 +901,11 @@ function render(result) {
   $("eligible").textContent = result.options.length + " ELIGIBLE";
   $("rows").replaceChildren();
   $("chart").replaceChildren();
-  result.options.slice(0, 10).forEach((r, i) => {
+  result.options.slice(0, 10).forEach((r) => {
     const tr = node("tr"),
       td = node("td"),
       button = node("button", playerName(r.id));
     button.title = "#" + r.id;
-    button.onclick = () => chart(r, tr, result);
     td.append(button);
     tr.append(td);
     for (const value of [
@@ -843,8 +918,8 @@ function render(result) {
     ])
       tr.append(node("td", value));
     $("rows").append(tr);
-    if (!i) chart(r, tr, result);
   });
+  setupFollowup(result);
   const action = plan.ins.length
     ? "Sell " + names(plan.outs) + ". Buy " + names(plan.ins) + "."
     : "Hold the current squad.";

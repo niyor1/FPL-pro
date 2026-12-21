@@ -7,7 +7,7 @@ from pathlib import Path
 from random import Random
 from statistics import mean
 
-from src.core import CFG, DATA, OUT, ROOT, digest, index, read, require, save
+from src.core import DATA, OUT, ROOT, digest, index, read, require, save
 from src.eval.offline import interval, replay_choice
 from src.eval.teacher_report import load_run
 from src.eval.tradeoff import evaluate, summarize
@@ -15,6 +15,7 @@ from src.inference.models import MLX
 from src.ingest.run import load
 from src.optimiser.rules import check_move
 from src.tracking import connection
+from src.train.checkpoint import verify_adapter
 from src.validation.tradeoff import eligible, prompt, render
 
 ARMS = ("rule-tradeoff", "stable-tradeoff")
@@ -53,16 +54,14 @@ def prepared():
 def run(items, arm, seed, cached):
     name = arm if seed == 42 else f"{arm}-seed{seed}"
     adapter = ROOT / "adapters" / name
-    meta = read(adapter / "source.json")
+    verify_adapter(
+        adapter,
+        dataset=read(DATA / "synthetic" / arm / "manifest.json"),
+        iters=100,
+        seed=seed,
+    )
     require(
-        meta["dataset"] == read(DATA / "synthetic" / arm / "manifest.json")
-        and meta["iters"] == 100
-        and meta.get("training_seed", 42) == seed
-        and read(adapter / "adapter_config.json")["seed"] == seed
-        and (adapter / "0000100_adapters.safetensors").read_bytes()
-        == (adapter / "adapters.safetensors").read_bytes()
-        and meta["revision"] == CFG["revision"],
-        "Training mismatch",
+        read(adapter / "adapter_config.json")["seed"] == seed, "Training seed mismatch"
     )
     folder = OUT / "reserved-runs"
     if cached:

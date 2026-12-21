@@ -12,6 +12,54 @@ from src.ingest.run import latest, load
 from src.optimiser.plan import DECAY, FT_VALUE, check_strategy, solve
 from src.optimiser.rules import check_move, validate
 
+CHIPS = ("wildcard", "freehit", "bench", "triple")
+
+
+def chip_state(squad, start):
+    """Dated entries survive a half reset. Undated flags apply at their saved GW."""
+    history = squad.get("chip_history", [])
+    taken = squad.get("used_this_half", [])
+    saved = squad.get("chips_as_of", start)
+    require(type(saved) is int and 1 <= saved <= start, "Invalid chip reference week")
+    require(
+        isinstance(taken, list) and all(c in CHIPS for c in taken),
+        "Invalid used chips",
+    )
+    require(isinstance(history, list), "Invalid chip history")
+    if squad.get("last_chip") == "freehit":
+        last = dict(gw=saved - 1, chip="freehit")
+        if not any(
+            isinstance(r, dict)
+            and r.get("gw") == saved - 1
+            and r.get("chip") == "freehit"
+            for r in history
+        ):
+            history = [*history, last]
+    weeks = set()
+    used = set()
+    free_hits = set()
+    for row in history:
+        require(
+            isinstance(row, dict)
+            and row.get("chip") in CHIPS
+            and type(row.get("gw")) is int
+            and 1 <= row["gw"] < start,
+            "Invalid chip history",
+        )
+        chip, gw = row["chip"], row["gw"]
+        key = (chip, gw <= 19)
+        require(gw not in weeks and key not in used, "Duplicate chip history")
+        weeks.add(gw)
+        used.add(key)
+        if chip == "freehit":
+            require(gw > 1, "No Free Hit in GW1")
+            free_hits.add(gw)
+    require(
+        not any(gw + 1 in free_hits for gw in free_hits), "No consecutive Free Hits"
+    )
+    used.update((c, saved <= 19) for c in taken)
+    return {c for c, first in used if first == (start <= 19)}, start - 1 in free_hits
+
 
 def timeline(
     snapshot,
@@ -47,61 +95,21 @@ def timeline(
     validate(players, squad)
     start = snapshot["gw"]
     weeks = range(start, start + horizon)
-    require(chip in (None, "wildcard", "freehit", "bench", "triple"), "Unknown chip")
+    taken, previous_free = chip_state(squad, start)
+    require(chip is None or chip in CHIPS, "Unknown chip")
     require(type(joint) is bool, "Invalid joint option")
     if chip:
         require(
             snapshot["season"] == 2026 and type(chip_gw) is int and chip_gw in weeks,
             "Select a chip week in the 2026/27 window",
         )
-        taken = squad.get("used_this_half", [])
-        require(
-            isinstance(taken, list)
-            and all(c in ("triple", "bench", "freehit", "wildcard") for c in taken),
-            "Invalid used chips",
-        )
-        if (start <= 19) == (chip_gw <= 19):
-            require(
-                chip not in taken
-                and not (
-                    chip == "freehit"
-                    and start != 20
-                    and squad.get("last_chip") == "freehit"
-                ),
-                "Chip already used in this half",
-            )
-        used = squad.get("chip_history", [])
-        require(
-            isinstance(used, list)
-            and all(
-                isinstance(r, dict)
-                and r.get("chip") in ("freehit", "wildcard", "triple", "bench")
-                and type(r.get("gw")) is int
-                and 1 <= r["gw"] < start
-                for r in used
-            ),
-            "Invalid chip history",
-        )
-        require(
-            not any(
-                r["chip"] == chip and (r["gw"] <= 19) == (chip_gw <= 19) for r in used
-            ),
-            "Chip already used in this half",
-        )
-        require(
-            not (
-                chip == "freehit"
-                and any(r["chip"] == "freehit" and r["gw"] == chip_gw - 1 for r in used)
-            ),
-            "No consecutive Free Hits",
-        )
         require(chip != "freehit" or chip_gw > 1, "No Free Hit in GW1")
         require(
-            chip != "freehit"
-            or chip_gw != start
-            or squad.get("last_chip") != "freehit",
+            chip != "freehit" or chip_gw != start or not previous_free,
             "No consecutive Free Hits",
         )
+        if (start <= 19) == (chip_gw <= 19):
+            require(chip not in taken, "Chip already used in this half")
     chips = {chip_gw: chip} if chip else {}
     weekly = project(snapshot, horizon)
     # Stress only the cost to buy. Future selling values of today's squad stay fixed.

@@ -3,10 +3,11 @@
 import json
 
 from src.core import CFG, DATA, OUT, ROOT, digest, read, require, save
-from src.eval.teacher_report import compare, pair_ids
+from src.eval.teacher_report import compare, pair_ids, recorded_splits
 from src.eval.tradeoff import evaluate, summarize
-from src.generation.tradeoff import split, splits
+from src.generation.tradeoff import split
 from src.inference.models import MLX
+from src.train.checkpoint import verify_adapter
 from src.validation.tradeoff import FALLBACK, FIELDS, eligible, prompt, select
 
 SEED = 9581
@@ -15,19 +16,9 @@ SEED = 9581
 def run_model(name, items):
     adapter = ROOT / "adapters" / name if name != "student" else None
     if adapter:
-        source = read(adapter / "source.json")
         directory = DATA / "synthetic" / name
         manifest = read(directory / "manifest.json")
-        require(
-            source
-            == dict(
-                dataset=manifest,
-                student=CFG["student"],
-                revision=CFG["revision"],
-                iters=100,
-            ),
-            "Mismatched adapter",
-        )
+        verify_adapter(adapter, dataset=manifest, iters=100, seed=CFG["seed"])
         records = list(
             map(json.loads, (directory / "train.jsonl").read_text().splitlines())
         )
@@ -93,7 +84,7 @@ def summary(rows):
 
 
 def run():
-    data = splits(2026, 500)
+    data = recorded_splits(read(DATA / "synthetic/rule-tradeoff/manifest.json"))
     test = split(2026, [16], 100, 20, seed=SEED)
     prompts = {prompt(c) for c in test}
     previous = {prompt(c) for group in data.values() for c in group}

@@ -32,12 +32,16 @@ def public_team(snapshot, entry):
     ids = [r["element"] for r in data["picks"]]
     require(all(i in players for i in ids), "Missing player. Refresh the snapshot.")
     picks = [dict(id=i, selling_price=players[i]["now_cost"]) for i in ids]
+    chip = {"3xc": "triple", "bboost": "bench", "wildcard": "wildcard"}.get(
+        data.get("active_chip")
+    )
     team = dict(
         season=snapshot["season"],
         picks=picks,
         bank=data["entry_history"]["bank"],
         free_transfers=None,
         source_gw=gw,
+        chip_history=[dict(gw=gw, chip=chip)] if chip else [],
     )
     validate(players, team | {"free_transfers": 0})
     return team

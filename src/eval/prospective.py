@@ -9,11 +9,18 @@ from src.core import CFG, OUT, ROOT, digest, now, read, require, save
 from src.eval.offline import interval, pair
 from src.eval.reserve import final_protocol
 from src.eval.tradeoff import evaluate
+from src.generation.scenarios import frozen_sampling
 from src.generation.tradeoff import split
 from src.inference.models import MLX
 from src.ingest.run import history, load
 from src.ingest.verify import verify
 from src.validation.tradeoff import prompt
+
+
+def locked_source(name):
+    if name == "generation/scenarios":
+        name = "generation/frozen_scenarios"
+    return ROOT / "src" / (name + ".py")
 
 
 def identity(plan):
@@ -36,10 +43,7 @@ def identity(plan):
         plan=digest(plan),
         revision=CFG["revision"],
         weights=weights,
-        code={
-            k: sha256((ROOT / "src" / (k + ".py")).read_bytes()).hexdigest()
-            for k in files
-        },
+        code={k: sha256(locked_source(k).read_bytes()).hexdigest() for k in files},
     )
 
 
@@ -51,6 +55,7 @@ def pending(plan, paths, clock):
     ]
 
 
+@frozen_sampling()
 def cases(plan):
     items = []
     for g, seed in zip(plan["weeks"], plan["seeds"], strict=True):

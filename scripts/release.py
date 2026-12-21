@@ -18,6 +18,28 @@ docs/dashboard.png docs/event-models.json docs/improvements.json docs/metrics.js
 docs/offline-evaluation.json docs/planning.json docs/previous-season.json
 docs/replication.json docs/seven-policies.json docs/teacher-holdout.json docs/teacher.json
 """.split()
+# Ship the public review attachments without sweeping in unrelated local files.
+REVIEW_ASSETS = """
+backlog.json
+prototypes/common.js
+prototypes/concept-1-minimal.html
+prototypes/concept-2-advanced.html
+prototypes/concept-3-progressive.html
+prototypes/data.js
+prototypes/index.html
+prototypes/proto.css
+screenshots/demo-tablet-820-above-fold.png
+screenshots/prototype-concept-1-minimal-mobile.png
+screenshots/prototype-concept-2-advanced-desktop.png
+screenshots/prototype-concept-3-progressive-desktop.png
+screenshots/prototype-concept-3-progressive-mobile.png
+screenshots/real-desktop-1920-above-fold.png
+screenshots/real-laptop-1366-full.png
+screenshots/real-laptop-1366-manual-full.png
+screenshots/real-mobile-390-above-fold.png
+screenshots/real-mobile-390-full.png
+""".split()
+FILES.extend(f"docs/reviews/full-project-review/{name}" for name in REVIEW_ASSETS)
 PATTERNS = (
     "src/**/*.py",
     "tests/*.py",
@@ -34,7 +56,10 @@ def sources(root):
         files.update(root.glob(pattern))
     for path in sorted(files):
         name = path.relative_to(root)
-        if any(part.startswith(".") for part in name.parts) and str(name) not in FILES:
+        if (
+            any(part.startswith(".") for part in name.parts)
+            and name.as_posix() not in FILES
+        ):
             continue
         if ".local." in path.name:
             continue

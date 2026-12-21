@@ -4,9 +4,11 @@ import argparse
 import json
 from hashlib import sha256
 
-from src.core import DATA, OUT, ROOT, digest, read, require, save
+from src.core import CFG, DATA, OUT, ROOT, digest, read, require, save
 from src.eval.tradeoff import summarize
+from src.generation.scenarios import frozen_sampling
 from src.generation.tradeoff import splits
+from src.train.checkpoint import verify_adapter
 from src.validation.explanation import evidence
 from src.validation.tradeoff import FALLBACK, FIELDS, eligible, leaders, prompt, select
 
@@ -91,15 +93,25 @@ def pair_ids(case):
     return tuple(row["id"] for row in leaders(case) if row)
 
 
-def report(*, stable=False):
-    folder = OUT / "tradeoff"
-    dataset = DATA / "synthetic"
-    train_meta = read(dataset / "teacher-tradeoff/manifest.json")
-    data = splits(train_meta["season"], train_meta["requested"])
+def recorded_splits(train_meta):
+    """Rebuild only the exact splits identified by a saved training manifest."""
+    args = train_meta["season"], train_meta["requested"]
+    data = splits(*args)
+    if train_meta["split_hashes"] != {k: digest(v) for k, v in data.items()}:
+        with frozen_sampling():
+            data = splits(*args)
     require(
         train_meta["split_hashes"] == {k: digest(v) for k, v in data.items()},
         "Different splits",
     )
+    return data
+
+
+def report(*, stable=False):
+    folder = OUT / "tradeoff"
+    dataset = DATA / "synthetic"
+    train_meta = read(dataset / "teacher-tradeoff/manifest.json")
+    data = recorded_splits(train_meta)
     training_pairs = {pair_ids(c) for c in data["train"]}
     requests = [c for c in data["train"] if len(eligible(c)) > 1]
     training = load_run(folder, "train", requests, True)
@@ -195,12 +207,8 @@ def report(*, stable=False):
             )
         if name != "student":
             adapter = ROOT / "adapters" / name
-            source = read(adapter / "source.json")
             manifest = read(dataset / name / "manifest.json")
-            require(
-                source["dataset"] == manifest and source["iters"] == 100,
-                "Wrong adapter source",
-            )
+            verify_adapter(adapter, dataset=manifest, iters=100, seed=CFG["seed"])
             require(
                 sha256((adapter / "adapters.safetensors").read_bytes()).hexdigest()
                 == identity["adapter"],

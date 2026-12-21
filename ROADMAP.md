@@ -4,13 +4,15 @@
 
 The main goal is to help a manager decide whether a transfer improves their team after hits. Python owns legality and arithmetic. Local language models can explain a verified decision. The planner stays read-only.
 
-These are proposed priorities, ordered by dependency and expected effort. The version numbers describe scope and may change.
+Completed items are checked below. Remaining priorities are ordered by dependency and expected effort. The version numbers describe scope and may change.
 
 ## 0.1.x · Make saved decisions reliable
 
-- [ ] **Keep follow-ups on the selected player.** Select a shortlist row, ask about bank and captain, then switch players by name. The chart, answer and visible player name must follow each change and reset on a new plan.
-- [ ] **Preserve chip history.** Round-trip dated chip entries through import, editing and export. Test the GW19/20 boundary, previous Free Hit and duplicate chip rejection. Until then, check the current half’s chip flags after loading a squad.
-- [ ] **Detect incomplete training.** Record completed updates and verify adapter hashes before reuse. An interrupted directory must fail with recovery instructions.
+- [x] Keep the chart and follow-up answers on the same selected player.
+- [x] Preserve dated chip history across imports, exports and the half-season reset.
+- [x] Verify completed training steps and final adapter weights before reuse.
+- [x] Rotate player positions within each training and test week while preserving the original evaluation.
+- [x] Collect final league results even when there is no next deadline.
 
 ## 0.2 · Compare moves on the same basis
 
@@ -20,7 +22,7 @@ These are proposed priorities, ordered by dependency and expected effort. The ve
 
 ## 0.3 · Make replay closer to the game
 
-- [ ] Collect final results even when there is no next deadline. Record when inputs became available. Prove that a late correction cannot silently change an earlier replay.
+- [ ] Record when inputs became available. Prove that a late correction cannot silently change an earlier replay.
 - [ ] Include data, rules, model and policy versions in saved experiment identities. Rebuild a published table from a recorded run without reusing stale decisions.
 - [ ] Score bench order, valid formations, automatic substitutions and vice-captain fallback. Compare with the current scorer on the same squads and report the difference separately.
 

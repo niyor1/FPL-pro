@@ -17,17 +17,7 @@ python -m src.generation.run --mode context --count 20
 python -m src.generation.run --mode explain --count 24
 python -m src.generation.run --method template --mode calculate --count 500
 train_adapter() {
-    if [ ! -f "adapters/$2/adapters.safetensors" ]; then
-        python -m src.train.run --dataset "data/synthetic/$1" --adapter "adapters/$2" --iters "$3"
-    fi
-    python - "$1" "$2" "$3" <<'PY'
-import sys
-from src.core import read,require,CFG
-source=read(f'adapters/{sys.argv[2]}/source.json')
-manifest=read(f'data/synthetic/{sys.argv[1]}/manifest.json')
-require(source['dataset']==manifest and source['revision']==CFG['revision'] and
-        source['iters']==int(sys.argv[3]),'Adapter source mismatch. Use a separate run directory.')
-PY
+    python -m src.train.run --dataset "data/synthetic/$1" --adapter "adapters/$2" --iters "$3" --reuse
 }
 train_adapter teacher-context pilot 20
 train_adapter teacher-explain explain 20

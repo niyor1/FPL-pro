@@ -97,6 +97,8 @@ def test_public_team_import(monkeypatch):
     monkeypatch.setattr(team, "fetch", mock)
     t = team.public_team(s, 45)
     assert t["free_transfers"] is None and t["source_gw"] == 1 and len(t["picks"]) == 15
+    response["active_chip"] = "3xc"
+    assert team.public_team(s, 45)["chip_history"] == [dict(gw=1, chip="triple")]
     response["active_chip"] = "freehit"
     with pytest.raises(ValueError, match="Free Hit"):
         team.public_team(s, 45)

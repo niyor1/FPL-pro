@@ -7,6 +7,17 @@ case "${1:-}" in
     "") ;;
     *) echo "Usage: $0 [--holdout]" >&2; exit 2 ;;
 esac
+# Check before generation can replace the summary for a historical teacher log.
+python - <<'PY'
+from src.core import DATA, digest, read, require
+from src.generation.tradeoff import splits
+
+manifest = DATA / "synthetic/rule-tradeoff/manifest.json"
+if manifest.exists():
+    current = {k: digest(v) for k, v in splits(2026, 500).items()}
+    require(read(manifest)["split_hashes"] == current,
+            "Different saved splits. Use a separate checkout to preserve this experiment.")
+PY
 python -m src.eval.tradeoff pilot
 python -m src.generation.tradeoff --single-pass
 python -m src.generation.tradeoff
@@ -16,17 +27,7 @@ python -m src.eval.tradeoff student
 for arm in "${arms[@]}"; do
     dataset="data/synthetic/$arm-tradeoff"
     adapter="adapters/$arm-tradeoff"
-    if [ ! -d "$adapter" ]; then
-        python -m src.train.run --dataset "$dataset" --adapter "$adapter" --iters 100
-    fi
-    python - "$dataset" "$adapter" <<'PY'
-import sys
-from src.core import CFG, read, require
-manifest = read(sys.argv[1] + "/manifest.json")
-source = read(sys.argv[2] + "/source.json")
-require(source == dict(dataset=manifest, student=CFG["student"], revision=CFG["revision"], iters=100),
-        "Existing adapter does not match this experiment")
-PY
+    python -m src.train.run --dataset "$dataset" --adapter "$adapter" --iters 100 --reuse
     if [ "$arm" != balanced ]; then
         python -m src.eval.tradeoff student --adapter "$adapter"
     fi

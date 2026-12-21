@@ -55,6 +55,10 @@
             <h2>Your squad</h2>
             <small id="kind">SIMULATED</small>
           </div>
+          <p id="chipwarning" hidden>
+            This file has undated chip flags. Check the current half and last
+            week's Free Hit in the chip options before using a chip.
+          </p>
           <div id="confirm" hidden>
             <p id="warning"></p>
             <label
@@ -140,6 +144,7 @@
                   Try “Bank?”, “Hit?”, “Captain?” or “Should I hold?” for this
                   plan.
                 </p>
+                <p id="focusplayer" aria-live="polite" hidden></p>
                 <form id="followform">
                   <input
                     id="followtext"
