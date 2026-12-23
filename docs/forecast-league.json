@@ -1,0 +1,362 @@
+{
+  "source": "58e35554c5b3deccdaced570751a7ae13eee0744b30ed3994567b56717f8e861",
+  "squads": 16,
+  "limit": 2,
+  "ft_value": 1.5,
+  "bootstrap_seed": 42,
+  "squad_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "horizon": 1,
+  "draws": 50000,
+  "2025": {
+    "weeks": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38
+    ],
+    "start_digest": "274bb3ebd83248aea885a0f171815d37035bc7165d00bb6f1867c408b021d727",
+    "standings": {
+      "hold": {
+        "net": 1343.625,
+        "captain_bonus": 151.25,
+        "transfers": 0.0,
+        "hit_points": 0.0,
+        "transfer_weeks": 0,
+        "positive_transfer_weeks": 0,
+        "same_week_gain": 0.0,
+        "wins_vs_hold": 0
+      },
+      "baseline": {
+        "net": 1423.9375,
+        "captain_bonus": 168.4375,
+        "transfers": 32.5,
+        "hit_points": 2.25,
+        "transfer_weeks": 363,
+        "positive_transfer_weeks": 172,
+        "same_week_gain": 62.75,
+        "wins_vs_hold": 13
+      },
+      "adjusted": {
+        "net": 1469.0,
+        "captain_bonus": 163.3125,
+        "transfers": 33.3125,
+        "hit_points": 5.25,
+        "transfer_weeks": 367,
+        "positive_transfer_weeks": 224,
+        "same_week_gain": 72.5625,
+        "wins_vs_hold": 15
+      },
+      "boosted": {
+        "net": 1453.1875,
+        "captain_bonus": 156.4375,
+        "transfers": 34.5625,
+        "hit_points": 10.5,
+        "transfer_weeks": 384,
+        "positive_transfer_weeks": 238,
+        "same_week_gain": 84.3125,
+        "wins_vs_hold": 13
+      },
+      "two_stage": {
+        "net": 1437.4375,
+        "captain_bonus": 152.1875,
+        "transfers": 32.125,
+        "hit_points": 1.25,
+        "transfer_weeks": 368,
+        "positive_transfer_weeks": 230,
+        "same_week_gain": 45.9375,
+        "wins_vs_hold": 13
+      }
+    },
+    "paired": {
+      "baseline_minus_hold": {
+        "net": 80.3125,
+        "ci95": [
+          -29.31406249999999,
+          197.5640625000001
+        ],
+        "weeks_ahead": 14,
+        "squads_ahead": 13
+      },
+      "adjusted_minus_hold": {
+        "net": 125.375,
+        "ci95": [
+          0.0,
+          255.25
+        ],
+        "weeks_ahead": 16,
+        "squads_ahead": 15
+      },
+      "adjusted_minus_baseline": {
+        "net": 45.0625,
+        "ci95": [
+          -8.251562499999991,
+          99.0625
+        ],
+        "weeks_ahead": 18,
+        "squads_ahead": 13
+      },
+      "boosted_minus_hold": {
+        "net": 109.5625,
+        "ci95": [
+          11.375,
+          210.25
+        ],
+        "weeks_ahead": 18,
+        "squads_ahead": 13
+      },
+      "boosted_minus_baseline": {
+        "net": 29.25,
+        "ci95": [
+          -55.25,
+          112.0
+        ],
+        "weeks_ahead": 17,
+        "squads_ahead": 8
+      },
+      "boosted_minus_adjusted": {
+        "net": -15.8125,
+        "ci95": [
+          -131.75,
+          97.56406250000009
+        ],
+        "weeks_ahead": 16,
+        "squads_ahead": 6
+      },
+      "two_stage_minus_hold": {
+        "net": 93.8125,
+        "ci95": [
+          -14.6875,
+          203.6875
+        ],
+        "weeks_ahead": 18,
+        "squads_ahead": 13
+      },
+      "two_stage_minus_baseline": {
+        "net": 13.5,
+        "ci95": [
+          -88.125,
+          107.8125
+        ],
+        "weeks_ahead": 17,
+        "squads_ahead": 11
+      },
+      "two_stage_minus_adjusted": {
+        "net": -31.5625,
+        "ci95": [
+          -156.375,
+          86.81406250000009
+        ],
+        "weeks_ahead": 16,
+        "squads_ahead": 4
+      },
+      "two_stage_minus_boosted": {
+        "net": -15.75,
+        "ci95": [
+          -92.6875,
+          58.4375
+        ],
+        "weeks_ahead": 15,
+        "squads_ahead": 5
+      }
+    }
+  },
+  "2026": {
+    "weeks": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "start_digest": "675784040fa9dbe4a4250e0f58a997fc2ab3c5be63ea01042216afeea95851ac",
+    "standings": {
+      "hold": {
+        "net": 408.375,
+        "captain_bonus": 37.125,
+        "transfers": 0.0,
+        "hit_points": 0.0,
+        "transfer_weeks": 0,
+        "positive_transfer_weeks": 0,
+        "same_week_gain": 0.0,
+        "wins_vs_hold": 0
+      },
+      "baseline": {
+        "net": 429.625,
+        "captain_bonus": 42.5625,
+        "transfers": 8.8125,
+        "hit_points": 1.0,
+        "transfer_weeks": 129,
+        "positive_transfer_weeks": 75,
+        "same_week_gain": 15.6875,
+        "wins_vs_hold": 14
+      },
+      "adjusted": {
+        "net": 436.6875,
+        "captain_bonus": 44.25,
+        "transfers": 8.0625,
+        "hit_points": 0.25,
+        "transfer_weeks": 118,
+        "positive_transfer_weeks": 62,
+        "same_week_gain": 10.375,
+        "wins_vs_hold": 14
+      },
+      "boosted": {
+        "net": 456.25,
+        "captain_bonus": 44.875,
+        "transfers": 7.0,
+        "hit_points": 0.0,
+        "transfer_weeks": 82,
+        "positive_transfer_weeks": 53,
+        "same_week_gain": 23.9375,
+        "wins_vs_hold": 15
+      },
+      "two_stage": {
+        "net": 448.125,
+        "captain_bonus": 37.125,
+        "transfers": 7.6875,
+        "hit_points": 0.0,
+        "transfer_weeks": 92,
+        "positive_transfer_weeks": 61,
+        "same_week_gain": 20.375,
+        "wins_vs_hold": 15
+      }
+    },
+    "paired": {
+      "baseline_minus_hold": {
+        "net": 21.25,
+        "ci95": [
+          -16.1875,
+          68.25
+        ],
+        "weeks_ahead": 4,
+        "squads_ahead": 14
+      },
+      "adjusted_minus_hold": {
+        "net": 28.3125,
+        "ci95": [
+          -16.25,
+          72.375
+        ],
+        "weeks_ahead": 5,
+        "squads_ahead": 14
+      },
+      "adjusted_minus_baseline": {
+        "net": 7.0625,
+        "ci95": [
+          -19.375,
+          35.9375
+        ],
+        "weeks_ahead": 4,
+        "squads_ahead": 11
+      },
+      "boosted_minus_hold": {
+        "net": 47.875,
+        "ci95": [
+          2.6875,
+          91.1875
+        ],
+        "weeks_ahead": 7,
+        "squads_ahead": 15
+      },
+      "boosted_minus_baseline": {
+        "net": 26.625,
+        "ci95": [
+          -27.375,
+          83.6875
+        ],
+        "weeks_ahead": 5,
+        "squads_ahead": 13
+      },
+      "boosted_minus_adjusted": {
+        "net": 19.5625,
+        "ci95": [
+          -21.9375,
+          66.0625
+        ],
+        "weeks_ahead": 5,
+        "squads_ahead": 14
+      },
+      "two_stage_minus_hold": {
+        "net": 39.75,
+        "ci95": [
+          1.3125,
+          79.5625
+        ],
+        "weeks_ahead": 6,
+        "squads_ahead": 15
+      },
+      "two_stage_minus_baseline": {
+        "net": 18.5,
+        "ci95": [
+          -28.25,
+          68.875
+        ],
+        "weeks_ahead": 5,
+        "squads_ahead": 11
+      },
+      "two_stage_minus_adjusted": {
+        "net": 11.4375,
+        "ci95": [
+          -22.3125,
+          52.6875
+        ],
+        "weeks_ahead": 4,
+        "squads_ahead": 10
+      },
+      "two_stage_minus_boosted": {
+        "net": -8.125,
+        "ci95": [
+          -32.3125,
+          14.5
+        ],
+        "weeks_ahead": 4,
+        "squads_ahead": 5
+      }
+    }
+  }
+}

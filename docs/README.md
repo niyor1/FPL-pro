@@ -19,6 +19,7 @@ Read the [related projects and documentation](related-work.md) for design contex
 4. [Offline audit](offline-evaluation.md) checks overlap, repeated comparisons and fallback behaviour.
 5. [Validation](validation.md) covers replication across seeds, seven policies and prospective evaluation.
 6. [Player points comparison](experiments.md#paired-comparison) compares four one-week forecasts with [aggregate results and intervals](points-2025.json).
+7. [Simulated forecast league](experiments.md#simulated-forecast-league) compares transfers, lineups and captaincy across matched starting squads.
 
 ## Historical notes
 

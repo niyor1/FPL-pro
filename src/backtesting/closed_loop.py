@@ -116,18 +116,18 @@ def score(players, line, results):
     return total
 
 
-def starting_squad(snapshot, seed, budget=1000, noise=0.35, horizon=4):
+def starting_squad(snapshot, seed, budget=1000, noise=0.35, horizon=4, *, values=None):
     """A plausible manager squad: the best 15 under budget for noisy multi-week projections.
 
     Noise varies squads by seed. Only 11 starters count fully, so benches come out cheap.
     """
     players = index(snapshot["players"])
-    weekly = project(snapshot, horizon)
+    if values is None:
+        weekly = project(snapshot, horizon)
+        values = {i: sum(v.values()) for i, v in weekly.items()}
     rng = Random(seed)
     pool = [i for i, p in players.items() if available(p)]
-    value = {
-        i: sum(weekly[i].values()) * max(0.2, 1 + rng.gauss(0, noise)) for i in pool
-    }
+    value = {i: values[i] * max(0.2, 1 + rng.gauss(0, noise)) for i in pool}
     m = lp.LpProblem("squad", lp.LpMaximize)
     x = lp.LpVariable.dicts("x", pool, cat="Binary")
     s = lp.LpVariable.dicts("s", pool, cat="Binary")

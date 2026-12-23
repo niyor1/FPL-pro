@@ -80,6 +80,33 @@ In 2025/26, boosted trees gained 0.013 points per pick over the adjusted formula
 
 The `sensitivity` sections rescore the same predictions on GW25–38 and GW9–15 respectively. Excluding the two weeks missing earlier captures reduces the direct model's advantage over the dashboard to 0.057 points per pick. These are retrospective checks. Rankings ignore budgets, hits and captaincy. The dashboard continues to use its existing formula.
 
+### Simulated forecast league
+
+Run both commands from the project root. The second checks the saved forecasts against the comparison report and local capture fingerprints before replaying them.
+
+```bash
+python -m src.forecast.season compare
+python -m src.backtesting.forecast_league --procs 4
+```
+
+The [league](../src/backtesting/forecast_league.py) uses the weekly predictions from the expanding training windows for 2025/26 GW11–38 and the frozen final fit for 2026/27 GW7–15. Each period starts independently. All methods share 16 starting squads selected under £100m using season-to-date points with seeded noise. Each starts with one free transfer. Teams then evolve separately. The hold policy keeps its original players and uses the original formula for its weekly XI and captain.
+
+For each transferring policy the same one-week solver searches the full eligible pool with up to two purchases per deadline. It values a banked transfer at 1.5 points, except in GW38 and immediately before the [2025/26 GW16 top-up](https://www.premierleague.com/en/news/4362102) to five. It carries purchase prices and cash forward. If [a real club move puts a team over the club limit](https://www.premierleague.com/es/news/4573189/what-to-do-with-man-city-players-in-fantasy), the manager can hold, but any trade must restore compliance. The simulator scores actual XI points plus the captain's extra copy less four points per paid transfer. It omits chips, automatic substitutions and vice-captain fallback.
+
+Mean total points after hits across the 16 starts are shown below. Compare methods within a column because the periods cover different numbers of weeks.
+
+| Method | 2025/26 GW11–38 | 2026/27 GW7–15 |
+|---|---:|---:|
+| Hold original squad | 1,343.6 | 408.4 |
+| Original formula | 1,423.9 | 429.6 |
+| Fixture-adjusted formula | **1,469.0** | 436.7 |
+| Direct boosted trees | 1,453.2 | **456.3** |
+| Two-stage forecast | 1,437.4 | 448.1 |
+
+The fixture-adjusted formula gained 45.1 points over the original formula in 2025/26 (95% interval −8.3 to +99.1). Direct boosted trees gained 26.6 points over the original formula in 2026/27 (−27.4 to +83.7). The two-stage forecast trailed the direct model by 15.8 and 8.1 points respectively. All these intervals include zero. The 16 starts share the same gameweek outcomes, and the second period covers only nine previously inspected weeks. The results do not establish a consistent winner.
+
+The [aggregate league report](forecast-league.json) includes average points, captain bonus, transfer counts, hit costs and paired differences. `same_week_gain` compares each week's net score with holding that method's pre-transfer squad and reselecting its XI and captain. Positive transfer weeks count deadlines across all 16 teams. Local `outputs/points-2025/league-YYYY.json` files contain the starts and individual decisions. Intervals resample the shared weekly differences after averaging across starts. They condition on the observed squad paths and do not simulate alternative injury, price or schedule histories.
+
 ## Data and historical replay
 
 ```bash

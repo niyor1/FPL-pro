@@ -58,9 +58,46 @@ def solve(
     ft_value=0.0,
     decay=1.0,
 ):
+    owned = validate(players, squad)
+    plan = select(
+        players,
+        owned,
+        squad["bank"],
+        squad["free_transfers"],
+        weekly,
+        limit,
+        force_out,
+        force_in,
+        chips=chips,
+        ft_value=ft_value,
+        decay=decay,
+    )
+    bank, penalty = check_move(players, squad, plan["outs"], plan["ins"])
+    if (chips or {}).get(plan["weeks"][0]["gw"]) in ("wildcard", "freehit"):
+        penalty = 0
+    gross = plan.pop("gross_points")
+    return plan | dict(
+        bank_after=bank, hit=penalty, net_points=round(gross - penalty, 3)
+    )
+
+
+def select(
+    players,
+    owned,
+    bank,
+    free,
+    weekly,
+    limit,
+    force_out=None,
+    force_in=None,
+    *,
+    chips=None,
+    ft_value=0.0,
+    decay=1.0,
+):
+    """Choose a squad from owned selling prices. Callers validate state and charge hits."""
     chips = chips or {}
     neutral = check_strategy(ft_value, decay)
-    owned = validate(players, squad)
     require(type(limit) is int and 0 <= limit <= 15, "Invalid transfer limit")
     require(force_out is None or force_out in owned, "Not owned")
     pool = [i for i, p in players.items() if i in owned or (limit and available(p))]
@@ -74,17 +111,26 @@ def solve(
         m += x[force_in] == 1
     for pos, n in QUOTAS.items():
         m += lp.lpSum(x[i] for i in pool if players[i]["element_type"] == pos) == n
-    for team in {players[i]["team"] for i in pool}:
-        m += lp.lpSum(x[i] for i in pool if players[i]["team"] == team) <= 3
     incoming = [i for i in pool if i not in owned]
     moves = lp.lpSum(x[i] for i in incoming)
+    # In a historical replay an actual club transfer can put a legal squad
+    # over the limit. It can hold, but any purchase must restore compliance.
+    for team in {players[i]["team"] for i in pool}:
+        ids = [i for i in pool if players[i]["team"] == team]
+        excess = sum(i in owned for i in ids) - 3
+        cap = 3
+        if excess > 0:
+            hold = lp.LpVariable(f"hold_{team}", cat="Binary")
+            m += moves <= limit * (1 - hold)
+            cap += excess * hold
+        m += lp.lpSum(x[i] for i in ids) <= cap
     m += moves <= limit
-    m += lp.lpSum(x[i] * players[i]["now_cost"] for i in incoming) <= squad[
-        "bank"
-    ] + lp.lpSum((1 - x[i]) * v for i, v in owned.items())
+    m += lp.lpSum(x[i] * players[i]["now_cost"] for i in incoming) <= bank + lp.lpSum(
+        (1 - x[i]) * v for i, v in owned.items()
+    )
     hits = lp.LpVariable("hits", 0, cat="Integer")
     unlimited = chips.get(weeks[0]) in ("wildcard", "freehit")
-    m += hits >= moves - (15 if unlimited else squad["free_transfers"])
+    m += hits >= moves - (15 if unlimited else free)
     lineups = {}
     value = lp.LpAffineExpression()
     # Decayed points steer the choice. Reported totals stay undiscounted.
@@ -112,7 +158,6 @@ def solve(
     if not neutral:
         objective = scored
         if ft_value and not unlimited:
-            free = squad["free_transfers"]
             objective += ft_value * banked(m, moves, free, limit, "banked")
     # At millipoint precision, break ties by conserving transfers.
     m += objective - 4 * hits - 0.00001 * moves
@@ -124,15 +169,10 @@ def solve(
 
     ins = sorted(set(selected(x)) - owned.keys())
     outs = sorted(owned.keys() - set(selected(x)))
-    bank, penalty = check_move(players, squad, outs, ins)
-    if unlimited:
-        penalty = 0
     return dict(
         ins=ins,
         outs=outs,
-        bank_after=bank,
-        hit=penalty,
-        net_points=round((lp.value(value) or 0) - penalty, 3),
+        gross_points=lp.value(value) or 0,
         weeks=[
             dict(gw=g, xi=selected(y), captain=selected(c)[0])
             for g, (y, c) in lineups.items()
