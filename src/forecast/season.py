@@ -1,18 +1,21 @@
 """Train a one-gameweek points model on 2025/26 and score it without changing the planner."""
 
 import argparse
-from collections import Counter, defaultdict
-from statistics import mean
+import json
+from datetime import datetime
 
 import joblib
 import numpy as np
 import sklearn
-from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.ensemble import (
+    HistGradientBoostingClassifier,
+    HistGradientBoostingRegressor,
+)
 from threadpoolctl import threadpool_limits
 
 from src.core import CFG, DATA, OUT, ROOT, digest, index, read, require, save
-from src.forecast.availability import appearance
-from src.forecast.model import scores
+from src.forecast.season_features import FEATURE_VERSION, WINDOWS, frame
+from src.forecast.season_report import fallbacks, report
 from src.ingest.deadlines import MANIFEST, season
 from src.ingest.previous import REF
 from src.ingest.run import history, load
@@ -20,6 +23,8 @@ from src.optimiser.rules import available
 
 MODEL = ROOT / "models/points-2025.joblib"
 REPORT = OUT / "points-2025"
+SUMMARY = ROOT / "docs/points-2025.json"
+# Fixed before the initial run. No search or tuning on the evaluation folds.
 PARAMETERS = dict(
     max_iter=70,
     max_leaf_nodes=10,
@@ -31,86 +36,46 @@ PARAMETERS = dict(
 )
 
 
-def frame(snapshot, prior):
-    """Make the same pre-deadline features for archived and live players."""
-    g = snapshot["gw"]
-    require(g >= 2, "A completed opening gameweek is required")
-    played, attack, conceded = Counter(), Counter(), Counter()
-    opponents = defaultdict(list)
-    for f in snapshot["fixtures"]:
-        home, away = f["team_h"], f["team_a"]
-        if f["finished"]:
-            require(f["event"] and f["event"] < g, "Result in forecast window")
-            played.update([home, away])
-        elif f["event"] == g:
-            opponents[home].append((away, 1))
-            opponents[away].append((home, 0))
-    players = snapshot["players"]
-    for p in players:
-        require(
-            p.get("expected_goals_conceded") is not None
-            and p.get("starts") is not None,
-            "Missing player history. Upgrade captures with python -m src.ingest.verify --upgrade",
-        )
-        attack[p["team"]] += float(p["expected_goals"])
-        # A conceded chance appears on the rows of everyone on the pitch.
-        conceded[p["team"]] += float(p["expected_goals_conceded"]) / 11
-
-    def recent(p, n):
-        if g - n <= 1 or g - n not in prior:
-            return p["minutes"] / (g - 1)
-        old = prior[g - n].get(p["id"])
-        return (p["minutes"] - (old["minutes"] if old else 0)) / n
-
-    projection = scores(snapshot, 1)
-    rows = []
-    for p in players:
-        team = p["team"]
-        games = max(played[team], 1)
-        matches = opponents[team]
-        # Exclude identifiers, labels and final-season membership from the model.
-        x = dict(
-            position=p["element_type"],
-            price=p["now_cost"],
-            availability=appearance(p),
-            form=float(p["form"]),
-            points=p["total_points"] / games,
-            minutes=p["minutes"] / games,
-            starts=p["starts"] / games,
-            last_minutes=recent(p, 1),
-            recent_minutes=recent(p, 3),
-            xg=float(p["expected_goals"]) / games,
-            xa=float(p["expected_assists"]) / games,
-            team_xg=attack[team] / games,
-            team_xgc=conceded[team] / games,
-            home=mean(h for _, h in matches) if matches else 0,
-            opponent_xg=mean(attack[t] / max(played[t], 1) for t, _ in matches)
-            if matches
-            else 0,
-            opponent_xgc=mean(conceded[t] / max(played[t], 1) for t, _ in matches)
-            if matches
-            else 0,
-        )
-        rows.append(
-            dict(
-                gw=g,
-                id=p["id"],
-                fixtures=len(matches),
-                features=x,
-                active=available(p) and p["minutes"] > 0,
-                baseline=projection[p["id"]],
-            )
-        )
-    return rows
+def model_inputs():
+    # A version bump is explicit. The digest also catches a missed bump when
+    # feature arithmetic or the archived field mappings change in place.
+    sources = (
+        "forecast/season",
+        "forecast/season_features",
+        "forecast/availability",
+        "forecast/model",
+        "ingest/deadlines",
+        "ingest/previous",
+        "ingest/run",
+        "optimiser/rules",
+    )
+    return dict(
+        feature_version=FEATURE_VERSION,
+        feature_code=digest(
+            {
+                path: (ROOT / "src" / f"{path}.py").read_text(encoding="utf-8")
+                for path in sources
+            }
+        ),
+        outcome_revision=REF,
+        deadlines=digest(read(MANIFEST)),
+        sklearn=sklearn.__version__,
+        parameters=PARAMETERS,
+    )
 
 
 def labelled(rows, outcomes):
     require(all(r["id"] in outcomes for r in rows), "Missing player outcomes")
-    require(
-        all(r["fixtures"] or outcomes[r["id"]] == 0 for r in rows),
-        "Points in a blank gameweek",
-    )
-    return [r | dict(actual=outcomes[r["id"]]) for r in rows]
+    batch = []
+    for r in rows:
+        record = outcomes[r["id"]]
+        minutes, points = record["minutes"], record["points"]
+        require(
+            0 <= minutes <= 90 * r["fixtures"], "Invalid minutes for scheduled fixtures"
+        )
+        require(r["fixtures"] or points == 0, "Points in a blank gameweek")
+        batch.append(r | dict(actual=points, appeared=int(minutes > 0)))
+    return batch
 
 
 def matrix(rows):
@@ -120,22 +85,58 @@ def matrix(rows):
 
 
 def fit(rows):
-    # A double is one observation of mean points per fixture, weighted twice.
-    played = [r for r in rows if r["fixtures"]]
-    weights = np.array([r["fixtures"] for r in played])
-    target = np.array([r["actual"] for r in played]) / weights
-    return HistGradientBoostingRegressor(**PARAMETERS).fit(
-        matrix(played), target, sample_weight=weights
+    scheduled = [r for r in rows if r["fixtures"]]
+    x = matrix(scheduled)
+    counts = np.array([r["fixtures"] for r in scheduled])
+    points = np.array([r["actual"] for r in scheduled])
+    # Preserve the original single-stage benchmark exactly.
+    direct = HistGradientBoostingRegressor(**PARAMETERS).fit(
+        x, points / counts, sample_weight=counts
     )
+    # Both new stages model a whole week. Count doubles once and expose the
+    # scheduled match count to both stages. No appearance labels at inference.
+    week_x = np.column_stack((x, counts))
+    appeared = np.array([r["appeared"] for r in scheduled], dtype=bool)
+    require(appeared.any(), "No appearances to fit")
+    classifier = HistGradientBoostingClassifier(**PARAMETERS).fit(week_x, appeared)
+    conditional = HistGradientBoostingRegressor(**PARAMETERS).fit(
+        week_x[appeared], points[appeared]
+    )
+    return dict(direct=direct, appearance=classifier, conditional=conditional)
 
 
 def predict(model, rows):
-    per_game = model.predict(matrix(rows))
-    require(np.isfinite(per_game).all(), "Non-finite model output")
-    return [
-        r | dict(prediction=round(max(0.0, float(v)) * r["fixtures"], 3))
-        for r, v in zip(rows, per_game, strict=True)
-    ]
+    x = matrix(rows)
+    counts = np.array([r["fixtures"] for r in rows])
+    week_x = np.column_stack((x, counts))
+    per_game = model["direct"].predict(x)
+    classifier = model["appearance"]
+    probability = (
+        classifier.predict_proba(week_x)[:, 1]
+        if len(classifier.classes_) > 1
+        else np.full(len(rows), float(classifier.classes_[0]))
+    )
+    conditional = model["conditional"].predict(week_x)
+    require(
+        np.isfinite([per_game, probability, conditional]).all(),
+        "Non-finite model output",
+    )
+    forecasts = []
+    for row, rate, prob, pts in zip(
+        rows, per_game, probability, conditional, strict=True
+    ):
+        if not row["fixtures"]:
+            prob = pts = 0.0
+        forecasts.append(
+            row
+            | dict(
+                prediction=round(max(0.0, float(rate)) * row["fixtures"], 3),
+                p_play=float(prob),
+                points_if_play=float(pts),
+                two_stage=round(float(prob * pts), 3),
+            )
+        )
+    return forecasts
 
 
 def walk_forward(weeks):
@@ -148,40 +149,6 @@ def walk_forward(weeks):
     return forecasts
 
 
-def metrics(rows):
-    def errors(key):
-        delta = np.array([r[key] - r["actual"] for r in rows])
-        return dict(
-            mae=float(np.abs(delta).mean()), rmse=float(np.sqrt((delta**2).mean()))
-        )
-
-    return dict(n=len(rows), baseline=errors("baseline"), boosted=errors("prediction"))
-
-
-def report(rows):
-    active = [r for r in rows if r["active"]]
-    groups = defaultdict(list)
-    for r in active:
-        groups[r["gw"], r["features"]["position"]].append(r)
-
-    def top(key):
-        return mean(
-            r["actual"]
-            for group in groups.values()
-            for r in sorted(group, key=lambda r: (-r[key], r["id"]))[:5]
-        )
-
-    return dict(
-        all_players=metrics(rows),
-        available_with_minutes=metrics(active),
-        top_five_per_position=dict(baseline=top("baseline"), boosted=top("prediction")),
-        by_week={
-            g: metrics([r for r in rows if r["gw"] == g])
-            for g in sorted({r["gw"] for r in rows})
-        },
-    )
-
-
 def train():
     weeks, prior = {}, {}
     for s, outcomes in season():
@@ -192,11 +159,11 @@ def train():
     rows = [r for week in weeks.values() for r in week]
     metadata = dict(
         season=2025,
-        outcome_revision=REF,
-        deadlines=digest(read(MANIFEST)),
-        sklearn=sklearn.__version__,
+        **model_inputs(),
         features=list(rows[0]["features"]),
-        parameters=PARAMETERS,
+        training_fallbacks=fallbacks(rows),
+        conditional_rows=sum(r["appeared"] for r in rows),
+        stage_features=[*rows[0]["features"], "fixtures"],
         rows=len(rows),
         fit_rows=sum(r["fixtures"] > 0 for r in rows),
     )
@@ -211,11 +178,15 @@ def current(g, paths):
     s = load(paths[g])
     require(s["season"] == 2026 and s["gw"] == g, "Expected a 2026/27 capture")
     prior = {}
-    for k in (g - 1, g - 3):
-        if k in paths:
+    for n in WINDOWS.values():
+        k = g - n
+        if k > 1 and k in paths:
             old = load(paths[k])
             require(
-                old["season"] == s["season"] and old["gw"] == k,
+                old["season"] == s["season"]
+                and old["gw"] == k
+                and datetime.fromisoformat(old["captured"])
+                < datetime.fromisoformat(s["captured"]),
                 "Invalid previous snapshot",
             )
             prior[k] = index(old["players"])
@@ -227,10 +198,7 @@ def trained_model():
     artifact = joblib.load(MODEL)
     meta = artifact["metadata"]
     require(
-        meta["sklearn"] == sklearn.__version__
-        and meta["deadlines"] == digest(read(MANIFEST))
-        and meta["outcome_revision"] == REF
-        and meta["parameters"] == PARAMETERS,
+        all(meta.get(k) == value for k, value in model_inputs().items()),
         "Model inputs changed. Retrain before scoring.",
     )
     return artifact["model"], meta
@@ -251,7 +219,8 @@ def evaluate(paths, model, meta):
         _, batch = score_week(g, paths, model, meta)
         data = read(DATA / f"raw/2026/results/{g}.json")
         outcomes = {
-            i: p["stats"]["total_points"] for i, p in index(data["players"]).items()
+            i: dict(points=p["stats"]["total_points"], minutes=p["stats"]["minutes"])
+            for i, p in index(data["players"]).items()
         }
         rows.extend(labelled(batch, outcomes))
     return rows
@@ -270,6 +239,11 @@ def rank_latest(paths, model, meta):
             fixtures=r["fixtures"],
             points=r["prediction"],
             baseline=r["baseline"],
+            adjusted=r["adjusted"],
+            p_play=r["p_play"],
+            points_if_play=r["points_if_play"],
+            two_stage=r["two_stage"],
+            fallbacks=r["fallbacks"],
             available=available(players[r["id"]]),
         )
         for r in batch
@@ -284,45 +258,97 @@ def rank_latest(paths, model, meta):
             captured=s["captured"],
             deadline=s["deadline"],
             snapshot=s["raw_sha256"],
+            fallbacks=fallbacks(batch),
             players=ranking,
         ),
     )
     print("Saved", path)
+    print("Minutes fallbacks", fallbacks(batch))
     for r in [r for r in ranking if r["available"]][:10]:
-        print(r["name"], r["team"], r["points"])
+        print(
+            r["name"],
+            r["team"],
+            "direct",
+            r["points"],
+            "two-stage",
+            r["two_stage"],
+            "P(play)",
+            round(r["p_play"], 3),
+        )
+
+
+def write_report(name, meta, rows, *, sensitivity_start):
+    summary = report(rows)
+    # Re-score an explicit subset of the same out-of-sample predictions.
+    subset = [r for r in rows if r["gw"] >= sensitivity_start]
+    sensitivity = report(subset)
+    sensitivity.pop("by_week")
+    summary["sensitivity"] = dict(first_gw=sensitivity_start, **sensitivity)
+    path = REPORT / f"{name}.json"
+    forecasts = [
+        {k: v for k, v in r.items() if k != "features"}
+        | {"position": r["features"]["position"]}
+        for r in rows
+    ]
+    summary["forecast_digest"] = digest(forecasts)
+    save(path, dict(model=meta, metrics=summary, forecasts=forecasts))
+    print("Saved", path)
+    for k in (
+        "all_players",
+        "available_with_minutes",
+        "top_five_per_position",
+        "fallbacks",
+    ):
+        print(k, summary[k])
+    return summary
+
+
+def evaluation_inputs(paths):
+    # Publish aggregate comparisons only. Fingerprint the actual local evaluation
+    # data so another checkout can detect different snapshots or label revisions.
+    return dict(
+        captures={g: digest(read(paths[g])) for g in range(4, 16) if g in paths},
+        results={
+            g: digest(read(DATA / f"raw/2026/results/{g}.json")["players"])
+            for g in range(7, 16)
+        },
+    )
+
+
+def publish(meta, walk, retrospective, paths):
+    summary = dict(
+        model=meta,
+        retrospective_inputs=evaluation_inputs(paths),
+        walk_forward=walk,
+        retrospective=retrospective,
+    )
+    save(SUMMARY, json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    print("Saved", SUMMARY)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["train", "evaluate", "predict"])
+    parser.add_argument(
+        "action",
+        choices=["train", "evaluate", "predict", "compare"],
+        help="compare retrains, evaluates both seasons and writes the public summary",
+    )
     action = parser.parse_args().action
     with threadpool_limits(limits=1):
-        if action == "train":
+        if action in ("train", "compare"):
             meta, rows = train()
-        else:
-            model, meta = trained_model()
-            paths = history(2026)
-            require(paths, "No 2026/27 captures found")
-            if action == "predict":
-                return rank_latest(paths, model, meta)
-            rows = evaluate(paths, model, meta)
-    summary = report(rows)
-    path = REPORT / ("walk-forward.json" if action == "train" else "retrospective.json")
-    save(
-        path,
-        dict(
-            model=meta,
-            metrics=summary,
-            forecasts=[
-                {k: v for k, v in r.items() if k != "features"}
-                | {"position": r["features"]["position"]}
-                for r in rows
-            ],
-        ),
-    )
-    print("Saved", path)
-    for k in ("all_players", "available_with_minutes", "top_five_per_position"):
-        print(k, summary[k])
+            walk = write_report("walk-forward", meta, rows, sensitivity_start=25)
+            if action == "train":
+                return
+        model, meta = trained_model()
+        paths = history(2026)
+        require(paths, "No 2026/27 captures found")
+        if action == "predict":
+            return rank_latest(paths, model, meta)
+        rows = evaluate(paths, model, meta)
+        retrospective = write_report("retrospective", meta, rows, sensitivity_start=9)
+        if action == "compare":
+            publish(meta, walk, retrospective, paths)
 
 
 if __name__ == "__main__":

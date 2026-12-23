@@ -10,6 +10,7 @@
 
 ### Research tools
 
+- Compare the original formula, a fixture adjustment based on opponent xG and xGC, direct boosted trees and a two-stage model for appearance probability and points given an appearance. Run `python -m src.forecast.season compare` to regenerate the [results and paired gameweek intervals](docs/points-2025.json). Recent minutes now use matches played and record fallback reasons. Retrain older models for feature version 2.
 - Allow experiment logging on platforms without the Python `resource` module. Peak memory is recorded as unavailable there.
 - Train a gradient-boosted player points model on dated 2025/26 inputs. Compare weekly forecasts with the existing formula and export rankings for a saved 2026/27 capture. See [training instructions](docs/experiments.md#train-on-202526).
 - Closed-loop replay (`python -m src.backtesting.closed_loop`) runs a policy week by week with selling prices, free transfers and the squad rolled forward, then scores the pre-deadline XI and captain. It reports actual points and a lower-variance expected-points target (luck in goals, assists and clean sheets replaced by xG, xA and xGC), paired differences between policies with intervals over gameweeks, and how many gameweeks 80% power would need.

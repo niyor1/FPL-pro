@@ -15,7 +15,7 @@ requirements/research.txt benchmarks/prompt.txt examples/benchmark.json examples
 configs/deadlines-2025.json configs/default.yaml configs/lora.yaml configs/final-evaluation.yaml configs/final-lock.json
 src/web/index.html src/web/app.js src/web/style.css src/eval/review.html
 docs/dashboard.png docs/event-models.json docs/improvements.json docs/metrics.json
-docs/offline-evaluation.json docs/planning.json docs/previous-season.json
+docs/offline-evaluation.json docs/planning.json docs/previous-season.json docs/points-2025.json
 docs/replication.json docs/seven-policies.json docs/teacher-holdout.json docs/teacher.json
 """.split()
 # Ship the public review attachments without sweeping in unrelated local files.

@@ -1,0 +1,2507 @@
+{
+  "model": {
+    "season": 2025,
+    "feature_version": 2,
+    "feature_code": "606e045195bf15713038859fc3ad4b96de461975960e4f0762c314912d1f8d14",
+    "outcome_revision": "b28e81730669470d04b8450335049403d4db29b2",
+    "deadlines": "6623a681f9bd6fb5f18495b5c02460b4e1157ed1bd64a54355b08a2f1340c20b",
+    "sklearn": "1.7.2",
+    "parameters": {
+      "max_iter": 70,
+      "max_leaf_nodes": 10,
+      "learning_rate": 0.06,
+      "min_samples_leaf": 60,
+      "l2_regularization": 5,
+      "early_stopping": false,
+      "random_state": 42
+    },
+    "features": [
+      "position",
+      "price",
+      "availability",
+      "form",
+      "points",
+      "minutes",
+      "starts",
+      "last_minutes",
+      "recent_minutes",
+      "xg",
+      "xa",
+      "team_xg",
+      "team_xgc",
+      "home",
+      "opponent_xg",
+      "opponent_xgc"
+    ],
+    "training_fallbacks": {
+      "recent_minutes": {
+        "season_start": 1408,
+        "new_player": 364,
+        "changed_team": 60
+      },
+      "last_minutes": {
+        "new_player": 141,
+        "changed_team": 24,
+        "no_matches": 409
+      }
+    },
+    "conditional_rows": 11053,
+    "stage_features": [
+      "position",
+      "price",
+      "availability",
+      "form",
+      "points",
+      "minutes",
+      "starts",
+      "last_minutes",
+      "recent_minutes",
+      "xg",
+      "xa",
+      "team_xg",
+      "team_xgc",
+      "home",
+      "opponent_xg",
+      "opponent_xgc",
+      "fixtures"
+    ],
+    "rows": 28961,
+    "fit_rows": 28552
+  },
+  "retrospective_inputs": {
+    "captures": {
+      "6": "d085a17c79983a3296afef309c8a056add1b887f78dfdf21b208ea81efadb8e5",
+      "7": "920b629417109312b3e33b18af14823154fe7cacfa40aa257baee10a93e6385d",
+      "8": "583914bd3b991c9e932c6a776140ee073667c4ede53de2668c8692ea0868ab66",
+      "9": "5c09cf053e4dd5eefa6b2f7314795d1424611b27a3d339cbc3a261a793827128",
+      "10": "d0d2361a39b0ab109a26741cca14cc31d340201b0789d7908dc0abcb9b047666",
+      "11": "f8af23b6f26844e97331d8775daf899dfddb62ada0d19b80adbabd169d2d0c3e",
+      "12": "c1e2a8b71d8d996849bdf2f5d37f04ab0c8ece9156e80d9efad26075badc61bf",
+      "13": "0f365ca61bea44f7eb81025a79f810f66dcb6be62d30d32c29cc64758597852d",
+      "14": "779c7625b99fecb2679300daa02271f80ea8abe5d3d5737fbf1a733777f7c017",
+      "15": "3b099b26e9547a73c05242234697ba47cf165745c99b5e986aa40b59c851f20e"
+    },
+    "results": {
+      "7": "3c77d753ca24bdb7c74da6e831ae0228daa7c1fe522269731e167a5ad1d9f055",
+      "8": "215ecb76400673bc5fd38219d185500f85bbcadaac7a533a8996e564ec0d5681",
+      "9": "d0e6d075e6f6978421e6467cc3da7719ba99c0db6f723b9df1fdb9d4136544d5",
+      "10": "15c77e5566e7ac9815a91317458ec8bb973765087f7ecb5e4d5bb1c915e39645",
+      "11": "132c388a5317afd00c2af5a3c2f901376bcaa909be28accb9515f6ec8b6751ea",
+      "12": "8be741679f520d3f88c114776b5af453ab0fbbf95e5e5d04810e206853121e89",
+      "13": "4940148d77ee989a91d60fa8184fcb1593c173abb1e044fb16c063c4fd39c49e",
+      "14": "4e361b3359ffdbb6d75398f28db2892843d61a2be442ac37f509c79bf818f2e6",
+      "15": "fa60476d064643dfbae22da3f5c80980dc20247b20acd999b16ada3ef5c058f8"
+    }
+  },
+  "walk_forward": {
+    "stages": {
+      "scheduled": 21949,
+      "played": 8287,
+      "brier": 0.06561071596987603,
+      "mean_probability": 0.38465043288079614,
+      "observed": 0.3775570641031482,
+      "conditional_mae": 2.119831129459305
+    },
+    "all_players": {
+      "n": 22358,
+      "baseline": {
+        "mae": 0.8977140173539673,
+        "rmse": 1.9190538907918884
+      },
+      "adjusted": {
+        "mae": 0.8930757670632435,
+        "rmse": 1.9106095997298447
+      },
+      "boosted": {
+        "mae": 0.9246354325073799,
+        "rmse": 1.8687545053918424
+      },
+      "two_stage": {
+        "mae": 0.9138757044458358,
+        "rmse": 1.8814948098807485
+      }
+    },
+    "available_with_minutes": {
+      "n": 10933,
+      "baseline": {
+        "mae": 1.7123922985456872,
+        "rmse": 2.6882541383161955
+      },
+      "adjusted": {
+        "mae": 1.7027025519070706,
+        "rmse": 2.6760175482770188
+      },
+      "boosted": {
+        "mae": 1.7274780938443246,
+        "rmse": 2.612303139891275
+      },
+      "two_stage": {
+        "mae": 1.7438407573401629,
+        "rmse": 2.6340200517010484
+      }
+    },
+    "top_five_per_position": {
+      "baseline": 4.303571428571429,
+      "adjusted": 4.476785714285715,
+      "boosted": 4.489285714285714,
+      "two_stage": 4.314285714285714
+    },
+    "picks_per_method": 560,
+    "fallbacks": {
+      "last_minutes": {
+        "new_player": 94,
+        "changed_team": 13,
+        "no_matches": 409
+      },
+      "recent_minutes": {
+        "new_player": 276,
+        "changed_team": 39
+      }
+    },
+    "bootstrap": {
+      "unit": "gameweek",
+      "weeks": 28,
+      "draws": 50000,
+      "seed": 42,
+      "comparisons": {
+        "adjusted_minus_baseline": {
+          "all_mae": {
+            "delta": -0.004638250290723511,
+            "ci95": [
+              -0.006690215332387783,
+              -0.0024982049408656948
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.008444291062043696,
+            "ci95": [
+              -0.011935836825035273,
+              -0.0048772376678617715
+            ]
+          },
+          "active_mae": {
+            "delta": -0.009689746638617658,
+            "ci95": [
+              -0.013802455220117643,
+              -0.005407455540336469
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.012236590039176765,
+            "ci95": [
+              -0.017297181103713664,
+              -0.007037343803122417
+            ]
+          },
+          "top_five": {
+            "delta": 0.17321428571428577,
+            "ci95": [
+              0.008928571428572063,
+              0.3357142857142863
+            ]
+          }
+        },
+        "boosted_minus_baseline": {
+          "all_mae": {
+            "delta": 0.026921415153412842,
+            "ci95": [
+              0.01789442128500395,
+              0.03542622530432185
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.05029938540004597,
+            "ci95": [
+              -0.0648057877102273,
+              -0.03585807977251946
+            ]
+          },
+          "active_mae": {
+            "delta": 0.015085795298636961,
+            "ci95": [
+              -0.001650523322925168,
+              0.03146774329450736
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.07595099842492115,
+            "ci95": [
+              -0.09622205026637778,
+              -0.05600507954137341
+            ]
+          },
+          "top_five": {
+            "delta": 0.18571428571428505,
+            "ci95": [
+              -0.09285714285714342,
+              0.45892857142857135
+            ]
+          }
+        },
+        "boosted_minus_adjusted": {
+          "all_mae": {
+            "delta": 0.03155966544413635,
+            "ci95": [
+              0.022551407258369634,
+              0.040062942628290445
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.041855094338002274,
+            "ci95": [
+              -0.05680205260005258,
+              -0.027416021845871184
+            ]
+          },
+          "active_mae": {
+            "delta": 0.02477554193725462,
+            "ci95": [
+              0.00782951558742026,
+              0.04127158690753262
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.06371440838574438,
+            "ci95": [
+              -0.08454004269517648,
+              -0.04364399586139288
+            ]
+          },
+          "top_five": {
+            "delta": 0.01249999999999929,
+            "ci95": [
+              -0.30178571428571477,
+              0.3196428571428571
+            ]
+          }
+        },
+        "two_stage_minus_baseline": {
+          "all_mae": {
+            "delta": 0.016161687091868937,
+            "ci95": [
+              0.005379068622726468,
+              0.026641454125816227
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.03755908091113991,
+            "ci95": [
+              -0.060480025690361636,
+              -0.011294311680898115
+            ]
+          },
+          "active_mae": {
+            "delta": 0.03144845879447522,
+            "ci95": [
+              0.011698371131694064,
+              0.051222730826626456
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.05423408661514717,
+            "ci95": [
+              -0.08672560733924745,
+              -0.01618043405702589
+            ]
+          },
+          "top_five": {
+            "delta": 0.010714285714285232,
+            "ci95": [
+              -0.34642857142857153,
+              0.3517857142857146
+            ]
+          }
+        },
+        "two_stage_minus_adjusted": {
+          "all_mae": {
+            "delta": 0.02079993738259245,
+            "ci95": [
+              0.01006400175137949,
+              0.031392169486230116
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.029114789849096212,
+            "ci95": [
+              -0.05255808214885301,
+              -0.0018213313996453388
+            ]
+          },
+          "active_mae": {
+            "delta": 0.04113820543309288,
+            "ci95": [
+              0.02114424894438386,
+              0.061245664282751654
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.041997496575970406,
+            "ci95": [
+              -0.07540258273814837,
+              -0.0024895824717301764
+            ]
+          },
+          "top_five": {
+            "delta": -0.16250000000000053,
+            "ci95": [
+              -0.5357142857142856,
+              0.19464285714285712
+            ]
+          }
+        },
+        "two_stage_minus_boosted": {
+          "all_mae": {
+            "delta": -0.010759728061543905,
+            "ci95": [
+              -0.016559337581687303,
+              -0.005209102580848797
+            ]
+          },
+          "all_rmse": {
+            "delta": 0.012740304488906062,
+            "ci95": [
+              -0.0007054651509225295,
+              0.03334740376546806
+            ]
+          },
+          "active_mae": {
+            "delta": 0.01636266349583826,
+            "ci95": [
+              0.008039918263818075,
+              0.026045166557221028
+            ]
+          },
+          "active_rmse": {
+            "delta": 0.021716911809773976,
+            "ci95": [
+              0.002290111476196577,
+              0.05174504094637809
+            ]
+          },
+          "top_five": {
+            "delta": -0.17499999999999982,
+            "ci95": [
+              -0.43928571428571406,
+              0.09464285714285658
+            ]
+          }
+        }
+      }
+    },
+    "by_week": {
+      "11": {
+        "n": 748,
+        "baseline": {
+          "mae": 1.026422459893048,
+          "rmse": 2.0872665843436597
+        },
+        "adjusted": {
+          "mae": 1.0204545454545455,
+          "rmse": 2.0842330377419347
+        },
+        "boosted": {
+          "mae": 0.9949318181818183,
+          "rmse": 1.9776031632737583
+        },
+        "two_stage": {
+          "mae": 0.989957219251337,
+          "rmse": 1.9767744813881476
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 2
+          },
+          "recent_minutes": {
+            "new_player": 5
+          }
+        },
+        "top_points": {
+          "baseline": 56,
+          "adjusted": 46,
+          "boosted": 74,
+          "two_stage": 70
+        }
+      },
+      "12": {
+        "n": 752,
+        "baseline": {
+          "mae": 0.971343085106383,
+          "rmse": 2.0779654303638537
+        },
+        "adjusted": {
+          "mae": 0.9666595744680851,
+          "rmse": 2.0767241945716215
+        },
+        "boosted": {
+          "mae": 1.027063829787234,
+          "rmse": 2.076587223629296
+        },
+        "two_stage": {
+          "mae": 1.0094601063829787,
+          "rmse": 2.094011966145777
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 7
+          },
+          "last_minutes": {
+            "new_player": 4
+          }
+        },
+        "top_points": {
+          "baseline": 75,
+          "adjusted": 84,
+          "boosted": 78,
+          "two_stage": 70
+        }
+      },
+      "13": {
+        "n": 755,
+        "baseline": {
+          "mae": 0.99898940397351,
+          "rmse": 2.071566068179926
+        },
+        "adjusted": {
+          "mae": 0.9861735099337747,
+          "rmse": 2.0420265927009895
+        },
+        "boosted": {
+          "mae": 0.9895880794701989,
+          "rmse": 1.988576917035619
+        },
+        "two_stage": {
+          "mae": 0.9747245033112582,
+          "rmse": 1.9824648665285012
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 9
+          },
+          "last_minutes": {
+            "new_player": 3
+          }
+        },
+        "top_points": {
+          "baseline": 60,
+          "adjusted": 54,
+          "boosted": 65,
+          "two_stage": 76
+        }
+      },
+      "14": {
+        "n": 755,
+        "baseline": {
+          "mae": 1.0288158940397352,
+          "rmse": 2.1766731629434277
+        },
+        "adjusted": {
+          "mae": 1.0143231788079472,
+          "rmse": 2.1569122527875737
+        },
+        "boosted": {
+          "mae": 1.0162370860927152,
+          "rmse": 2.1134470894725514
+        },
+        "two_stage": {
+          "mae": 1.0037192052980133,
+          "rmse": 2.107789318675026
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 7
+          }
+        },
+        "top_points": {
+          "baseline": 80,
+          "adjusted": 86,
+          "boosted": 74,
+          "two_stage": 106
+        }
+      },
+      "15": {
+        "n": 758,
+        "baseline": {
+          "mae": 0.9510936675461743,
+          "rmse": 1.9301210869503076
+        },
+        "adjusted": {
+          "mae": 0.9505910290237467,
+          "rmse": 1.9296660640467072
+        },
+        "boosted": {
+          "mae": 1.0066055408970978,
+          "rmse": 1.9733102142965173
+        },
+        "two_stage": {
+          "mae": 0.994249340369393,
+          "rmse": 1.959747165791
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 6
+          },
+          "last_minutes": {
+            "new_player": 3
+          }
+        },
+        "top_points": {
+          "baseline": 105,
+          "adjusted": 106,
+          "boosted": 110,
+          "two_stage": 91
+        }
+      },
+      "16": {
+        "n": 759,
+        "baseline": {
+          "mae": 0.9973175230566534,
+          "rmse": 2.078116424437714
+        },
+        "adjusted": {
+          "mae": 1.005707509881423,
+          "rmse": 2.0768580550350966
+        },
+        "boosted": {
+          "mae": 1.0179328063241104,
+          "rmse": 2.0544953427318795
+        },
+        "two_stage": {
+          "mae": 1.0082569169960476,
+          "rmse": 2.0661348143686666
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 1
+          },
+          "recent_minutes": {
+            "new_player": 4
+          }
+        },
+        "top_points": {
+          "baseline": 109,
+          "adjusted": 92,
+          "boosted": 100,
+          "two_stage": 85
+        }
+      },
+      "17": {
+        "n": 760,
+        "baseline": {
+          "mae": 0.9197092105263158,
+          "rmse": 1.9739781157134924
+        },
+        "adjusted": {
+          "mae": 0.9134276315789472,
+          "rmse": 1.9638055111253547
+        },
+        "boosted": {
+          "mae": 0.943825,
+          "rmse": 1.9234271493051693
+        },
+        "two_stage": {
+          "mae": 0.88725,
+          "rmse": 1.9043355147220196
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 5
+          },
+          "last_minutes": {
+            "new_player": 1
+          }
+        },
+        "top_points": {
+          "baseline": 100,
+          "adjusted": 90,
+          "boosted": 111,
+          "two_stage": 129
+        }
+      },
+      "18": {
+        "n": 770,
+        "baseline": {
+          "mae": 0.8960675324675325,
+          "rmse": 1.983331890282861
+        },
+        "adjusted": {
+          "mae": 0.8857610389610391,
+          "rmse": 1.9741761674834746
+        },
+        "boosted": {
+          "mae": 0.8906974025974026,
+          "rmse": 1.846732065238274
+        },
+        "two_stage": {
+          "mae": 0.8691545454545455,
+          "rmse": 1.8486398408124178
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 12
+          },
+          "last_minutes": {
+            "new_player": 10
+          }
+        },
+        "top_points": {
+          "baseline": 74,
+          "adjusted": 82,
+          "boosted": 59,
+          "two_stage": 64
+        }
+      },
+      "19": {
+        "n": 775,
+        "baseline": {
+          "mae": 0.9697367741935484,
+          "rmse": 2.0030141306895306
+        },
+        "adjusted": {
+          "mae": 0.9686993548387096,
+          "rmse": 2.003856228182503
+        },
+        "boosted": {
+          "mae": 0.987523870967742,
+          "rmse": 1.9275262679269476
+        },
+        "two_stage": {
+          "mae": 0.9743354838709676,
+          "rmse": 1.9202620331946971
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 16
+          },
+          "last_minutes": {
+            "new_player": 5
+          }
+        },
+        "top_points": {
+          "baseline": 73,
+          "adjusted": 87,
+          "boosted": 63,
+          "two_stage": 74
+        }
+      },
+      "20": {
+        "n": 780,
+        "baseline": {
+          "mae": 0.9120205128205128,
+          "rmse": 2.008744426699144
+        },
+        "adjusted": {
+          "mae": 0.8997666666666666,
+          "rmse": 1.9924356245431665
+        },
+        "boosted": {
+          "mae": 0.925951282051282,
+          "rmse": 1.9101968753414145
+        },
+        "two_stage": {
+          "mae": 0.9085320512820513,
+          "rmse": 1.909812498180156
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 20,
+            "changed_team": 1
+          },
+          "last_minutes": {
+            "changed_team": 1,
+            "new_player": 5
+          }
+        },
+        "top_points": {
+          "baseline": 57,
+          "adjusted": 58,
+          "boosted": 69,
+          "two_stage": 56
+        }
+      },
+      "21": {
+        "n": 790,
+        "baseline": {
+          "mae": 0.8488632911392405,
+          "rmse": 1.7953258707762443
+        },
+        "adjusted": {
+          "mae": 0.8464329113924051,
+          "rmse": 1.7888933634576392
+        },
+        "boosted": {
+          "mae": 0.9285088607594937,
+          "rmse": 1.7953758761632226
+        },
+        "two_stage": {
+          "mae": 0.9126962025316455,
+          "rmse": 1.8023310328290787
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 10
+          },
+          "recent_minutes": {
+            "new_player": 20,
+            "changed_team": 1
+          }
+        },
+        "top_points": {
+          "baseline": 115,
+          "adjusted": 107,
+          "boosted": 95,
+          "two_stage": 91
+        }
+      },
+      "22": {
+        "n": 796,
+        "baseline": {
+          "mae": 0.903712311557789,
+          "rmse": 1.8104255472292423
+        },
+        "adjusted": {
+          "mae": 0.9128881909547738,
+          "rmse": 1.8276524116854658
+        },
+        "boosted": {
+          "mae": 0.9175477386934673,
+          "rmse": 1.7268181002225689
+        },
+        "two_stage": {
+          "mae": 0.8969824120603016,
+          "rmse": 1.7077784123028485
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 21,
+            "changed_team": 3
+          },
+          "last_minutes": {
+            "new_player": 6,
+            "changed_team": 2
+          }
+        },
+        "top_points": {
+          "baseline": 73,
+          "adjusted": 67,
+          "boosted": 55,
+          "two_stage": 59
+        }
+      },
+      "23": {
+        "n": 802,
+        "baseline": {
+          "mae": 0.9305748129675809,
+          "rmse": 1.879516645761819
+        },
+        "adjusted": {
+          "mae": 0.9322069825436409,
+          "rmse": 1.8829582796209312
+        },
+        "boosted": {
+          "mae": 0.9471571072319203,
+          "rmse": 1.8274701992582687
+        },
+        "two_stage": {
+          "mae": 0.9407780548628429,
+          "rmse": 1.8240449371296557
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 6,
+            "changed_team": 1
+          },
+          "recent_minutes": {
+            "new_player": 22,
+            "changed_team": 3
+          }
+        },
+        "top_points": {
+          "baseline": 66,
+          "adjusted": 68,
+          "boosted": 83,
+          "two_stage": 88
+        }
+      },
+      "24": {
+        "n": 808,
+        "baseline": {
+          "mae": 0.8857933168316832,
+          "rmse": 1.8923250939356628
+        },
+        "adjusted": {
+          "mae": 0.8765606435643566,
+          "rmse": 1.873446420066874
+        },
+        "boosted": {
+          "mae": 0.9210235148514851,
+          "rmse": 1.8134271104461273
+        },
+        "two_stage": {
+          "mae": 0.8971596534653465,
+          "rmse": 1.8030176599053858
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "changed_team": 5,
+            "new_player": 6
+          },
+          "recent_minutes": {
+            "changed_team": 8,
+            "new_player": 18
+          }
+        },
+        "top_points": {
+          "baseline": 98,
+          "adjusted": 103,
+          "boosted": 96,
+          "two_stage": 88
+        }
+      },
+      "25": {
+        "n": 817,
+        "baseline": {
+          "mae": 0.8504222766217869,
+          "rmse": 1.8353910515520946
+        },
+        "adjusted": {
+          "mae": 0.8389902080783355,
+          "rmse": 1.8129839152255556
+        },
+        "boosted": {
+          "mae": 0.8831370869033046,
+          "rmse": 1.7574775532168823
+        },
+        "two_stage": {
+          "mae": 0.8803133414932679,
+          "rmse": 1.7692352793464783
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 21,
+            "changed_team": 10
+          },
+          "last_minutes": {
+            "new_player": 9,
+            "changed_team": 4
+          }
+        },
+        "top_points": {
+          "baseline": 80,
+          "adjusted": 90,
+          "boosted": 95,
+          "two_stage": 93
+        }
+      },
+      "26": {
+        "n": 817,
+        "baseline": {
+          "mae": 0.9285752753977967,
+          "rmse": 2.015753816616604
+        },
+        "adjusted": {
+          "mae": 0.9281199510403917,
+          "rmse": 2.0156703420412225
+        },
+        "boosted": {
+          "mae": 0.9662668298653612,
+          "rmse": 1.933444063360622
+        },
+        "two_stage": {
+          "mae": 0.9227649938800488,
+          "rmse": 1.9610086390673909
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "changed_team": 9,
+            "new_player": 15
+          }
+        },
+        "top_points": {
+          "baseline": 97,
+          "adjusted": 97,
+          "boosted": 95,
+          "two_stage": 79
+        }
+      },
+      "27": {
+        "n": 817,
+        "baseline": {
+          "mae": 0.8318482252141984,
+          "rmse": 1.8303756689137027
+        },
+        "adjusted": {
+          "mae": 0.8263096695226438,
+          "rmse": 1.8154063563505802
+        },
+        "boosted": {
+          "mae": 0.8636634026927784,
+          "rmse": 1.7807127789803698
+        },
+        "two_stage": {
+          "mae": 0.8543977968176255,
+          "rmse": 1.7810022528003169
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 9,
+            "changed_team": 4
+          }
+        },
+        "top_points": {
+          "baseline": 72,
+          "adjusted": 79,
+          "boosted": 89,
+          "two_stage": 95
+        }
+      },
+      "28": {
+        "n": 818,
+        "baseline": {
+          "mae": 0.8471797066014669,
+          "rmse": 1.8149683964055956
+        },
+        "adjusted": {
+          "mae": 0.8424498777506113,
+          "rmse": 1.8051291686201913
+        },
+        "boosted": {
+          "mae": 0.8956564792176038,
+          "rmse": 1.7841776073919395
+        },
+        "two_stage": {
+          "mae": 0.8864364303178485,
+          "rmse": 1.7886229644064051
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 1
+          },
+          "recent_minutes": {
+            "new_player": 1
+          }
+        },
+        "top_points": {
+          "baseline": 92,
+          "adjusted": 109,
+          "boosted": 76,
+          "two_stage": 86
+        }
+      },
+      "29": {
+        "n": 819,
+        "baseline": {
+          "mae": 0.8701221001221,
+          "rmse": 1.8535374100359916
+        },
+        "adjusted": {
+          "mae": 0.8645653235653237,
+          "rmse": 1.8438067978875954
+        },
+        "boosted": {
+          "mae": 0.9168363858363858,
+          "rmse": 1.8290463540663935
+        },
+        "two_stage": {
+          "mae": 0.9046984126984128,
+          "rmse": 1.827163313810721
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 1
+          },
+          "recent_minutes": {
+            "new_player": 2
+          }
+        },
+        "top_points": {
+          "baseline": 100,
+          "adjusted": 107,
+          "boosted": 131,
+          "two_stage": 116
+        }
+      },
+      "30": {
+        "n": 820,
+        "baseline": {
+          "mae": 0.9021097560975609,
+          "rmse": 1.8320167855232727
+        },
+        "adjusted": {
+          "mae": 0.9004926829268293,
+          "rmse": 1.8226638947350473
+        },
+        "boosted": {
+          "mae": 0.9375573170731708,
+          "rmse": 1.7914415230444463
+        },
+        "two_stage": {
+          "mae": 0.9323353658536585,
+          "rmse": 1.797175027443986
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 1
+          },
+          "recent_minutes": {
+            "new_player": 3
+          }
+        },
+        "top_points": {
+          "baseline": 77,
+          "adjusted": 79,
+          "boosted": 98,
+          "two_stage": 75
+        }
+      },
+      "31": {
+        "n": 822,
+        "baseline": {
+          "mae": 0.6832214111922141,
+          "rmse": 1.6478734803677346
+        },
+        "adjusted": {
+          "mae": 0.683683698296837,
+          "rmse": 1.6478057119192107
+        },
+        "boosted": {
+          "mae": 0.7128053527980535,
+          "rmse": 1.6048047838165806
+        },
+        "two_stage": {
+          "mae": 0.719896593673966,
+          "rmse": 1.6183763614948334
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 4
+          },
+          "last_minutes": {
+            "new_player": 2
+          }
+        },
+        "top_points": {
+          "baseline": 76,
+          "adjusted": 86,
+          "boosted": 98,
+          "two_stage": 71
+        }
+      },
+      "32": {
+        "n": 825,
+        "baseline": {
+          "mae": 0.8815587878787879,
+          "rmse": 2.0203373753665574
+        },
+        "adjusted": {
+          "mae": 0.8759927272727273,
+          "rmse": 2.0098464593851517
+        },
+        "boosted": {
+          "mae": 0.924620606060606,
+          "rmse": 2.0181425705711464
+        },
+        "two_stage": {
+          "mae": 0.9207478787878788,
+          "rmse": 2.0348262238363555
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "no_matches": 161,
+            "new_player": 3
+          },
+          "recent_minutes": {
+            "new_player": 6
+          }
+        },
+        "top_points": {
+          "baseline": 86,
+          "adjusted": 89,
+          "boosted": 97,
+          "two_stage": 94
+        }
+      },
+      "33": {
+        "n": 826,
+        "baseline": {
+          "mae": 0.9990096852300242,
+          "rmse": 2.108309580140992
+        },
+        "adjusted": {
+          "mae": 0.9899830508474576,
+          "rmse": 2.0878227093935835
+        },
+        "boosted": {
+          "mae": 1.0364430992736078,
+          "rmse": 2.0668593286098353
+        },
+        "two_stage": {
+          "mae": 1.0673861985472155,
+          "rmse": 2.279973421481803
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 6
+          },
+          "last_minutes": {
+            "new_player": 1
+          }
+        },
+        "top_points": {
+          "baseline": 153,
+          "adjusted": 165,
+          "boosted": 133,
+          "two_stage": 102
+        }
+      },
+      "34": {
+        "n": 829,
+        "baseline": {
+          "mae": 0.6146622436670687,
+          "rmse": 1.5295858908827105
+        },
+        "adjusted": {
+          "mae": 0.6102074788902292,
+          "rmse": 1.5164064737022616
+        },
+        "boosted": {
+          "mae": 0.6261640530759952,
+          "rmse": 1.4644075818370574
+        },
+        "two_stage": {
+          "mae": 0.6197177322074788,
+          "rmse": 1.4540237958970899
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 3
+          },
+          "recent_minutes": {
+            "new_player": 7
+          }
+        },
+        "top_points": {
+          "baseline": 73,
+          "adjusted": 97,
+          "boosted": 85,
+          "two_stage": 99
+        }
+      },
+      "35": {
+        "n": 830,
+        "baseline": {
+          "mae": 0.8732915662650602,
+          "rmse": 1.8610380067721892
+        },
+        "adjusted": {
+          "mae": 0.8650108433734941,
+          "rmse": 1.8510534067005824
+        },
+        "boosted": {
+          "mae": 0.910566265060241,
+          "rmse": 1.8320401157022101
+        },
+        "two_stage": {
+          "mae": 0.8996843373493977,
+          "rmse": 1.8247104414620756
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "no_matches": 248,
+            "new_player": 1
+          },
+          "recent_minutes": {
+            "new_player": 5
+          }
+        },
+        "top_points": {
+          "baseline": 63,
+          "adjusted": 74,
+          "boosted": 81,
+          "two_stage": 79
+        }
+      },
+      "36": {
+        "n": 832,
+        "baseline": {
+          "mae": 0.9025360576923076,
+          "rmse": 1.8819073308542793
+        },
+        "adjusted": {
+          "mae": 0.8911935096153846,
+          "rmse": 1.8652878957132142
+        },
+        "boosted": {
+          "mae": 0.9426826923076923,
+          "rmse": 1.8786171424184497
+        },
+        "two_stage": {
+          "mae": 0.9523377403846154,
+          "rmse": 1.9406042523355176
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 6
+          },
+          "last_minutes": {
+            "new_player": 2
+          }
+        },
+        "top_points": {
+          "baseline": 130,
+          "adjusted": 130,
+          "boosted": 147,
+          "two_stage": 125
+        }
+      },
+      "37": {
+        "n": 838,
+        "baseline": {
+          "mae": 0.8341491646778043,
+          "rmse": 1.8023424783619446
+        },
+        "adjusted": {
+          "mae": 0.8327255369928401,
+          "rmse": 1.7994074117366774
+        },
+        "boosted": {
+          "mae": 0.8847517899761338,
+          "rmse": 1.785386321618499
+        },
+        "two_stage": {
+          "mae": 0.8818293556085919,
+          "rmse": 1.79061687514557
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 6
+          },
+          "recent_minutes": {
+            "new_player": 9
+          }
+        },
+        "top_points": {
+          "baseline": 87,
+          "adjusted": 90,
+          "boosted": 96,
+          "two_stage": 96
+        }
+      },
+      "38": {
+        "n": 840,
+        "baseline": {
+          "mae": 0.9325166666666668,
+          "rmse": 1.8778815369097877
+        },
+        "adjusted": {
+          "mae": 0.9320416666666667,
+          "rmse": 1.8788614133869177
+        },
+        "boosted": {
+          "mae": 0.921029761904762,
+          "rmse": 1.7791542008038808
+        },
+        "two_stage": {
+          "mae": 0.9188999999999999,
+          "rmse": 1.7902413943376463
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 2
+          },
+          "recent_minutes": {
+            "new_player": 10
+          }
+        },
+        "top_points": {
+          "baseline": 83,
+          "adjusted": 85,
+          "boosted": 61,
+          "two_stage": 59
+        }
+      }
+    },
+    "sensitivity": {
+      "first_gw": 25,
+      "stages": {
+        "scheduled": 11141,
+        "played": 4089,
+        "brier": 0.06745348124635886,
+        "mean_probability": 0.3788812355640406,
+        "observed": 0.36702270891302397,
+        "conditional_mae": 2.1089838637532416
+      },
+      "all_players": {
+        "n": 11550,
+        "baseline": {
+          "mae": 0.8536898701298702,
+          "rmse": 1.8559813177799103
+        },
+        "adjusted": {
+          "mae": 0.8487335064935064,
+          "rmse": 1.8460187952404365
+        },
+        "boosted": {
+          "mae": 0.88727341991342,
+          "rmse": 1.8133559216825854
+        },
+        "two_stage": {
+          "mae": 0.8829815584415586,
+          "rmse": 1.841829786707627
+        }
+      },
+      "available_with_minutes": {
+        "n": 5662,
+        "baseline": {
+          "mae": 1.6338539385376194,
+          "rmse": 2.596922236943823
+        },
+        "adjusted": {
+          "mae": 1.6236400565171316,
+          "rmse": 2.5824740922123643
+        },
+        "boosted": {
+          "mae": 1.6625367361356411,
+          "rmse": 2.533800352065204
+        },
+        "two_stage": {
+          "mae": 1.6825844224655597,
+          "rmse": 2.574883547692051
+        }
+      },
+      "top_five_per_position": {
+        "baseline": 4.5321428571428575,
+        "adjusted": 4.917857142857143,
+        "boosted": 4.935714285714286,
+        "two_stage": 4.5321428571428575
+      },
+      "picks_per_method": 280,
+      "fallbacks": {
+        "recent_minutes": {
+          "new_player": 104,
+          "changed_team": 23
+        },
+        "last_minutes": {
+          "new_player": 32,
+          "changed_team": 4,
+          "no_matches": 409
+        }
+      },
+      "bootstrap": {
+        "unit": "gameweek",
+        "weeks": 14,
+        "draws": 50000,
+        "seed": 42,
+        "comparisons": {
+          "adjusted_minus_baseline": {
+            "all_mae": {
+              "delta": -0.004956363636363426,
+              "ci95": [
+                -0.0070079811975350655,
+                -0.002996012690930469
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.00996252253947394,
+              "ci95": [
+                -0.013731064626820572,
+                -0.006212368514904448
+              ]
+            },
+            "active_mae": {
+              "delta": -0.010213882020487786,
+              "ci95": [
+                -0.014342660466086055,
+                -0.00629124782817139
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.014448144731458612,
+              "ci95": [
+                -0.020226134793046392,
+                -0.008784343707625515
+              ]
+            },
+            "top_five": {
+              "delta": 0.38571428571428523,
+              "ci95": [
+                0.22142857142857153,
+                0.5714285714285712
+              ]
+            }
+          },
+          "boosted_minus_baseline": {
+            "all_mae": {
+              "delta": 0.033583549783549715,
+              "ci95": [
+                0.024500061381854774,
+                0.04076394970457463
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.04262539609732485,
+              "ci95": [
+                -0.05810274130712161,
+                -0.028083562574385133
+              ]
+            },
+            "active_mae": {
+              "delta": 0.028682797598021947,
+              "ci95": [
+                0.011948788326368582,
+                0.04285527214815518
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.06312188487861903,
+              "ci95": [
+                -0.08466182677580689,
+                -0.04273516669915387
+              ]
+            },
+            "top_five": {
+              "delta": 0.40357142857142847,
+              "ci95": [
+                -0.03571428571428561,
+                0.7964285714285717
+              ]
+            }
+          },
+          "boosted_minus_adjusted": {
+            "all_mae": {
+              "delta": 0.03853991341991314,
+              "ci95": [
+                0.028601367013359746,
+                0.046414668587485934
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.03266287355785091,
+              "ci95": [
+                -0.04972295361755535,
+                -0.017021042804236605
+              ]
+            },
+            "active_mae": {
+              "delta": 0.03889667961850973,
+              "ci95": [
+                0.02031673586986409,
+                0.05449617651607709
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.048673740147160416,
+              "ci95": [
+                -0.07243707568734552,
+                -0.026484871038968606
+              ]
+            },
+            "top_five": {
+              "delta": 0.017857142857143238,
+              "ci95": [
+                -0.47142857142857153,
+                0.4571428571428573
+              ]
+            }
+          },
+          "two_stage_minus_baseline": {
+            "all_mae": {
+              "delta": 0.02929168831168838,
+              "ci95": [
+                0.017813990457266362,
+                0.04016846497452027
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.014151531072283063,
+              "ci95": [
+                -0.045960694256633725,
+                0.026416112709388432
+              ]
+            },
+            "active_mae": {
+              "delta": 0.04873048392794033,
+              "ci95": [
+                0.02514194367372089,
+                0.07232348713994152
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.02203868925177188,
+              "ci95": [
+                -0.06828060112625149,
+                0.037706373574643015
+              ]
+            },
+            "top_five": {
+              "delta": 0.0,
+              "ci95": [
+                -0.5571428571428569,
+                0.4892857142857139
+              ]
+            }
+          },
+          "two_stage_minus_adjusted": {
+            "all_mae": {
+              "delta": 0.034248051948051805,
+              "ci95": [
+                0.02167567457785101,
+                0.04627763458577691
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.004189008532809124,
+              "ci95": [
+                -0.03780231324898601,
+                0.03859849931941233
+              ]
+            },
+            "active_mae": {
+              "delta": 0.05894436594842811,
+              "ci95": [
+                0.03300772039415821,
+                0.08507435127666234
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.007590544520313269,
+              "ci95": [
+                -0.05638023745565652,
+                0.05544798666443702
+              ]
+            },
+            "top_five": {
+              "delta": -0.38571428571428523,
+              "ci95": [
+                -0.9428571428571431,
+                0.07142857142857117
+              ]
+            }
+          },
+          "two_stage_minus_boosted": {
+            "all_mae": {
+              "delta": -0.004291861471861336,
+              "ci95": [
+                -0.012497182594634814,
+                0.0036694409292735574
+              ]
+            },
+            "all_rmse": {
+              "delta": 0.02847386502504179,
+              "ci95": [
+                0.004538060641332781,
+                0.06474972899931626
+              ]
+            },
+            "active_mae": {
+              "delta": 0.02004768632991838,
+              "ci95": [
+                0.0054521878911923845,
+                0.0373175971334255
+              ]
+            },
+            "active_rmse": {
+              "delta": 0.04108319562684715,
+              "ci95": [
+                0.005654499261988711,
+                0.09455111088739614
+              ]
+            },
+            "top_five": {
+              "delta": -0.40357142857142847,
+              "ci95": [
+                -0.7678571428571423,
+                -0.04642857142857171
+              ]
+            }
+          }
+        }
+      }
+    },
+    "forecast_digest": "2dfe486b829936e53007d60e62d89c6666d671be5b2fd65746dacc165a413e3c"
+  },
+  "retrospective": {
+    "stages": {
+      "scheduled": 6051,
+      "played": 2772,
+      "brier": 0.07856658124788755,
+      "mean_probability": 0.4596325844306307,
+      "observed": 0.45810609816559245,
+      "conditional_mae": 2.097795720121672
+    },
+    "all_players": {
+      "n": 6051,
+      "baseline": {
+        "mae": 1.0893741530325567,
+        "rmse": 2.089774070802198
+      },
+      "adjusted": {
+        "mae": 1.09187721037845,
+        "rmse": 2.0902593700725682
+      },
+      "boosted": {
+        "mae": 1.1056550983308544,
+        "rmse": 2.0299553859906734
+      },
+      "two_stage": {
+        "mae": 1.0986936043629152,
+        "rmse": 2.031434320200804
+      }
+    },
+    "available_with_minutes": {
+      "n": 3474,
+      "baseline": {
+        "mae": 1.7656793321819226,
+        "rmse": 2.698419707365488
+      },
+      "adjusted": {
+        "mae": 1.7692081174438687,
+        "rmse": 2.69916311807874
+      },
+      "boosted": {
+        "mae": 1.7895932642487045,
+        "rmse": 2.6170442520988955
+      },
+      "two_stage": {
+        "mae": 1.7939375359815772,
+        "rmse": 2.6207609678057646
+      }
+    },
+    "top_five_per_position": {
+      "baseline": 4.366666666666666,
+      "adjusted": 4.322222222222222,
+      "boosted": 4.477777777777778,
+      "two_stage": 4.588888888888889
+    },
+    "picks_per_method": 180,
+    "fallbacks": {
+      "recent_minutes": {
+        "missing_capture": 1335,
+        "new_player": 29
+      },
+      "last_minutes": {
+        "new_player": 12
+      }
+    },
+    "bootstrap": {
+      "unit": "gameweek",
+      "weeks": 9,
+      "draws": 50000,
+      "seed": 42,
+      "comparisons": {
+        "adjusted_minus_baseline": {
+          "all_mae": {
+            "delta": 0.002503057345893289,
+            "ci95": [
+              -0.002885806578644373,
+              0.008942937479324842
+            ]
+          },
+          "all_rmse": {
+            "delta": 0.0004852992703701098,
+            "ci95": [
+              -0.006782348838159535,
+              0.008837683693025872
+            ]
+          },
+          "active_mae": {
+            "delta": 0.0035287852619465543,
+            "ci95": [
+              -0.005033966609095941,
+              0.013594415659182957
+            ]
+          },
+          "active_rmse": {
+            "delta": 0.000743410713252235,
+            "ci95": [
+              -0.008053908053952785,
+              0.010793206595559823
+            ]
+          },
+          "top_five": {
+            "delta": -0.04444444444444429,
+            "ci95": [
+              -0.25,
+              0.16666666666666696
+            ]
+          }
+        },
+        "boosted_minus_baseline": {
+          "all_mae": {
+            "delta": 0.01628094529829771,
+            "ci95": [
+              -0.00018364048927095686,
+              0.030574517247070387
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.05981868481152475,
+            "ci95": [
+              -0.0800978653000733,
+              -0.03953991845453908
+            ]
+          },
+          "active_mae": {
+            "delta": 0.02391393206678183,
+            "ci95": [
+              -0.0016085624129787643,
+              0.044825442099258206
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.08137545526659196,
+            "ci95": [
+              -0.10827554641363,
+              -0.05402045291272595
+            ]
+          },
+          "top_five": {
+            "delta": 0.1111111111111116,
+            "ci95": [
+              -0.4055555555555559,
+              0.6499999999999995
+            ]
+          }
+        },
+        "boosted_minus_adjusted": {
+          "all_mae": {
+            "delta": 0.013777887952404422,
+            "ci95": [
+              -0.004158827426300027,
+              0.030392021101219635
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.06030398408189486,
+            "ci95": [
+              -0.08167151537407129,
+              -0.03905093133591331
+            ]
+          },
+          "active_mae": {
+            "delta": 0.020385146804835275,
+            "ci95": [
+              -0.007054461816411753,
+              0.04488691661099952
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.08211886597984419,
+            "ci95": [
+              -0.11095666708111018,
+              -0.053762114903133054
+            ]
+          },
+          "top_five": {
+            "delta": 0.1555555555555559,
+            "ci95": [
+              -0.42777777777777803,
+              0.7444444444444445
+            ]
+          }
+        },
+        "two_stage_minus_baseline": {
+          "all_mae": {
+            "delta": 0.009319451330358275,
+            "ci95": [
+              -0.009944213846920347,
+              0.025130535360211592
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.05833975060139407,
+            "ci95": [
+              -0.08000354365045181,
+              -0.03725303357257115
+            ]
+          },
+          "active_mae": {
+            "delta": 0.028258203799654602,
+            "ci95": [
+              -0.0024450581395347726,
+              0.05267091001239458
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.07765873955972324,
+            "ci95": [
+              -0.10672791704890086,
+              -0.04944061847266612
+            ]
+          },
+          "top_five": {
+            "delta": 0.22222222222222232,
+            "ci95": [
+              -0.4222222222222225,
+              0.927777777777778
+            ]
+          }
+        },
+        "two_stage_minus_adjusted": {
+          "all_mae": {
+            "delta": 0.006816393984464986,
+            "ci95": [
+              -0.01352580056412811,
+              0.024937098633294852
+            ]
+          },
+          "all_rmse": {
+            "delta": -0.05882504987176418,
+            "ci95": [
+              -0.08180318832214484,
+              -0.03604150269529738
+            ]
+          },
+          "active_mae": {
+            "delta": 0.024729418537708048,
+            "ci95": [
+              -0.007339162905713002,
+              0.052692705341757184
+            ]
+          },
+          "active_rmse": {
+            "delta": -0.07840215027297548,
+            "ci95": [
+              -0.10963048027760404,
+              -0.0480112674310087
+            ]
+          },
+          "top_five": {
+            "delta": 0.2666666666666666,
+            "ci95": [
+              -0.46111111111111125,
+              0.9944444444444445
+            ]
+          }
+        },
+        "two_stage_minus_boosted": {
+          "all_mae": {
+            "delta": -0.006961493967939436,
+            "ci95": [
+              -0.010947837570155272,
+              -0.003161991738520167
+            ]
+          },
+          "all_rmse": {
+            "delta": 0.001478934210130678,
+            "ci95": [
+              -0.0018095340901314039,
+              0.005001609650611317
+            ]
+          },
+          "active_mae": {
+            "delta": 0.004344271732872773,
+            "ci95": [
+              -0.0020385975250443167,
+              0.01078935382863655
+            ]
+          },
+          "active_rmse": {
+            "delta": 0.0037167157068687118,
+            "ci95": [
+              -0.0006398242575676891,
+              0.008949904289586197
+            ]
+          },
+          "top_five": {
+            "delta": 0.11111111111111072,
+            "ci95": [
+              -0.1722222222222216,
+              0.3944444444444448
+            ]
+          }
+        }
+      }
+    },
+    "by_week": {
+      "7": {
+        "n": 667,
+        "baseline": {
+          "mae": 1.1203418290854572,
+          "rmse": 2.077131595293836
+        },
+        "adjusted": {
+          "mae": 1.1431964017991005,
+          "rmse": 2.103852987094
+        },
+        "boosted": {
+          "mae": 1.125632683658171,
+          "rmse": 2.0083844331910803
+        },
+        "two_stage": {
+          "mae": 1.1218170914542729,
+          "rmse": 2.010846660949828
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "missing_capture": 667
+          }
+        },
+        "top_points": {
+          "baseline": 76,
+          "adjusted": 68,
+          "boosted": 85,
+          "two_stage": 78
+        }
+      },
+      "8": {
+        "n": 668,
+        "baseline": {
+          "mae": 1.1715748502994012,
+          "rmse": 2.165659424405179
+        },
+        "adjusted": {
+          "mae": 1.169431137724551,
+          "rmse": 2.162907119961659
+        },
+        "boosted": {
+          "mae": 1.135564371257485,
+          "rmse": 2.045220169911585
+        },
+        "two_stage": {
+          "mae": 1.1174520958083831,
+          "rmse": 2.041647722344795
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "missing_capture": 668
+          },
+          "last_minutes": {
+            "new_player": 1
+          }
+        },
+        "top_points": {
+          "baseline": 76,
+          "adjusted": 66,
+          "boosted": 79,
+          "two_stage": 89
+        }
+      },
+      "9": {
+        "n": 669,
+        "baseline": {
+          "mae": 0.9960284005979073,
+          "rmse": 1.8495571024805704
+        },
+        "adjusted": {
+          "mae": 0.9865276532137518,
+          "rmse": 1.8293116363212334
+        },
+        "boosted": {
+          "mae": 1.0056816143497758,
+          "rmse": 1.7913058472148378
+        },
+        "two_stage": {
+          "mae": 1.002286995515695,
+          "rmse": 1.7912221203982175
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 1
+          },
+          "recent_minutes": {
+            "new_player": 2
+          }
+        },
+        "top_points": {
+          "baseline": 96,
+          "adjusted": 89,
+          "boosted": 119,
+          "two_stage": 121
+        }
+      },
+      "10": {
+        "n": 670,
+        "baseline": {
+          "mae": 1.0397074626865672,
+          "rmse": 2.0251278699263016
+        },
+        "adjusted": {
+          "mae": 1.0366044776119405,
+          "rmse": 2.019226428278096
+        },
+        "boosted": {
+          "mae": 1.0667955223880596,
+          "rmse": 1.964318757380536
+        },
+        "two_stage": {
+          "mae": 1.055568656716418,
+          "rmse": 1.9588214911850335
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 3
+          },
+          "last_minutes": {
+            "new_player": 1
+          }
+        },
+        "top_points": {
+          "baseline": 131,
+          "adjusted": 130,
+          "boosted": 117,
+          "two_stage": 117
+        }
+      },
+      "11": {
+        "n": 672,
+        "baseline": {
+          "mae": 1.165202380952381,
+          "rmse": 2.2501481571591384
+        },
+        "adjusted": {
+          "mae": 1.168171130952381,
+          "rmse": 2.250357901759608
+        },
+        "boosted": {
+          "mae": 1.1764345238095237,
+          "rmse": 2.1877237103295504
+        },
+        "two_stage": {
+          "mae": 1.1734627976190477,
+          "rmse": 2.1882035055828877
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 2
+          },
+          "recent_minutes": {
+            "new_player": 4
+          }
+        },
+        "top_points": {
+          "baseline": 81,
+          "adjusted": 83,
+          "boosted": 73,
+          "two_stage": 86
+        }
+      },
+      "12": {
+        "n": 674,
+        "baseline": {
+          "mae": 1.0691943620178042,
+          "rmse": 2.1699796464879815
+        },
+        "adjusted": {
+          "mae": 1.0665964391691394,
+          "rmse": 2.1651856486627366
+        },
+        "boosted": {
+          "mae": 1.1055192878338278,
+          "rmse": 2.113699749037246
+        },
+        "two_stage": {
+          "mae": 1.1081186943620178,
+          "rmse": 2.12567487276122
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 5
+          },
+          "last_minutes": {
+            "new_player": 2
+          }
+        },
+        "top_points": {
+          "baseline": 88,
+          "adjusted": 88,
+          "boosted": 93,
+          "two_stage": 91
+        }
+      },
+      "13": {
+        "n": 675,
+        "baseline": {
+          "mae": 1.024365925925926,
+          "rmse": 1.9215873727497044
+        },
+        "adjusted": {
+          "mae": 1.0373881481481482,
+          "rmse": 1.9359302837921888
+        },
+        "boosted": {
+          "mae": 1.0308666666666668,
+          "rmse": 1.8597376441813465
+        },
+        "two_stage": {
+          "mae": 1.0205274074074073,
+          "rmse": 1.8558461526274808
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 5
+          },
+          "last_minutes": {
+            "new_player": 1
+          }
+        },
+        "top_points": {
+          "baseline": 73,
+          "adjusted": 84,
+          "boosted": 67,
+          "two_stage": 55
+        }
+      },
+      "14": {
+        "n": 677,
+        "baseline": {
+          "mae": 1.1088301329394388,
+          "rmse": 2.143591332113875
+        },
+        "adjusted": {
+          "mae": 1.107666174298375,
+          "rmse": 2.139366710779278
+        },
+        "boosted": {
+          "mae": 1.1472821270310192,
+          "rmse": 2.090678764352954
+        },
+        "two_stage": {
+          "mae": 1.1435125553914327,
+          "rmse": 2.09625366331818
+        },
+        "fallbacks": {
+          "last_minutes": {
+            "new_player": 2
+          },
+          "recent_minutes": {
+            "new_player": 5
+          }
+        },
+        "top_points": {
+          "baseline": 104,
+          "adjusted": 103,
+          "boosted": 81,
+          "two_stage": 81
+        }
+      },
+      "15": {
+        "n": 679,
+        "baseline": {
+          "mae": 1.1092754050073639,
+          "rmse": 2.1706233761163087
+        },
+        "adjusted": {
+          "mae": 1.1115184094256259,
+          "rmse": 2.1705588249724275
+        },
+        "boosted": {
+          "mae": 1.156379970544919,
+          "rmse": 2.169793167966149
+        },
+        "two_stage": {
+          "mae": 1.1447290132547865,
+          "rmse": 2.174023628631892
+        },
+        "fallbacks": {
+          "recent_minutes": {
+            "new_player": 5
+          },
+          "last_minutes": {
+            "new_player": 2
+          }
+        },
+        "top_points": {
+          "baseline": 61,
+          "adjusted": 67,
+          "boosted": 92,
+          "two_stage": 108
+        }
+      }
+    },
+    "sensitivity": {
+      "first_gw": 9,
+      "stages": {
+        "scheduled": 4716,
+        "played": 2165,
+        "brier": 0.07404971667488425,
+        "mean_probability": 0.45922730687309793,
+        "observed": 0.4590754877014419,
+        "conditional_mae": 2.1058982056379536
+      },
+      "all_players": {
+        "n": 4716,
+        "baseline": {
+          "mae": 1.073350932994063,
+          "rmse": 2.0805925858441676
+        },
+        "adjusted": {
+          "mae": 1.0736337998303647,
+          "rmse": 2.0778244950196054
+        },
+        "boosted": {
+          "mae": 1.0985930873621714,
+          "rmse": 2.0308195290324487
+        },
+        "two_stage": {
+          "mae": 1.0927661153519932,
+          "rmse": 2.0328805148505493
+        }
+      },
+      "available_with_minutes": {
+        "n": 2724,
+        "baseline": {
+          "mae": 1.740748898678414,
+          "rmse": 2.679914288550931
+        },
+        "adjusted": {
+          "mae": 1.7410800293685753,
+          "rmse": 2.6768081368977708
+        },
+        "boosted": {
+          "mae": 1.7765983847283406,
+          "rmse": 2.612700104822331
+        },
+        "two_stage": {
+          "mae": 1.7834394273127754,
+          "rmse": 2.617379000494963
+        }
+      },
+      "top_five_per_position": {
+        "baseline": 4.5285714285714285,
+        "adjusted": 4.6,
+        "boosted": 4.585714285714285,
+        "two_stage": 4.707142857142857
+      },
+      "picks_per_method": 140,
+      "fallbacks": {
+        "last_minutes": {
+          "new_player": 11
+        },
+        "recent_minutes": {
+          "new_player": 29
+        }
+      },
+      "bootstrap": {
+        "unit": "gameweek",
+        "weeks": 7,
+        "draws": 50000,
+        "seed": 42,
+        "comparisons": {
+          "adjusted_minus_baseline": {
+            "all_mae": {
+              "delta": 0.0002828668363017428,
+              "ci95": [
+                -0.004194976585781163,
+                0.005299047619047537
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.002768090824562641,
+              "ci95": [
+                -0.009317023485682974,
+                0.003744130626421427
+              ]
+            },
+            "active_mae": {
+              "delta": 0.0003311306901618849,
+              "ci95": [
+                -0.007048321652526557,
+                0.008847970479705314
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.003106151653160083,
+              "ci95": [
+                -0.011238096592570024,
+                0.005206724816227748
+              ]
+            },
+            "top_five": {
+              "delta": 0.07142857142857117,
+              "ci95": [
+                -0.121428571428571,
+                0.27142857142857135
+              ]
+            }
+          },
+          "boosted_minus_baseline": {
+            "all_mae": {
+              "delta": 0.025242154368108283,
+              "ci95": [
+                0.014375955819880826,
+                0.03625629097060701
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.049773056811719396,
+              "ci95": [
+                -0.06041028542292515,
+                -0.032061271051833096
+              ]
+            },
+            "active_mae": {
+              "delta": 0.03584948604992699,
+              "ci95": [
+                0.018594037541406205,
+                0.05185388295914595
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.06721418372859977,
+              "ci95": [
+                -0.08215004439418383,
+                -0.04377666909195144
+              ]
+            },
+            "top_five": {
+              "delta": 0.05714285714285694,
+              "ci95": [
+                -0.5857142857142854,
+                0.7428571428571429
+              ]
+            }
+          },
+          "boosted_minus_adjusted": {
+            "all_mae": {
+              "delta": 0.02495928753180654,
+              "ci95": [
+                0.011532271762207946,
+                0.03711266412537029
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.047004965987156755,
+              "ci95": [
+                -0.061634501833960575,
+                -0.02884582252631329
+              ]
+            },
+            "active_mae": {
+              "delta": 0.03551835535976511,
+              "ci95": [
+                0.011917672886937458,
+                0.054465930018416264
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.06410803207543969,
+              "ci95": [
+                -0.08294971354888636,
+                -0.039959410271008355
+              ]
+            },
+            "top_five": {
+              "delta": -0.014285714285714235,
+              "ci95": [
+                -0.685714285714285,
+                0.7357142857142849
+              ]
+            }
+          },
+          "two_stage_minus_baseline": {
+            "all_mae": {
+              "delta": 0.019415182357930272,
+              "ci95": [
+                0.007859600679694045,
+                0.030774931187804277
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.047712070993618294,
+              "ci95": [
+                -0.06167503000331955,
+                -0.02860365663101705
+              ]
+            },
+            "active_mae": {
+              "delta": 0.04269052863436107,
+              "ci95": [
+                0.023455349995095916,
+                0.060533357505438534
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.06253528805596797,
+              "ci95": [
+                -0.08170081006712238,
+                -0.03742297350436097
+              ]
+            },
+            "top_five": {
+              "delta": 0.17857142857142883,
+              "ci95": [
+                -0.628571428571429,
+                1.1000000000000005
+              ]
+            }
+          },
+          "two_stage_minus_adjusted": {
+            "all_mae": {
+              "delta": 0.01913231552162853,
+              "ci95": [
+                0.0043174569423769515,
+                0.03199112801013948
+              ]
+            },
+            "all_rmse": {
+              "delta": -0.04494398016905565,
+              "ci95": [
+                -0.06234891756913265,
+                -0.02548721330887654
+              ]
+            },
+            "active_mae": {
+              "delta": 0.042359397944199184,
+              "ci95": [
+                0.017099705665930554,
+                0.06355592225889217
+              ]
+            },
+            "active_rmse": {
+              "delta": -0.05942913640280789,
+              "ci95": [
+                -0.08154331384166102,
+                -0.03372135236630047
+              ]
+            },
+            "top_five": {
+              "delta": 0.10714285714285765,
+              "ci95": [
+                -0.7642857142857151,
+                1.0357142857142856
+              ]
+            }
+          },
+          "two_stage_minus_boosted": {
+            "all_mae": {
+              "delta": -0.005826972010178011,
+              "ci95": [
+                -0.009187486744432372,
+                -0.0019853336310912714
+              ]
+            },
+            "all_rmse": {
+              "delta": 0.002060985818101102,
+              "ci95": [
+                -0.0019404462032623915,
+                0.006249518609345639
+              ]
+            },
+            "active_mae": {
+              "delta": 0.006841042584434076,
+              "ci95": [
+                0.0016902818991098023,
+                0.01351367116296065
+              ]
+            },
+            "active_rmse": {
+              "delta": 0.0046788956726318,
+              "ci95": [
+                -0.00044772859200437054,
+                0.010936697237869275
+              ]
+            },
+            "top_five": {
+              "delta": 0.12142857142857189,
+              "ci95": [
+                -0.18571428571428594,
+                0.44285714285714306
+              ]
+            }
+          }
+        }
+      }
+    },
+    "forecast_digest": "cecda6f1c0b8f027a5f0ef10346c6b9fb024f4f2f31bd839730e5f6aeb385cd2"
+  }
+}

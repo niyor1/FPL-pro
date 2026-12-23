@@ -131,7 +131,7 @@ def check_previous(players, previous):
 
 
 def season():
-    """Yield a snapshot and its separate final label map for each decision."""
+    """Yield a pre-deadline snapshot and separate weekly points and minutes."""
     manifest = read(MANIFEST)
     dates = {int(r["id"]): r["deadline_time"] for r in table("gameweek_summaries")}
     people = {int(r["player_id"]): r for r in table("players")}
@@ -154,7 +154,14 @@ def season():
                     ),
                     "Player identity changed",
                 )
-                labels = {i: int(r["event_points"]) for i, r in results[g].items()}
+                labels = {
+                    i: dict(
+                        points=int(r["event_points"]),
+                        minutes=int(r["minutes"])
+                        - int(results[g - 1].get(i, {}).get("minutes", 0)),
+                    )
+                    for i, r in results[g].items()
+                }
                 require(
                     index(players).keys() <= labels.keys(), "Missing player outcomes"
                 )

@@ -33,29 +33,52 @@ python -m src.forecast.season predict
 python -m src.forecast.season evaluate
 ```
 
-- `predict` reads the latest local 2026/27 capture and writes player rankings, availability, fixture counts and both point estimates to `outputs/points-2025/2026-gwN.json`. Check the capture time and deadline. Refresh with `python -m src.ingest.run` when needed.
+- `predict` reads the latest local 2026/27 capture and writes player rankings, availability, fixture counts, minutes fallbacks and all four forecasts to `outputs/points-2025/2026-gwN.json`. The list is sorted by direct boosted points. Each player also has `p_play`, `points_if_play` and the resulting `two_stage` estimate. Check the capture time and deadline. Refresh with `python -m src.ingest.run` when needed.
 - `evaluate` requires captures and completed results for GW7–15 and uses GW6 for recent minutes when present. It scores the frozen 2025/26 fit without retraining and writes `outputs/points-2025/retrospective.json`. See [historical replay](#data-and-historical-replay) for data setup. These weeks have been used in earlier project research.
+
+Run `python -m src.forecast.season compare` to retrain, run both evaluations and regenerate the [aggregate results](points-2025.json). It replaces the local model and both evaluation reports. The public summary includes input fingerprints, settings, sample counts, weekly results and paired confidence intervals. Player rows and weights stay local. Reproducing the 2026/27 numbers requires the same captures and results listed by digest in `retrospective_inputs`.
 
 ### Data and limits
 
 The [manifest](../configs/deadlines-2025.json) pins the last [FPL-Core-Insights](https://github.com/olbauday/FPL-Core-Insights) Git revision found before each deadline and hashes the files used. The [loader](../src/ingest/deadlines.py) caches them in `data/raw/2025/deadlines/`. Commit times cannot establish the freshness of every news or price update. The final archive supplies labels and audit checks. The loader checks pre-deadline minutes, starts, points, xG, xA and xG conceded against the prior round. GW1 supplies fixture history because its player totals include the previous season.
 
-The dated fixture files need corrections for [GW31](https://www.premierleague.com/en/news/4593685), [GW33](https://www.premierleague.com/en/news/4624106) and [GW36](https://www.premierleague.com/en/news/4637009). The model gives blanks zero points. For doubles it averages opponent features, fits average points per match with double weight and multiplies the prediction by two. Of 28,961 player-weeks, 28,552 have fixtures and contribute to fitting. Players who miss a scheduled game stay in the sample.
+The dated fixture files need corrections for [GW31](https://www.premierleague.com/en/news/4593685), [GW33](https://www.premierleague.com/en/news/4624106) and [GW36](https://www.premierleague.com/en/news/4637009). Both ML models give blanks zero points. For doubles the direct model averages opponent features, fits average points per match with double weight and multiplies the prediction by two. Of 28,961 player-weeks, 28,552 have fixtures and contribute to fitting. Players who miss a scheduled game stay in the sample.
 
-Inputs include price, position, availability, form, playing time, scoring, venue and team and opponent expected goals. Team totals approximate strength by grouping player statistics by current club, which can misattribute earlier performances after a transfer. Missing one- or three-week minutes history falls back to the season average. The baseline uses neutral fixture difficulty for 2025/26 because the archive lacks official ratings. It uses captured difficulty for 2026/27.
+Inputs include price, position, availability, form, playing time, scoring, venue and team and opponent expected goals. Team totals approximate strength by grouping player statistics by current club, which can misattribute earlier performances after a transfer. We sum players' xG and divide summed xG conceded (xGC) by 11 because a chance is recorded against each player on the pitch.
 
-### Initial comparison
+The [shared feature builder](../src/forecast/season_features.py) divides minutes gained over the last one or three gameweeks by completed team matches in that window. A double with 150 minutes contributes 75 minutes per match. When a window has no matches, history is incomplete, the player changed clubs or the minutes change is implausible, it uses season minutes per team match. Each affected row records a reason per feature. Counts can overlap across features. GW4 and GW5 captures were absent, so the three-week input used the season rate for 1,335 rows in 2026/27 GW7–8. Player identity mismatches stop the run.
+
+Feature version 2 invalidates the original model. Loading also checks a digest of the training and feature sources, input manifest, outcome revision, scikit-learn version and settings. Feature names must match in order before prediction. Rerun training if any check fails.
+
+### Forecast methods
+
+- **Original formula** uses neutral fixture difficulty for 2025/26 because official ratings are missing. It uses captured ratings for 2026/27.
+- **Fixture-adjusted formula** changes only the difficulty input, once per fixture. Divide each opponent's cumulative xG and xGC by the corresponding league average per team match. Subtract the second quantity from the first and divide by the opponent's games played plus five. The five extra matches shrink early estimates towards neutral. Add twice this difference to 3 and clamp to 1–5. The dashboard formula then applies its usual 12% adjustment per difficulty step. Zero history gives neutral difficulty. These are fixed assumptions.
+- **Boosted trees** retain the original experimental defaults. The squared-error model uses 70 iterations at learning rate 0.06, 10 leaves at most, at least 60 samples per leaf and L2 regularisation of 5. These choices limit tree complexity and shrink updates on one season of data. They were set manually before the initial run without a tuning sweep. Early stopping is disabled to avoid a random internal validation split. Seed 42 and a single training thread support repeatability.
+- **Two-stage forecast** multiplies the probability of recording any minutes by expected weekly points given an appearance. A boosted classifier uses the 28,552 scheduled player-weeks. A separate boosted regressor fits the 11,053 with positive minutes, including those scoring zero or negative points. Both use the same tree settings and add fixture count to the original inputs. Each double is one weekly observation for both stages. Blanks receive zero. A zero-minute deduction is possible and is scored in the evaluation, though the model assumes zero expected points for no appearance.
+
+The [historical loader](../src/ingest/deadlines.py) derives appearance labels from changes in cumulative minutes. The 2026/27 evaluation uses final weekly minutes. Neither label enters the prediction inputs. On scheduled player-weeks the appearance Brier score (mean squared probability error) was 0.0656 for GW11–38 and 0.0786 for the following season's GW7–15. In the latter period the mean forecast probability was 46.0% and 45.8% actually appeared. The model assumes the archived availability flags were current at capture time.
+
+### Paired comparison
 
 For players marked selectable and available who had already played this season, lower mean absolute error (MAE) and root mean squared error (RMSE) are better. RMSE gives extra weight to large misses. The last column averages actual points for each method's five highest-ranked players per position per week.
 
 | Evaluation | Method | MAE | RMSE | Points per top pick |
 |---|---|---:|---:|---:|
 | 2025/26 GW11–38 | Formula, neutral difficulty | 1.712 | 2.688 | 4.30 |
-| 2025/26 GW11–38 | Boosted trees | 1.724 | 2.612 | 4.60 |
+| 2025/26 GW11–38 | Fixture-adjusted formula | 1.703 | 2.676 | 4.48 |
+| 2025/26 GW11–38 | Boosted trees | 1.727 | 2.612 | 4.49 |
+| 2025/26 GW11–38 | Two-stage | 1.744 | 2.634 | 4.31 |
 | 2026/27 GW7–15 | Dashboard formula | 1.766 | 2.698 | 4.37 |
-| 2026/27 GW7–15 | Boosted trees | 1.791 | 2.622 | 4.46 |
+| 2026/27 GW7–15 | Fixture-adjusted formula | 1.769 | 2.699 | 4.32 |
+| 2026/27 GW7–15 | Boosted trees | 1.790 | 2.617 | 4.48 |
+| 2026/27 GW7–15 | Two-stage | 1.794 | 2.621 | 4.59 |
 
-The experiment measures one-week player forecasts. The rankings ignore squad budgets, hits and captaincy. Nine retrospective weeks give limited evidence of transfer gains. The dashboard continues to use its existing formula.
+Each method sees the same dates, players and targets. The [paired bootstrap](../src/forecast/season_report.py) resamples whole gameweeks with replacement 50,000 times using seed 42, with the same draws for all methods. It recomputes pooled errors and points per pick, then takes the 2.5th and 97.5th percentiles of each difference. The 2025/26 comparison covers 10,933 active player-weeks and 560 picks per method. The 2026/27 comparison covers 3,474 and 180 respectively.
+
+In 2025/26, boosted trees gained 0.013 points per pick over the adjusted formula (95% interval −0.30 to +0.32). In 2026/27 they gained 0.111 over the dashboard formula (−0.41 to +0.65). The ML model reduced RMSE in both periods but increased MAE. The intervals describe variation across the observed weeks with fixed forecasts. Adjacent weeks may be correlated, and the nine-week comparison is particularly uncertain.
+
+The `sensitivity` sections rescore the same predictions on GW25–38 and GW9–15 respectively. Excluding the two weeks missing earlier captures reduces the direct model's advantage over the dashboard to 0.057 points per pick. These are retrospective checks. Rankings ignore budgets, hits and captaincy. The dashboard continues to use its existing formula.
 
 ## Data and historical replay
 

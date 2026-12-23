@@ -18,6 +18,7 @@ Read the [related projects and documentation](related-work.md) for design contex
 3. [Teacher experiment](teacher.md) compares training labels from rules and the existing teacher.
 4. [Offline audit](offline-evaluation.md) checks overlap, repeated comparisons and fallback behaviour.
 5. [Validation](validation.md) covers replication across seeds, seven policies and prospective evaluation.
+6. [Player points comparison](experiments.md#paired-comparison) compares four one-week forecasts with [aggregate results and intervals](points-2025.json).
 
 ## Historical notes
 
