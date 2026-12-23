@@ -69,7 +69,20 @@ def test_run_ledger(tmp_path, monkeypatch):
         rows = db.execute("SELECT * FROM runs ORDER BY id").fetchall()
         assert [r["state"] for r in rows] == ["complete", "failed"]
         assert "private details" not in rows[1]["results"]
-        assert rows[0]["seconds"] >= 0 and rows[0]["peak_mib"] > 0
+        assert rows[0]["seconds"] >= 0
+        if tracking.resource is not None:
+            assert rows[0]["peak_mib"] > 0
+
+
+def test_run_ledger_without_resource(monkeypatch):
+    from src import tracking
+
+    monkeypatch.setattr(tracking, "resource", None)
+    with tracking.experiment("test"):
+        pass
+    with tracking.connection() as db:
+        row = db.execute("SELECT * FROM runs").fetchone()
+        assert row["state"] == "complete" and row["peak_mib"] is None
 
 
 def test_public_team_import(monkeypatch):

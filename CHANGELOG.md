@@ -10,6 +10,7 @@
 
 ### Research tools
 
+- Allow experiment logging on platforms without the Python `resource` module. Peak memory is recorded as unavailable there.
 - Train a gradient-boosted player points model on dated 2025/26 inputs. Compare weekly forecasts with the existing formula and export rankings for a saved 2026/27 capture. See [training instructions](docs/experiments.md#train-on-202526).
 - Closed-loop replay (`python -m src.backtesting.closed_loop`) runs a policy week by week with selling prices, free transfers and the squad rolled forward, then scores the pre-deadline XI and captain. It reports actual points and a lower-variance expected-points target (luck in goals, assists and clean sheets replaced by xG, xA and xGC), paired differences between policies with intervals over gameweeks, and how many gameweeks 80% power would need.
 

@@ -1,6 +1,5 @@
 """Local experiment ledger. Inputs and aggregate metrics only, no private squad data."""
 
-import resource
 import sqlite3
 import subprocess
 import sys
@@ -9,6 +8,11 @@ from contextlib import closing, contextmanager
 from hashlib import sha256
 
 from src.core import CFG, OUT, ROOT, encode, now
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module.
+    resource = None
 
 DB = OUT / "history.sqlite3"
 
@@ -69,17 +73,18 @@ def experiment(kind, **settings):
         raise
     finally:
         # Process high-water mark. Excludes any separately served Ollama model.
-        who = resource.RUSAGE_CHILDREN if kind == "train" else resource.RUSAGE_SELF
-        peak = resource.getrusage(who).ru_maxrss / (
-            1024**2 if sys.platform == "darwin" else 1024
-        )
+        peak = None
+        if resource is not None:
+            who = resource.RUSAGE_CHILDREN if kind == "train" else resource.RUSAGE_SELF
+            unit = 1024**2 if sys.platform == "darwin" else 1024
+            peak = round(resource.getrusage(who).ru_maxrss / unit, 2)
         with connection() as db:
             db.execute(
                 "UPDATE runs SET state=?,seconds=?,peak_mib=?,results=? WHERE id=?",
                 (
                     status,
                     round(time.monotonic() - start, 4),
-                    round(peak, 2),
+                    peak,
                     encode(results),
                     rid,
                 ),
