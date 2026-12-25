@@ -31,6 +31,11 @@ function post(path, body) {
 
 function setMode() {
   const auto = $("mode").value === "auto";
+  const enabled = auto && data.season === 2026;
+  $("chipControls").hidden = data.season !== 2026;
+  $("recommend").parentElement.hidden = !enabled;
+  $("reserve").hidden = $("chipvalue").disabled =
+    !enabled || !$("recommend").checked;
   $("controls").classList.toggle("automatic", auto);
   $("modehint").textContent = auto
     ? "The planner chooses transfers or holds for each gameweek. The transfer limit applies per week."
@@ -38,7 +43,9 @@ function setMode() {
   $("askbox").hidden = auto;
   $("ask").disabled = auto;
   $("submit").textContent = auto
-    ? "Find best plan ↗"
+    ? $("chipvalue").disabled
+      ? "Find best plan ↗"
+      : "Find plan with chips ↗"
     : "Compare replacements ↗";
   for (const radio of $("squad").querySelectorAll("input[name=sell]"))
     radio.disabled = auto;
@@ -327,7 +334,7 @@ function lineupView(result) {
   const totals = $("totals");
   totals.replaceChildren();
   for (const [label, b, a] of [
-    ["XI + captain", hold.net_points.toFixed(2), plan.net_points.toFixed(2)],
+    ["Net points", hold.net_points.toFixed(2), plan.net_points.toFixed(2)],
     [
       result.out === null ? "Bank after GW " + result.gw : "Bank",
       money(hold.bank_after),
@@ -427,6 +434,12 @@ function setupFollowup(result) {
     const q = question.trim().replace(/\?+$/, "").trim().toLowerCase();
     if (auto) {
       const { plan, hold, gain } = result.comparison;
+      if (
+        /^(?:chip|chips|chip strategy|which chip|when to play chips)$/.test(q)
+      )
+        return $("chipAdvice").hidden
+          ? "Tick Recommend chips in Your squad, check your chip history and find a plan."
+          : $("chipAdvice").innerText;
       if (/^(bank|cost|how much is left)$/.test(q))
         return (
           "GW " +
@@ -618,16 +631,72 @@ function setupFollowup(result) {
     $("followtext").value = "";
   };
 }
+const chipName = (chip) =>
+  Array.from($("chip").options).find((option) => option.value === chip).text;
+
+function showChipAdvice(comparison) {
+  const box = $("chipAdvice");
+  const strategy = comparison.chip_strategy;
+  const plays = comparison.plan.weeks.filter((w) => w.chip);
+  box.replaceChildren();
+  box.hidden = !strategy && !plays.length;
+  if (box.hidden) return;
+  box.append(node("small", strategy ? "CHIP STRATEGY" : "CHIP SCENARIO"));
+  if (!plays.length) {
+    const summary = strategy.timed_out
+      ? "Chip search timed out. Try fewer gameweeks."
+      : !strategy.available
+        ? "No chips available in this window."
+        : "Save your chips for now.";
+    box.append(node("b", summary));
+  }
+  for (const w of plays) {
+    const bonus = signed(w.net + w.hit - w.projected, 2) + " projected pts";
+    const detail = {
+      triple: playerName(w.captain) + " · " + bonus + " over normal captaincy.",
+      bench: names(w.bench) + " · " + bonus + " from the bench.",
+      freehit: "Temporary squad. Your previous squad returns next week.",
+      wildcard: "Rebuild without hits. Keep the new squad.",
+    };
+    const row = node("div");
+    row.append(
+      node("b", "GW " + w.gw + " · " + chipName(w.chip)),
+      node("span", detail[w.chip]),
+    );
+    box.append(row);
+  }
+  if (!strategy) return;
+  box.append(
+    node("strong", signed(strategy.gain, 2) + " pts vs the no-chip plan"),
+    node(
+      "span",
+      "After hits · " +
+        strategy.no_chip_net.toFixed(2) +
+        " → " +
+        comparison.plan.net_points.toFixed(2) +
+        " pts over the window.",
+    ),
+  );
+  if (strategy.available && !strategy.timed_out)
+    box.append(
+      node(
+        "span",
+        "Saving a chip beyond this window is valued at " +
+          strategy.chip_value +
+          " pts, or 0 if it expires by the last week.",
+      ),
+    );
+  if (!strategy.complete && !strategy.timed_out)
+    box.append(node("span", "Time limit reached. A better plan may exist."));
+}
+
 function showWeeks(weeks, comparison) {
   const box = $("timeline");
   box.replaceChildren();
   for (const w of weeks) {
     const line = node("section");
     line.className = "weekrow";
-    const chip = w.chip
-      ? " · " +
-        Array.from($("chip").options).find((o) => o.value === w.chip).text
-      : "";
+    const chip = w.chip ? " · " + chipName(w.chip) : "";
     const header = node("div");
     header.className = "formtitle";
     header.append(
@@ -736,8 +805,14 @@ function setupTimeline(result) {
       (result.limit === 1 ? "" : "s") +
       " per week, except on a Wildcard or Free Hit. Each week carries forward your bank and free transfers."
     : "Compare future transfers for the whole squad without requiring the selected sale.";
-  $("joint").disabled = result.horizon > 4;
-  if (result.horizon > 4) $("joint").checked = false;
+  $("chip").querySelector('[value="auto"]').hidden =
+    !auto || $("chipvalue").disabled;
+  function syncScenario() {
+    const recommend = $("chip").value === "auto";
+    $("chipweek").disabled = recommend || !$("chip").value;
+    $("joint").disabled = result.horizon > 4 || recommend;
+    if ($("joint").disabled) $("joint").checked = false;
+  }
   $("scenarioStatus").textContent = "";
   $("simulate").textContent = auto ? "Update weekly plan" : "Compare timelines";
   if (auto) showWeeks(weeks, result.comparison);
@@ -745,11 +820,11 @@ function setupTimeline(result) {
   let requestNumber = 0;
   const version = revision;
   $("simulate").disabled = false;
-  $("chipweek").disabled = !$("chip").value;
+  syncScenario();
   $("future").onchange = () => {
     requestNumber++;
     $("simulate").disabled = false;
-    $("chipweek").disabled = !$("chip").value;
+    syncScenario();
     $("scenarioStatus").textContent =
       "Settings changed. Apply them to update the plan.";
   };
@@ -763,7 +838,8 @@ function setupTimeline(result) {
         horizon: result.horizon,
         limit: result.limit,
         chip: $("chip").value || null,
-        chip_gw: Number($("chipweek").value),
+        chip_gw: $("chipweek").disabled ? null : Number($("chipweek").value),
+        chip_value: Number($("chipvalue").value),
         stress: $("stress").checked,
         joint: $("joint").checked,
       });
@@ -802,6 +878,7 @@ function render(result) {
   const { plan, hold, gain } = result.comparison;
   const count = plan.ins.length;
   const chosen = auto ? result.comparison : result.forced_comparison;
+  showChipAdvice(result.comparison);
   $("shortlist").hidden = auto;
   $("moves").replaceChildren();
   $("moves").hidden = !auto || !count;
@@ -837,6 +914,11 @@ function render(result) {
     : best
       ? byId[result.out].web_name + " → " + best.name
       : "No eligible move";
+  if (auto && first.chip)
+    $("headline").textContent =
+      "Play " +
+      chipName(first.chip) +
+      (count ? " · " + count + (count === 1 ? " transfer" : " transfers") : "");
   $("reason").textContent =
     (best && best.gain <= 0
       ? "Holding projects at least as many points. If you need to sell, the top replacement follows. "
@@ -954,10 +1036,13 @@ function render(result) {
 async function run() {
   const current = ++revision;
   const squad = readSquad();
+  const recommend = !$("chipvalue").disabled;
   status(
-    squad.mode === "auto"
-      ? "Planning transfers and lineups for each gameweek…"
-      : "Comparing legal moves and starting lineups…",
+    recommend
+      ? "Comparing chip schedules with a no-chip plan. This can take a few seconds…"
+      : squad.mode === "auto"
+        ? "Planning transfers and lineups for each gameweek…"
+        : "Comparing legal moves and starting lineups…",
   );
   $("results").hidden = true;
   try {
@@ -967,6 +1052,8 @@ async function run() {
       out: squad.out,
       horizon: Number($("weeks").value),
       limit: Number($("limit").value),
+      chip: recommend ? "auto" : null,
+      chip_value: Number($("chipvalue").value),
     });
     const result = await res.json();
     if (current !== revision) return;
@@ -979,7 +1066,7 @@ async function run() {
             Number(row.children[1].value) === result.out),
       );
     $("ask").value = "";
-    $("chip").value = "";
+    $("chip").value = recommend ? "auto" : "";
     $("stress").checked = false;
     $("joint").checked = false;
     $("future").open = false;
@@ -1046,6 +1133,11 @@ async function init() {
     } catch (err) {
       if (current === revision) status(err.message);
     }
+  };
+  $("chipvalue").value = data.chip_value;
+  $("recommend").onchange = () => {
+    if ($("recommend").checked) $("chipSettings").open = true;
+    setMode();
   };
   $("mode").onchange = setMode;
   $("controls").onsubmit = (e) => {

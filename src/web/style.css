@@ -514,6 +514,55 @@ summary {
 #mode {
   margin-top: 5px;
 }
+#chipControls {
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+}
+#chipControls input[type="checkbox"] {
+  width: auto;
+  margin: 0 4px 0 0;
+  accent-color: var(--teal);
+}
+#chipSettings {
+  border: 0;
+  padding: 4px 0 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+#usedchips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+#reserve {
+  margin-top: 10px;
+}
+#chipAdvice {
+  margin-top: 18px;
+  background: #ffffff0d;
+  border-left: 3px solid var(--lime);
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+}
+#chipAdvice b,
+#chipAdvice strong,
+#chipAdvice span {
+  display: block;
+}
+#chipAdvice b,
+#chipAdvice strong {
+  margin-top: 8px;
+}
+#chipAdvice strong {
+  color: var(--lime);
+}
+#chipAdvice span {
+  color: #dfede5;
+}
 #controls.automatic .squadrow {
   grid-template-columns: minmax(0, 1fr) 65px;
 }

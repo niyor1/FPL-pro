@@ -19,7 +19,7 @@ from src.ingest.demo import demo_snapshot
 from src.ingest.run import latest, load
 from src.ingest.team import public_team
 from src.optimiser.plan import DECAY, FT_VALUE, PLANNER
-from src.optimiser.timeline import timeline
+from src.optimiser.timeline import CHIP_VALUE, timeline
 from src.questions import resolve_question
 from src.web import analytics
 
@@ -116,6 +116,7 @@ class Handler(BaseHTTPRequestHandler):
             settings = dict(
                 chip=request.get("chip"),
                 chip_gw=request.get("chip_gw"),
+                chip_value=request.get("chip_value", CHIP_VALUE),
                 stress=request.get("stress", False),
                 joint=request.get("joint", False),
             )
@@ -144,6 +145,10 @@ class Handler(BaseHTTPRequestHandler):
                 out, horizon = resolve_question(
                     self.server.snapshot, request["squad"], request["question"], horizon
                 )
+            require(
+                out is None or settings["chip"] != "auto",
+                "Choose whole-squad planning for automatic chip recommendations",
+            )
             require(
                 type(horizon) is int and 1 <= horizon <= 8,
                 "Select a horizon of 1–8 gameweeks",
@@ -185,6 +190,7 @@ def create_server(snapshot, port, model=None):
     }
     data["demo"] = snapshot.get("source") == "demo"
     data["snapshot"] = snapshot["raw_sha256"]
+    data["chip_value"] = CHIP_VALUE
     report = ROOT / "docs/metrics.json"
     if report.is_file():
         results = read(report)

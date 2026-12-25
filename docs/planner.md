@@ -41,7 +41,7 @@ The single-player view ranks replacements by individual projected points and ass
 
 The whole-squad solver allows zero to five transfers now, selects a legal XI and captain for each week, and subtracts four points per extra transfer. A negative gain in the forced view favours holding. The planner only buys selectable players with status `a`. The default joint planner chooses when to act over the whole window. A chip scenario compares the plan with holding the squad without chips, so its gain includes the chip effect.
 
-Use **Chip, price and search options** and **Update weekly plan** to change the scenario. It carries bank and free transfers forward using today's projections. Optionally choose a single chip you still have and raise future purchase prices by £0.1m. Mark chips already used in this half and indicate a previous Free Hit. The dashboard stores these flags with the gameweek they refer to (`chips_as_of`). A saved squad can also include dated entries such as `"chip_history": [{"gw": 14, "chip": "triple"}]`. The planner preserves these entries and locks the corresponding checkboxes. Correct a mistaken date in the JSON file and reload it. The half resets in GW20, but a GW19 Free Hit still rules out a GW20 Free Hit. Review undated flags in older files before applying chips.
+Use **Chip, price and search options** and **Update weekly plan** to change the scenario. It carries bank and free transfers forward using today's projections. Optionally choose a single chip you still have and raise future purchase prices by £0.1m. Under **Your squad → Chip history and settings**, mark chips already used in this half and indicate a previous Free Hit. The dashboard stores these flags with the gameweek they refer to (`chips_as_of`). A saved squad can also include dated entries such as `"chip_history": [{"gw": 14, "chip": "triple"}]`. The planner preserves these entries and locks the corresponding checkboxes. Correct a mistaken date in the JSON file and reload it. The half resets in GW20, but a GW19 Free Hit still rules out a GW20 Free Hit. Review undated flags in older files before applying chips.
 
 The dashboard plans up to eight deadlines together using a shortlist of candidates. It values a free transfer left at the end at 1.5 points and discounts future projections by 10% each week. Hits count in full. The displayed points totals are undiscounted. An optimal result applies only to that candidate pool and strategy. The planner omits vice-captain fallback and automatic substitutions.
 
@@ -53,6 +53,22 @@ python -m src.optimiser.timeline --chip triple --chip-gw 17 --stress
 ```
 
 Choose a chip week inside the current horizon. The command uses a simulated squad unless you supply `--squad`.
+
+### Automatic chip strategy
+
+1. Choose **Optimise whole squad** and a window of one to eight gameweeks. Tick **Recommend chips**. The default plan leaves chips unused until you opt in.
+2. In **Chip history and settings**, check used chips and whether you played Free Hit last week. Public team import only reports the last deadline. Confirm the bank, selling prices and free transfers too.
+3. Click **Find plan with chips**. The recommendation lists each chip and week, including the captain or scoring bench where applicable. Ask **Chips?** to repeat the advice. The weekly plan and pitch use those same choices.
+
+The planner solves twice with the same squad, projections, transfer limits and price assumptions. **Vs the no-chip plan** compares the two projected totals after hits, allowing each plan to choose different transfers. **Vs hold** compares with keeping the starting squad and playing no chips. The chip comparison includes any changes to transfers, lineups and captaincy.
+
+The [2026/27 chip rules](https://www.premierleague.com/en/news/4679879/whats-happening-with-fpl-chips-in-202627) allow one chip per week and one of each type per half. First-half chips expire after GW19. The solver restores the previous squad after a Free Hit and excludes consecutive Free Hits across the reset. A Wildcard keeps the rebuilt squad. The planner assumes an existing squad and skips both transfer chips in GW1.
+
+**Value of saving each chip** starts at 8 points. This is an adjustable assumption about future opportunities. When a chip could still be used after the window, playing it incurs that cost in the selection score. Chips expiring inside the window cost zero to use. Set the value to 0 to optimise for this window alone, or raise it to save chips for later. The displayed projections exclude this adjustment. Future fixture changes and opportunities beyond the chosen weeks are unknown.
+
+The joint search considers several chips together. The slower rolling comparison is disabled in this mode. A time limit warning means the best plan found may be improved. If the chip search returns no feasible plan in time, the dashboard keeps the ordinary plan and suggests a shorter window. You can still test one fixed chip with **Chip, price and search options**.
+
+The equivalent CLI command is `python -m src.optimiser.timeline --horizon 4 --chip auto --chip-value 8`. For the whole-squad API, send `"chip": "auto"` with an optional `"chip_value"` from 0 to 50, and omit `chip_gw`. The response includes `comparison.chip_strategy` and the chosen chips in `comparison.plan.weeks`.
 
 ### Explore a multi-week plan
 

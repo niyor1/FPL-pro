@@ -18,10 +18,13 @@ Completed items are checked below. Remaining priorities are ordered by dependenc
 
 - [x] Plan up to eight weeks jointly, value banked transfers and show first-week gain separately from the window total.
 - [x] Package aggregate analytics, test snapshot changes and document [private hosting](docs/deployment.md).
-- [ ] Review the complete file list, including new analytics modules, tests, reports and service file. Run the [clean release procedure](docs/releasing.md) and verify both CI jobs on the release commit.
+- [x] Recommend chip schedules and compare the projected gain with an optimised no-chip plan. Check chip expiry, Free Hit restoration and the GW20 reset.
+- [x] Review the archive contents and verify repeatable builds with the [release procedure](docs/releasing.md).
+- [ ] Confirm both hosted CI jobs pass on the release commit before tagging it.
 
 ## 0.3 · Compare moves on the same basis
 
+- [ ] Backtest the default 8-point value for saving a chip against other values on matched squads. Report the effect on chip timing, unused chips and points after hits.
 - [ ] Rank manual replacements by net starting XI and captain gain versus holding. Show individual projections as a separate sort. Reproduce the GW13 reversal from the [audit](docs/engineering-review.md) and verify that charts, explanations and replay use the same decision.
 - [ ] Measure direct enumeration for one normal transfer against the solver. Require matching scores, legality and deterministic tie handling on blank weeks, double weeks, budget boundaries and hits before changing the default.
 - [ ] Separate browser state, rendering and API calls. Keep the desktop and mobile workflows covered through plan changes, chip scenarios and exports.

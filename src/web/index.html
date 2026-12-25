@@ -111,6 +111,56 @@
             </select>
           </label>
           <p id="modehint"></p>
+          <div id="chipControls" hidden>
+            <label class="recommend"
+              ><input type="checkbox" id="recommend" /> Recommend chips</label
+            >
+            <details id="chipSettings">
+              <summary>Chip history and settings</summary>
+              <p>
+                Mark chips already played. Public picks only include the last
+                deadline.
+              </p>
+              <p><label>Chips already used this half</label></p>
+              <div id="usedchips">
+                <label
+                  ><input type="checkbox" value="bench" /> Bench Boost</label
+                >
+                <label
+                  ><input type="checkbox" value="triple" /> Triple
+                  Captain</label
+                >
+                <label
+                  ><input type="checkbox" value="freehit" /> Free Hit</label
+                >
+                <label
+                  ><input type="checkbox" value="wildcard" /> Wildcard</label
+                >
+              </div>
+              <label id="priorfree"
+                ><input type="checkbox" id="previousfree" /> Played Free Hit
+                last week</label
+              >
+              <div id="reserve" hidden>
+                <label
+                  >Value of saving each chip (pts)
+                  <input
+                    id="chipvalue"
+                    type="number"
+                    required
+                    min="0"
+                    max="50"
+                    step="0.1"
+                    disabled
+                  />
+                </label>
+                <p>
+                  Use 0 to focus on this window. Chips expiring within it have
+                  no saving value.
+                </p>
+              </div>
+            </details>
+          </div>
           <div class="squadrow heads">
             <span>Sell</span><span>Player · Club</span><span>Sale</span>
           </div>
@@ -132,6 +182,7 @@
               <h2 id="headline"></h2>
               <div id="moves" hidden></div>
               <div class="stats" id="stats"></div>
+              <section id="chipAdvice" hidden aria-live="polite"></section>
               <p id="reason"></p>
               <p hidden id="evidence"></p>
               <details id="follow">
@@ -142,8 +193,8 @@
                   or “Short vs long?” for the selected player.
                 </p>
                 <p id="autohelp">
-                  Try “Bank?”, “Hit?”, “Captain?” or “Should I hold?” for this
-                  plan.
+                  Try “Bank?”, “Hit?”, “Captain?”, “Chips?” or “Should I hold?”
+                  for this plan.
                 </p>
                 <p id="focusplayer" aria-live="polite" hidden></p>
                 <form id="followform">
@@ -193,18 +244,14 @@
               <details id="future">
                 <summary>Chip, price and search options</summary>
                 <p>
-                  Compare moving now with waiting one week. Each week uses the
-                  transfer limit above and today’s forecasts. This search can
-                  miss better combinations.
-                </p>
-                <p>
-                  Try one chip you still have in the selected half of the
-                  season. Check your chip history, including any previous Free
-                  Hit.
+                  Try a specific chip and week, or choose No chip to compare. To
+                  plan several chips, select Recommend chips in Your squad and
+                  check your chip history before finding a plan.
                 </p>
                 <div class="pitchbar">
                   <select aria-label="Chip scenario" id="chip">
                     <option value="">No chip</option>
+                    <option value="auto" hidden>Recommend chips</option>
                     <option value="bench">Bench Boost</option>
                     <option value="triple">Triple Captain</option>
                     <option value="wildcard">Wildcard</option>
@@ -221,26 +268,6 @@
                 <label
                   ><input type="checkbox" id="joint" /> Also run the
                   week-by-week planner and keep the better plan (slower).</label
-                >
-                <p><label>Chips already used this half</label></p>
-                <div id="usedchips" class="pitchbar">
-                  <label
-                    ><input type="checkbox" value="bench" /> Bench Boost</label
-                  >
-                  <label
-                    ><input type="checkbox" value="triple" /> Triple
-                    Captain</label
-                  >
-                  <label
-                    ><input type="checkbox" value="freehit" /> Free Hit</label
-                  >
-                  <label
-                    ><input type="checkbox" value="wildcard" /> Wildcard</label
-                  >
-                </div>
-                <label id="priorfree"
-                  ><input type="checkbox" id="previousfree" /> Played Free Hit
-                  last week</label
                 >
                 <button id="simulate">Compare timelines</button>
                 <p id="scenarioStatus" role="status"></p>

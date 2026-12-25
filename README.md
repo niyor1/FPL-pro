@@ -15,9 +15,9 @@ python -m pip install -r requirements/planner.txt
 python -m src.web.run --demo
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765). The offline demo uses 40 fictional players. Try a **Transfer limit** of 2 over 4 **Gameweeks**, leave **Optimise whole squad** selected and click **Find best plan**. Scroll to **Week-by-week transfer plan**. The limit is a maximum for each normal week. The headline shows the first action. The first figure is this gameweek's gain over holding; the next covers the whole window and the transfers planned in it.
+Open [127.0.0.1:8765](http://127.0.0.1:8765). The offline demo uses 40 fictional players. Try a **Transfer limit** of 2 over 4 **Gameweeks**, leave **Optimise whole squad** selected and click **Find best plan**. Scroll to **Week-by-week transfer plan**. The limit is a maximum for each normal week. The headline shows the first action. The first figure is this gameweek's gain over holding. The next covers the whole window and the transfers planned in it.
 
-![Offline demo showing a first-week transfer and the weekly plan](docs/dashboard.png)
+![Offline demo showing two first-week transfers and the weekly plan](docs/dashboard.png)
 
 Open **Model analytics** in the header or visit [the analytics dashboard](http://127.0.0.1:8765/analytics) to compare forecasts, gameweek scores and simulated squads. The demo includes saved aggregate results. The [Phase 2 guide](docs/experiments.md#phase-2-and-model-analytics) explains how to enable local player rankings, replay decisions and the forward test.
 
@@ -41,6 +41,10 @@ ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 user@host
 ```
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765) on the client. The dashboard checks the exact browser origin. Keep port 8765 private. The [deployment guide](docs/deployment.md) covers the release ZIP, optional Linux service, refreshes and troubleshooting.
+
+## Get a chip strategy
+
+Select **Optimise whole squad**, tick **Recommend chips** and mark chips already played in **Chip history and settings**. Click **Find plan with chips**. The recommendation shows which chips to play, when to play them and how many points the strategy adds over a separately optimised no-chip plan. See the [chip guide](docs/planner.md#automatic-chip-strategy) for the saving value and limits.
 
 ## How to interpret a plan
 

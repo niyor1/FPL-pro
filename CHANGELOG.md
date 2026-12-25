@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 · Source release candidate · 25 December 2026
+## 0.2.0 · 25 December 2026
 
 ### Installation and deployment
 
@@ -10,8 +10,9 @@
 
 ### Transfer planner
 
+- Select [Recommend chips](docs/planner.md#automatic-chip-strategy) to plan chip weeks, transfers and captaincy together. Check used chips in the squad form. The dashboard compares the result with a separately optimised no-chip plan and flags incomplete searches. The adjustable 8-point value for saving each chip is a heuristic. It drops to zero for chips expiring within the window.
 - Value a saved free transfer (1.5 points) and count each later week 10% less when choosing a plan. The planner now rolls a transfer when the best move gains less than a saved transfer is worth, and longer horizons no longer inflate the case for hits. Reported projections stay undiscounted. Set `ft_value` and `decay` in API requests, or `--ft-value` and `--decay` on the timeline command. The solver library defaults to neutral values (0 and 1) for older replays. Individual experiments can set their own values.
-- Plan every week of the window in one optimisation by default. On the GW17 capture it took a median 0.4 s against 7.8 s for four gameweeks, and its plans were at least as good on the planner's objective in all 28 benchmark cases. In a closed-loop replay of GW7–15, realised points were indistinguishable from week-by-week planning. It covers up to eight gameweeks, and on a time limit it keeps the best plan found and says it is unproven. Tick "Also run the week-by-week planner" to compare both, or pass `planner` (`joint`, `rolling` or `best`) in API requests and on the timeline command.
+- Plan every week of the window in one optimisation by default. In the earlier GW17 benchmark without automatic chip selection, joint planning took a median 0.4 s against 7.8 s for four gameweeks, and its plans were at least as good on the planner's objective in all 28 benchmark cases. In a closed-loop replay of GW7–15, realised points were indistinguishable from week-by-week planning. It covers up to eight gameweeks, and on a time limit it keeps the best plan found and says it is unproven. Tick "Also run the week-by-week planner" to compare both, or pass `planner` (`joint`, `rolling` or `best`) in API requests and on the timeline command.
 - The dashboard leads with this gameweek's gain over holding. The window total is labelled with its horizon, transfer count and hits. With no transfer, the headline says "Save your free transfer" when one is banked.
 
 ### Research tools

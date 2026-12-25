@@ -119,6 +119,7 @@ def weekly_comparison(snapshot, squad, players, weekly, horizon, limit, settings
         totals=outcome["totals"],
         stress=outcome["stress"],
         planner=outcome["planner"],
+        chip_strategy=outcome["chip_strategy"],
         joint={k: outcome["joint"][k] for k in ("net", "candidates", "optimal", "gap")}
         if outcome["joint"]
         else None,

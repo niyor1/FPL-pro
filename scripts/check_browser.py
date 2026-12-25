@@ -205,6 +205,7 @@ with sync_playwright() as p:
         )
         page.wait_for_selector("#headline")
         page.locator("#future summary").first.click()
+        page.locator("#chipSettings summary").click()
         used = page.locator("#usedchips input[value=triple]")
         assert used.is_checked() and used.is_disabled()
         page.select_option("#chip", "triple")
@@ -238,6 +239,32 @@ with sync_playwright() as p:
         assert set(states[0]["used_this_half"]) == {"bench", "triple"}
         assert states[1]["used_this_half"] == states[2]["used_this_half"] == []
         assert states[1]["last_chip"] == "freehit" and states[2]["last_chip"] is None
+        page.evaluate("squad => loadChips(squad)", exported)
+        page.locator("#recommend").check()
+        page.fill("#weeks", "2")
+        page.fill("#chipvalue", "0")
+        with page.expect_response("**/advise", timeout=45000) as recommended:
+            page.click("#submit")
+        assert recommended.value.ok, recommended.value.text()
+        advised = recommended.value.json()["comparison"]
+        page.locator("#chipAdvice").wait_for()
+        assert advised["chip_strategy"]["gain"] > 0
+        assert "vs the no-chip plan" in page.inner_text("#chipAdvice")
+        assert page.input_value("#chip") == "auto"
+        assert page.locator("#chipweek").is_disabled()
+        for week in advised["plan"]["weeks"]:
+            assert week["chip"] not in ("triple", "bench")
+            if week["chip"]:
+                assert f"GW {week['gw']}" in page.inner_text("#chipAdvice")
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        page.locator("#follow summary").click()
+        page.locator("#followtext").fill("Chips?")
+        page.locator("#followtext").press("Enter")
+        assert "vs the no-chip plan" in page.inner_text("#answers p")
+        page.locator("#recommend").uncheck()
+        page.locator("#submit").click()
+        page.wait_for_selector("#headline")
+        assert page.locator("#chipAdvice").is_hidden()
         response = page.request.post(
             f"http://127.0.0.1:{args.port}/team",
             data={"entry": 99},
