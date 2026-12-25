@@ -1,5 +1,5 @@
 # Dashboard, live data, CLI and numerical optimisation
-requests==2.32.3
+requests==2.34.2
 PyYAML==6.0.3
 pulp==3.0.2
 highspy==1.12.0

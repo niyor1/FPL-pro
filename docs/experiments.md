@@ -24,7 +24,7 @@ python -m pip install -r requirements/research.txt
 python -m src.forecast.season train
 ```
 
-The [training command](../src/forecast/season.py) fits gradient-boosted trees to predict next-gameweek FPL points. It first trains on GW2–10 and predicts GW11. It then adds one completed week and repeats through GW38. Each forecast in `outputs/points-2025/walk-forward.json` comes from a model fitted on earlier weeks. The final fit uses GW2–38 and writes `models/points-2025.joblib`. Only load models you trained locally.
+The [training command](../src/forecast/season.py) fits gradient-boosted trees to predict next-gameweek FPL points. It first trains on GW2–10 and predicts GW11. It then adds one completed week and repeats through GW38. Each forecast in `outputs/points-2025/walk-forward.json` comes from a model fitted on earlier weeks. The final fit uses GW2–38 and writes `models/points-2025.joblib`. Only load models you trained locally. Keep the training and prediction environments consistent. A NumPy 2 model can fail to load in NumPy 1 with an unknown BitGenerator error. Use the original training environment for a frozen forward test.
 
 With saved 2026/27 captures, run either command independently after training.
 
