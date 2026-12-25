@@ -3,6 +3,7 @@
 | Goal | Start here |
 | --- | --- |
 | Launch the offline demo or use public data | [Quick start](../README.md#start-here) |
+| Run privately over SSH or as a Linux service | [Deployment guide](deployment.md) |
 | Compare transfers, use the command line or troubleshoot | [Planner guide](planner.md) |
 | Understand the evidence and its limits | [Validation report](validation.md) · [Recent experiments](experiments.md#phase-2-and-model-analytics) |
 | Reproduce data processing, backtests or local training | [Experiments](experiments.md) |

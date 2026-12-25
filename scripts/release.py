@@ -12,6 +12,7 @@ FILES = """
 README.md CHANGELOG.md ROADMAP.md PROGRESS.md CONTRIBUTING.md
 requirements.txt requirements.lock requirements/planner.txt requirements/dev.txt
 requirements/research.txt benchmarks/prompt.txt examples/benchmark.json examples/squad.json
+deploy/fpl-pro.service
 configs/deadlines-2025.json configs/horizon-2025.json configs/default.yaml configs/lora.yaml configs/final-evaluation.yaml configs/final-lock.json
 src/web/index.html src/web/app.js src/web/style.css src/eval/review.html
 src/web/analytics.html src/web/analytics.js src/web/analytics.css docs/phase2.json docs/analytics.png

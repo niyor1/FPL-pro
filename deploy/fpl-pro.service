@@ -1,0 +1,13 @@
+[Unit]
+Description=FPL-pro private transfer planner
+
+[Service]
+WorkingDirectory=%h/fpl-pro
+ExecStart=%h/fpl-pro/.venv/bin/python -m src.web.run
+Restart=on-failure
+RestartSec=10s
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

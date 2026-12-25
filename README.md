@@ -2,7 +2,7 @@
 
 A local, read-only Fantasy Premier League transfer planner. Set a weekly transfer limit and a horizon of up to eight gameweeks. The planner chooses who to sell, who to buy and when to hold. Each week shows your starting XI, captain, bench, bank, free transfers and points spent on hits.
 
-[Planner guide](docs/planner.md) · [Validation](docs/validation.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md)
+[Planner guide](docs/planner.md) · [Deployment](docs/deployment.md) · [Validation](docs/validation.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md)
 
 ## Start here
 
@@ -32,13 +32,15 @@ python -m src.web.run
 
 Reload the page. Edit the sample squad or import last deadline’s public picks. **Check your actual selling prices, bank, free transfers and chips** before comparing. Public import sends your team ID to FPL. The planner never asks for a password or submits transfers. Refresh the snapshot and restart the server before each deadline.
 
-**Connecting from Windows to a Mac over SSH?** Run the dashboard on the Mac. In a separate PowerShell window on the laptop, replace `user@mac-host` with your SSH destination and keep this tunnel open.
+## Deploy for personal use
 
-```powershell
-ssh -N -L 8765:127.0.0.1:8765 user@mac-host
+Run the Python server on a trusted Mac or Linux host. From a second computer, replace `user@host` with your SSH destination and keep this tunnel open.
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 user@host
 ```
 
-Open [the same local address](http://127.0.0.1:8765) on the laptop. The server listens on loopback only.
+Open [127.0.0.1:8765](http://127.0.0.1:8765) on the client. The dashboard checks the exact browser origin. Keep port 8765 private. The [deployment guide](docs/deployment.md) covers the release ZIP, optional Linux service, refreshes and troubleshooting.
 
 ## How to interpret a plan
 
