@@ -5,7 +5,9 @@ from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
 
-from scripts.release import ROOT, build, sources
+import pytest
+
+from scripts.release import ROOT, build, check_checkout, sources
 from src.core import CFG, digest, read
 from src.eval.prospective import locked_source
 from src.eval.reserve import final_protocol
@@ -85,3 +87,23 @@ def test_archive_is_reproducible_and_excludes_local_state(tmp_path):
         archive.with_suffix(".zip.sha256").read_text()
         == f"{checksum}  {archive.name}\n"
     )
+
+
+def test_clean_release_requires_only_tracked_files(tmp_path, monkeypatch):
+    status = ""
+
+    def git(cmd, *, cwd, text):
+        assert cwd == tmp_path and text
+        if cmd[1] == "status":
+            return status
+        assert cmd[1:] == ["ls-files", "-z"]
+        return "src/core.py\0"
+
+    monkeypatch.setattr("scripts.release.subprocess.check_output", git)
+    files = [Path("src/core.py")]
+    check_checkout(tmp_path, files)
+    with pytest.raises(ValueError, match="Untracked release file"):
+        check_checkout(tmp_path, [*files, Path("scripts/ignored.py")])
+    status = " M src/core.py"
+    with pytest.raises(ValueError, match="clean checkout"):
+        check_checkout(tmp_path, files)

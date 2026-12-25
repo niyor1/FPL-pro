@@ -35,7 +35,7 @@ adapters/
 .env.*
 !.env.example
 configs/secrets.yaml
-*.local.json
+*.local.*
 
 # Local tools
 .claude/

@@ -28,7 +28,7 @@ jobs:
           node-version: 22
       - name: Build and extract the public source archive
         run: |
-          python scripts/release.py
+          python scripts/release.py --clean
           (cd outputs/releases && shasum -a 256 -c *.zip.sha256)
           python -m zipfile -e outputs/releases/*.zip "$RUNNER_TEMP"
           echo "SOURCE_DIR=$RUNNER_TEMP/fpl-pro-$(cat VERSION)" >> "$GITHUB_ENV"
@@ -40,7 +40,7 @@ jobs:
           python -m src.advisor --benchmark
           python -m venv "$RUNNER_TEMP/browser"
           ui="$RUNNER_TEMP/browser/bin/python"
-          "$ui" -m pip install playwright
+          "$ui" -m pip install playwright==1.66.1
           "$ui" -m playwright install --with-deps chromium --only-shell
           python -m src.web.run --demo &
           server=$!

@@ -1,5 +1,7 @@
 """Build a deterministic source ZIP from the public parts of this checkout."""
 
+import argparse
+import subprocess
 from hashlib import sha256
 from pathlib import Path
 from re import fullmatch
@@ -70,15 +72,30 @@ def sources(root):
         yield name
 
 
-def build(root=ROOT):
+def check_checkout(root, files):
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root, text=True)
+
+    if git("status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("Release requires a clean checkout. Review git status first.")
+    # An ignored script or note can still match a source glob in a clean checkout.
+    tracked = set(git("ls-files", "-z").split("\0"))
+    for name in files:
+        if name.as_posix() not in tracked:
+            raise ValueError(f"Untracked release file: {name}")
+
+
+def build(root=ROOT, *, clean=False):
     root = root.resolve()
     version = (root / "VERSION").read_text().strip()
     if not fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Expected VERSION to contain major.minor.patch")
     prefix = f"fpl-pro-{version}"
     target = root / "outputs/releases" / f"{prefix}.zip"
-    target.parent.mkdir(parents=True, exist_ok=True)
     files = list(sources(root))
+    if clean:
+        check_checkout(root, files)
+    target.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(target, "w") as archive:
         for name in files:
             # ZipInfo fixes the timestamp. Normalise modes regardless of the local umask.
@@ -92,4 +109,13 @@ def build(root=ROOT):
 
 
 if __name__ == "__main__":
-    print(build())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--clean",
+        action="store_true",
+        help="Require a clean Git checkout and tracked files",
+    )
+    try:
+        print(build(clean=parser.parse_args().clean))
+    except (ValueError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))

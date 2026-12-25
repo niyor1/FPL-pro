@@ -13,7 +13,7 @@ This checks dependencies, formatting, lint, shell and JavaScript syntax, the tes
 
 ## Browser checks
 
-Install Playwright in a test environment with `python -m pip install playwright` and `python -m playwright install chromium --only-shell`. Start `python -m src.web.run --demo` and run `python scripts/check_browser.py` in another terminal. Use the same port for both processes. The demo verifies public import is disabled. A server with a real GW16 snapshot also exercises the import form with a mocked API response. Add `--model` only on a server configured for model evidence.
+Install Playwright in a test environment with `python -m pip install playwright==1.66.1` and `python -m playwright install chromium --only-shell`. Start `python -m src.web.run --demo` and run `python scripts/check_browser.py` in another terminal. Use the same port for both processes. The demo verifies public import is disabled. A server with a real mid-season snapshot also exercises the import form with a mocked API response. Add `--model` only on a server configured for model evidence.
 
 ## Changing the project
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-[Current status](PROGRESS.md) · [Initial release](CHANGELOG.md) · [Engineering review](docs/engineering-review.md)
+[Current status](PROGRESS.md) · [Release notes](CHANGELOG.md) · [Engineering review](docs/engineering-review.md)
 
 The main goal is to help a manager decide whether a transfer improves their team after hits. Python owns legality and arithmetic. Local language models can explain a verified decision. The planner stays read-only.
 
@@ -14,17 +14,27 @@ Completed items are checked below. Remaining priorities are ordered by dependenc
 - [x] Rotate player positions within each training and test week while preserving the original evaluation.
 - [x] Collect final league results even when there is no next deadline.
 
-## 0.2 · Compare moves on the same basis
+## 0.2.0 · Prepare the planner and analytics release
+
+- [x] Plan up to eight weeks jointly, value banked transfers and show first-week gain separately from the window total.
+- [x] Package aggregate analytics, test snapshot changes and document [private hosting](docs/deployment.md).
+- [ ] Review the complete file list, including new analytics modules, tests, reports and service file. Run the [clean release procedure](docs/releasing.md) and verify both CI jobs on the release commit.
+
+## 0.3 · Compare moves on the same basis
 
 - [ ] Rank manual replacements by net starting XI and captain gain versus holding. Show individual projections as a separate sort. Reproduce the GW13 reversal from the [audit](docs/engineering-review.md) and verify that charts, explanations and replay use the same decision.
 - [ ] Measure direct enumeration for one normal transfer against the solver. Require matching scores, legality and deterministic tie handling on blank weeks, double weeks, budget boundaries and hits before changing the default.
 - [ ] Separate browser state, rendering and API calls. Keep the desktop and mobile workflows covered through plan changes, chip scenarios and exports.
 
-## 0.3 · Make replay closer to the game
+## 0.4 · Make replay closer to the game
 
 - [ ] Record when inputs became available. Prove that a late correction cannot silently change an earlier replay.
 - [ ] Include data, rules, model and policy versions in saved experiment identities. Rebuild a published table from a recorded run without reusing stale decisions.
 - [ ] Score bench order, valid formations, automatic substitutions and vice-captain fallback. Compare with the current scorer on the same squads and report the difference separately.
+
+## Before public hosting
+
+Keep personal deployments on loopback. For multiple users, put the planner behind an authenticated HTTPS service, isolate user requests and limit solver concurrency. Test access control, queue limits and timeouts on the deployment host before opening access.
 
 ## Research milestones depend on new evidence
 

@@ -1,15 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 · Source release candidate · 25 December 2026
+
+### Installation and deployment
+
+- Add a [private deployment guide](docs/deployment.md) and a Linux user service. The planner stays on loopback. Browser requests include the snapshot identifier so a server restart with different data prompts a reload.
+- Add `python scripts/release.py --clean` to reject dirty checkouts and untracked archive entries for publication. Local candidate builds still work without Git.
+- Update Requests to 2.34.2, pytest to 9.0.3 and Transformers to 5.25.0. Align NumPy and SciPy with the environment that trained the saved forecasts. The frozen evaluation protocol is unchanged.
 
 ### Transfer planner
 
-- Value a saved free transfer (1.5 points) and count each later week 10% less when choosing a plan. The planner now rolls a transfer when the best move gains less than a saved transfer is worth, and longer horizons no longer inflate the case for hits. Reported projections stay undiscounted. Set `ft_value` and `decay` in API requests, or `--ft-value` and `--decay` on the timeline command. Research and backtesting code keeps the neutral values (0 and 1), so published results reproduce.
+- Value a saved free transfer (1.5 points) and count each later week 10% less when choosing a plan. The planner now rolls a transfer when the best move gains less than a saved transfer is worth, and longer horizons no longer inflate the case for hits. Reported projections stay undiscounted. Set `ft_value` and `decay` in API requests, or `--ft-value` and `--decay` on the timeline command. The solver library defaults to neutral values (0 and 1) for older replays. Individual experiments can set their own values.
 - Plan every week of the window in one optimisation by default. On the GW17 capture it took a median 0.4 s against 7.8 s for four gameweeks, and its plans were at least as good on the planner's objective in all 28 benchmark cases. In a closed-loop replay of GW7–15, realised points were indistinguishable from week-by-week planning. It covers up to eight gameweeks, and on a time limit it keeps the best plan found and says it is unproven. Tick "Also run the week-by-week planner" to compare both, or pass `planner` (`joint`, `rolling` or `best`) in API requests and on the timeline command.
 - The dashboard leads with this gameweek's gain over holding. The window total is labelled with its horizon, transfer count and hits. With no transfer, the headline says "Save your free transfer" when one is banked.
 
 ### Research tools
 
+- Add [Model analytics](docs/experiments.md#phase-2-and-model-analytics) at `/analytics`. Compare ten forecasts and a hold strategy, inspect simulated transfers and captains, filter player rankings and review the separate forward test.
+- Complete the opponent-adjusted formula with recent playing time. Compare three fixed blends and a blend fitted only on earlier forecasts. The planner and frozen forward policies are unchanged.
+- [Compare one-week and four-week planning](docs/experiments.md#four-gameweek-forecasts) using forecasts trained separately for each lead. The optional forward test saves decisions before each deadline and scores them when results are final. Run `python -m src.forecast.season compare` to refresh older one-week models after the shared input code changes.
 - [Replay four forecasting methods](docs/experiments.md#simulated-forecast-league) on matched squads with the same transfer optimiser. Run `python -m src.forecast.season compare` before `python -m src.backtesting.forecast_league`.
 - Compare the original formula, a fixture adjustment based on opponent xG and xGC, direct boosted trees and a two-stage model for appearance probability and points given an appearance. Run `python -m src.forecast.season compare` to regenerate the [results and paired gameweek intervals](docs/points-2025.json). Recent minutes now use matches played and record fallback reasons. Retrain older models for feature version 2.
 - Allow experiment logging on platforms without the Python `resource` module. Peak memory is recorded as unavailable there.
