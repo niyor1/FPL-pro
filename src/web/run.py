@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -20,11 +21,15 @@ from src.ingest.team import public_team
 from src.optimiser.plan import DECAY, FT_VALUE, PLANNER
 from src.optimiser.timeline import timeline
 from src.questions import resolve_question
+from src.web import analytics
 
 WEB = Path(__file__).parent
 STATIC = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
+    "/analytics": ("analytics.html", "text/html"),
+    "/analytics.css": ("analytics.css", "text/css"),
+    "/analytics.js": ("analytics.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
 }
 
@@ -47,6 +52,19 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in STATIC:
             file, mime = STATIC[self.path]
             return self.send(200, (WEB / file).read_text(), mime)
+        if self.path.startswith("/analytics/"):
+            try:
+                return self.send(200, analytics.route(self.path, self.server.snapshot))
+            except (
+                OSError,
+                KeyError,
+                TypeError,
+                sqlite3.Error,
+                json.JSONDecodeError,
+            ):
+                return self.send(404, {"error": "Saved analytics are unavailable."})
+            except ValueError as exc:
+                return self.send(400, {"error": str(exc)})
         if self.path == "/data":
             return self.send(200, self.server.data)
         self.send(404, {"error": "Not found"})

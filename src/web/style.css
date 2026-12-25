@@ -557,3 +557,12 @@ summary {
 #weektitle {
   scroll-margin-top: 12px;
 }
+
+.analyticsLink {
+  color: var(--lime);
+  font-weight: 650;
+  text-decoration: none;
+  margin-right: auto;
+  margin-left: 12px;
+}
+.analyticsLink:hover { text-decoration: underline; }

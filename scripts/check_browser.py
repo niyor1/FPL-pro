@@ -261,5 +261,43 @@ with sync_playwright() as p:
         assert page.locator("#free").input_value() == ""
         assert page.locator("#results").is_hidden()
         assert not page.locator("#controls").evaluate("form => form.checkValidity()")
+    # The offline release serves the aggregate comparisons without training dependencies.
+    page.locator(".analyticsLink").click()
+    page.locator("#plot svg").wait_for()
+    assert page.locator(".rank").count() == 11
+    page.select_option("#season", "2025")
+    page.locator(".rank").filter(has_text="Opponent + minutes").click()
+    assert page.inner_text("#method") == "Opponent + minutes"
+    page.select_option("#measure", "mae")
+    page.locator("#plot").press("ArrowLeft")
+    assert "GW37" in page.inner_text("#readout")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    if page.evaluate("data.demo"):
+        page.locator('[data-page="players"]').click()
+        page.locator("#message").wait_for()
+        assert "offline demo" in page.inner_text("#message")
+    else:
+        if page.evaluate("data[2025].detail"):
+            page.locator('[data-page="replay"]').click()
+            page.locator("#actual tbody").wait_for()
+            assert "Actual net" in page.inner_text("#replay-choice")
+            page.select_option("#strategy", "E4")
+            page.select_option("#seed", "10")
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+        if page.evaluate("data.forward?.decisions.length"):
+            page.locator('[data-page="forward"]').click()
+            page.locator("#forward-choice .choice").wait_for()
+            assert "Starting XI" in page.inner_text("#forward-choice")
+        page.locator('[data-page="players"]').click()
+        page.wait_for_selector("#player-table tbody:visible, #message:visible")
+        if page.locator("#player-table tbody").is_visible():
+            page.select_option("#window", "four")
+            page.select_option("#position", "3")
+            page.fill("#budget", "8")
+            assert "ML − formula" in page.inner_text("#player-table")
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            page.fill("#query", "no-such-name-42")
+            assert "No matching" in page.inner_text("#count")
     assert not errors, errors
     b.close()

@@ -152,6 +152,57 @@ Enable the test after training to use the [existing macOS capture job](#optional
 
 SQLite stores the forecasts, decisions and timestamps separately from retrospective runs. A change to the model weights or policy sources blocks new decisions under the original protocol. The report in `outputs/horizon/forward.json` lists pending and missed deadlines. A missed week earns no score, and the squad carries forward with its transfer allowance. Use `python -m src.backtesting.horizon_live disable` to stop automatic decisions while preserving the ledger. All squads are simulations.
 
+### Phase 2 and model analytics
+
+Open **Model analytics** from the transfer planner or go to [the local dashboard](http://127.0.0.1:8765/analytics). The [saved results](phase2.json) ship with the demo and require only planner dependencies.
+
+![Historical model comparison and interactive league table](analytics.png)
+
+- **Performance** compares one-week forecasts over the same deadlines. Select a strategy in the league table and use the chart menu to switch between cumulative lead over A, cumulative points, weekly points and mean absolute error. Use the arrow keys on the chart to inspect individual deadlines. The interval below the chart compares the two strategies' total net points regardless of the chart setting.
+- **Players** ranks the current capture by any one-week forecast, including the four ensembles. Filter by name, team, position, price or availability. Scroll horizontally for estimated playing time. The four-week view uses the separately trained direct models and the opponent-only formula.
+- **Squad replay** shows a simulated team's transfers, captain and XI, plus predicted and actual points for the selected gameweek. The starting squad numbers match across methods within each period.
+- **Forward test** reads the [existing frozen decisions](#forward-test). Its five policies are separate from the Phase 2 ranking. New blends have no prospective results yet.
+
+#### Reproduce the dashboard data
+
+Use the research environment and historical inputs described above. For a fresh research checkout, run `python -m src.forecast.season compare` for the saved one-week forecasts and `python -m src.forecast.horizon train` for the multi-week model. During an ongoing forward test keep its existing model and code intact. Run the [Phase 2 comparison](../src/backtesting/phase2_league.py) once, then export rankings and start the dashboard.
+
+```bash
+python -m src.backtesting.phase2_league --procs 4
+python -m src.forecast.phase2
+python -m src.web.run
+```
+
+When a new snapshot arrives, rerun only the last two commands after stopping the server. The rankings must match the server's capture and comparison report. Historical player rows and squad decisions stay in `outputs/phase2/`. The web server reads saved data without loading trained models or accepting a file path from the browser. The dashboard does not submit transfers.
+
+#### What changed in the forecasts
+
+The [minutes calculation](../src/forecast/phase2.py) uses up to five prior gameweeks. It takes changes in minutes and starts between consecutive deadline snapshots for single-match weeks, skipping gaps, inconsistent changes, doubles and club changes. The [playing-time profile](../src/forecast/rolling.py) weights recent observations more heavily and shrinks them towards season usage. Starts and substitute appearances are separate and the chance of reaching 60 minutes is estimated from recorded minutes. Recent benchings reduce estimated playing time.
+
+Model B keeps the opponent adjustment, availability factor and form term. It replaces season minutes share with the average of expected minutes divided by 90 and expected appearance points divided by two. The latter uses the probability of playing plus the probability of reaching 60 minutes. This is a heuristic. If usable recent history is absent or the original scoring base is nonpositive, it keeps the previous projection. The minutes-only control applies the same change to A.
+
+E1 averages B and C, E2 averages C and D, and E3 averages B, C and D. E4 fits nonnegative weights summing to one to minimise squared error on available players with previous minutes. It starts with equal weights in GW11, then fits only on earlier out-of-sample weeks before each 2025/26 deadline. The weights fixed for 2026/27 are 19.3% B, 71.2% C and 9.4% D, rounded independently.
+
+#### Results after hits
+
+The [one-week simulation rules](#simulated-forecast-league) and 16 starting squads are identical across strategies. Values are mean cumulative net points within each evaluation period.
+
+| Method | 2025/26 GW11–38 | 2026/27 GW7–15 |
+|---|---:|---:|
+| Hold squad | 1,343.6 | 408.4 |
+| A · Original formula | 1,423.9 | 429.6 |
+| Opponent only | 1,469.0 | 436.7 |
+| Minutes only | 1,387.1 | 415.6 |
+| B · Opponent and minutes | 1,452.3 | 427.1 |
+| C · Direct ML | 1,453.2 | 456.3 |
+| D · Two-stage ML | 1,437.4 | 448.1 |
+| E1 · B and C | 1,462.7 | 431.2 |
+| E2 · C and D | **1,475.3** | **465.6** |
+| E3 · Equal blend | 1,463.1 | 439.9 |
+| E4 · Learned blend | 1,468.3 | 437.9 |
+
+The minutes change reduced the opponent-only formula's scores in both periods. E2 gained 22.1 points over C in 2025/26 (paired 95% interval −36.1 to +78.9) and 9.3 in 2026/27 (−4.9 to +24.6). Both intervals include zero. These comparisons use previously examined gameweeks, with no adjustment for selecting among multiple forecasts. E2 remains a candidate for a new prospective comparison.
+
 ## Data and historical replay
 
 ```bash

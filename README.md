@@ -19,6 +19,8 @@ Open [127.0.0.1:8765](http://127.0.0.1:8765). The offline demo uses 40 fictional
 
 ![Offline demo showing a first-week transfer and the weekly plan](docs/dashboard.png)
 
+Open **Model analytics** in the header or visit [the analytics dashboard](http://127.0.0.1:8765/analytics) to compare forecasts, gameweek scores and simulated squads. The demo includes saved aggregate results. The [Phase 2 guide](docs/experiments.md#phase-2-and-model-analytics) explains how to enable local player rankings, replay decisions and the forward test.
+
 ## Use current FPL data
 
 Stop the demo with Ctrl+C. In the same environment run

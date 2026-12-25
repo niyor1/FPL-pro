@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FPL Pro · Model analytics</title>
+    <link rel="stylesheet" href="/analytics.css" />
+    <script src="/analytics.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <a href="/" class="brand"><span>↗</span> FPL <em>Pro</em></a>
+        <a href="/" class="back">← Transfer planner</a>
+        <span id="live" class="pill">Loading results</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row heading">
+        <div>
+          <small>FANTASY PREMIER LEAGUE</small>
+          <h1>Model analytics</h1>
+        </div>
+        <label id="period"
+          >Evaluation period
+          <select id="season">
+            <option value="2026">2026/27 · GW7–15</option>
+            <option value="2025">2025/26 · GW11–38</option>
+          </select>
+        </label>
+      </div>
+      <nav aria-label="Analytics views">
+        <button data-page="performance">Performance</button>
+        <button data-page="players">Players</button>
+        <button data-page="replay">Squad replay</button>
+        <button data-page="forward">Forward test</button>
+      </nav>
+      <p id="message" role="status">Loading saved forecasts…</p>
+      <section id="performance" hidden>
+        <div class="grid">
+          <div class="stack">
+            <article class="hero">
+              <small id="overline"></small>
+              <h2 id="method"></h2>
+              <div class="stats" id="highlights"></div>
+            </article>
+            <article class="chart">
+              <div class="row">
+                <h2 id="chart-title">Points over time</h2>
+                <select id="measure" aria-label="Chart measure">
+                  <option value="gain">Lead over A</option>
+                  <option value="net">Cumulative points</option>
+                  <option value="week">Weekly points</option>
+                  <option value="mae">Weekly MAE</option>
+                </select>
+              </div>
+              <div id="legend"></div>
+              <div
+                id="plot"
+                tabindex="0"
+                role="group"
+                aria-label="Model comparison. Use left and right arrows for gameweek values."
+              ></div>
+              <div class="row" id="chart-controls">
+                <span id="readout" aria-live="polite"></span>
+                <label
+                  >Compare
+                  <select id="against"></select
+                ></label>
+              </div>
+              <p class="hint" id="interval"></p>
+            </article>
+          </div>
+          <article class="league">
+            <div class="row">
+              <h2>League table</h2>
+              <span class="tag">16 squads</span>
+            </div>
+            <p class="hint">Select a forecast to explore its results.</p>
+            <div id="ranking"></div>
+            <p class="hint">
+              Average total points after transfer hits. All strategies start
+              with the same squads.
+            </p>
+          </article>
+        </div>
+        <article class="section">
+          <div class="row">
+            <h2>Forecast accuracy</h2>
+            <span class="tag" id="samples"></span>
+          </div>
+          <p class="hint">
+            Lower MAE and RMSE mean smaller errors. Top picks shows actual
+            points per pick for the five highest-ranked players per position.
+          </p>
+          <div id="accuracy" class="scroll"></div>
+          <p id="about" class="note"></p>
+        </article>
+        <article class="section">
+          <h2>Four-week planning</h2>
+          <p class="hint" id="long-note"></p>
+          <div class="scroll" id="long"></div>
+        </article>
+      </section>
+      <section id="players" hidden>
+        <article>
+          <div class="row">
+            <h2>Player forecasts</h2>
+            <label
+              >Forecast window<select id="window">
+                <option value="one">Next gameweek</option>
+                <option value="four">Next four gameweeks</option>
+              </select></label
+            >
+          </div>
+          <p class="hint" id="capture"></p>
+          <div class="filters">
+            <label
+              >Search<input
+                type="search"
+                id="query"
+                placeholder="Player or club"
+            /></label>
+            <label
+              >Position<select id="position">
+                <option value="">All positions</option>
+                <option value="1">Goalkeepers</option>
+                <option value="2">Defenders</option>
+                <option value="3">Midfielders</option>
+                <option value="4">Forwards</option>
+              </select></label
+            >
+            <label
+              >Max price (£m)<input
+                type="number"
+                min="0"
+                step=".1"
+                id="budget"
+                placeholder="Any price"
+            /></label>
+            <label>Rank by<select id="sort"></select></label>
+            <label class="check"
+              ><input type="checkbox" id="available" checked /> Available
+              only</label
+            >
+          </div>
+          <p class="hint" id="player-note"></p>
+          <div class="scroll" id="player-table"></div>
+          <div class="row pages">
+            <button id="prev">← Previous</button><span id="count"></span
+            ><button id="next">Next →</button>
+          </div>
+        </article>
+      </section>
+      <section id="replay" hidden>
+        <article>
+          <h2>Squad replay</h2>
+          <p class="hint">
+            Inspect the decisions made before a deadline and compare them with
+            final scores.
+          </p>
+          <div class="filters">
+            <label>Gameweek<select id="week"></select></label>
+            <label>Starting squad<select id="seed"></select></label>
+            <label>Forecast<select id="strategy"></select></label>
+          </div>
+          <div id="replay-choice"></div>
+        </article>
+        <article class="section">
+          <div class="row">
+            <h2>Predicted vs actual</h2>
+            <input
+              type="search"
+              aria-label="Search past players"
+              id="past-search"
+              placeholder="Find a player"
+            />
+          </div>
+          <p class="hint">
+            Top 20 available players with previous minutes, ranked by the
+            selected forecast. Search to find other players.
+          </p>
+          <div class="scroll" id="actual"></div>
+        </article>
+      </section>
+      <section id="forward" hidden>
+        <article>
+          <div class="row">
+            <h2>Forward test · 2026/27</h2>
+            <span class="tag" id="enabled"></span>
+          </div>
+          <p class="hint">
+            The frozen test compares direct ML with the opponent-adjusted
+            formula over four weeks. One-week forecasts and holding the original
+            squad are controls. Phase 2 blends are evaluated separately.
+          </p>
+          <div id="timeline"></div>
+          <div class="scroll" id="live-table"></div>
+        </article>
+        <article class="section" id="frozen">
+          <h2>Frozen decisions</h2>
+          <div class="filters">
+            <label>Gameweek<select id="fweek"></select></label>
+            <label>Starting squad<select id="fseed"></select></label>
+            <label>Strategy<select id="fstrategy"></select></label>
+          </div>
+          <p id="frozen-date" class="hint"></p>
+          <div id="forward-choice"></div>
+        </article>
+      </section>
+      <footer>
+        Simulated FPL squads · Historical results are retrospective. The
+        transfer planner uses its original formula.
+      </footer>
+    </main>
+  </body>
+</html>
