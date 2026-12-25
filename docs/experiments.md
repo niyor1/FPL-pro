@@ -107,6 +107,51 @@ The fixture-adjusted formula gained 45.1 points over the original formula in 202
 
 The [aggregate league report](forecast-league.json) includes average points, captain bonus, transfer counts, hit costs and paired differences. `same_week_gain` compares each week's net score with holding that method's pre-transfer squad and reselecting its XI and captain. Positive transfer weeks count deadlines across all 16 teams. Local `outputs/points-2025/league-YYYY.json` files contain the starts and individual decisions. Intervals resample the shared weekly differences after averaging across starts. They condition on the observed squad paths and do not simulate alternative injury, price or schedule histories.
 
+### Four-gameweek forecasts
+
+With the [research environment](#environment), the 2026/27 captures and final results through GW16, run these commands from the project root.
+
+```bash
+python -m src.forecast.horizon compare
+python -m src.backtesting.horizon_league --procs 4
+python -m src.forecast.horizon predict
+```
+
+The first command trains [four direct models](../src/forecast/horizon.py) on 2025/26 and writes forecasts for both periods. Use `train` instead of `compare` for 2025/26 alone. The second command runs the [squad replay](../src/backtesting/horizon_league.py) and updates the [aggregate comparison](horizon.json). The third exports the latest weekly player forecasts and totals to `outputs/horizon/2026-gwN.json`. Models and detailed forecasts stay local. Training replaces `models/horizon-2025.joblib`. Use a separate checkout for model changes during a forward test.
+
+Each model uses the player pool, health flags, recent minutes, prices and team strengths known at one deadline. Only target fixtures move forward. The formula applies its existing recovery assumptions and the fixture adjustment for each target week. The trees learn separately for each lead with the same settings as the one-week model. The training counts are 28,552, 27,795, 27,204 and 26,372 scheduled player-weeks. Windows shorten at GW38.
+
+The [additional 105 fixture files](../configs/horizon-2025.json) come from the [same pinned revisions](../configs/deadlines-2025.json) as the players. Later deadlines can contain rescheduling information unavailable at earlier deadlines. We use the schedule on file at forecast time, including its omissions. The current deadline's verified fixtures take precedence over stale duplicates in later files, including three matches moved into GW33 that still appeared in GW34. The archive cannot guarantee every announcement was reflected immediately.
+
+The 2025/26 replay fits each model using only targets completed before the decision. For example, forecasts made at GW8 for GW11 first become training examples at GW12. The 2026/27 replay uses fixed 2025/26 models. We score complete four-week totals for players available, selectable and with prior minutes at the initial deadline. Mean absolute error fell from 4.74 for the adjusted formula to 4.63 for direct ML on 9,672 overlapping player windows in 2025/26, and from 4.81 to 4.68 on 2,698 in 2026/27. Windows share results and are correlated.
+
+#### Squad results
+
+The simulation uses the [same rules and 16 matched starts](#simulated-forecast-league) within each period. The solver chooses up to two transfers now and projects an XI and captain for each remaining week with that squad. Each successive week carries 90% of the previous week's weight. Only today's moves, lineup and captain count. Each method replans at the next deadline. Scores below are mean cumulative points after hits.
+
+| Forecast and planning window | 2025/26 GW11–38 | 2026/27 GW7–16 |
+|---|---:|---:|
+| Hold squad | 1,343.6 | 481.1 |
+| Adjusted formula, one week | **1,469.0** | 531.5 |
+| Direct ML, one week | 1,453.2 | **545.9** |
+| Adjusted formula, four weeks | 1,423.4 | 506.9 |
+| Direct ML, four weeks | 1,465.4 | 517.1 |
+
+With four weeks of planning, direct ML gained 42.0 points over the adjusted formula in 2025/26 (paired 95% interval −55.0 to +140.3) and 10.2 in 2026/27 (−67.0 to +88.3). Both intervals include zero. Compared with one-week ML, extending the horizon gained 12.2 points in the first period and lost 28.9 in the second. These are retrospective results. GW16 adds one scored deadline to the earlier comparison.
+
+#### Forward test
+
+The [local forward test](../src/backtesting/horizon_live.py) covers 2026/27 GW17–38. The primary comparison is four-week direct ML minus the four-week adjusted formula in cumulative net points averaged across 16 starts. One-week policies and a hold strategy are controls. The test uses the same solver and scoring conventions as the retrospective replay. No forward week contributes to fitting. The separate GW20–23 explanation evaluation stays locked.
+
+```bash
+python -m src.backtesting.horizon_live enable
+python -m src.backtesting.horizon_live report
+```
+
+Enable the test after training to use the [existing macOS capture job](#optional-macos-capture-job). Keep the Mac awake and logged in during the final hour before each deadline. The first successful freeze for a gameweek is permanent. To freeze earlier, capture with `python -m src.ingest.run` and run `python -m src.backtesting.horizon_live freeze`. Without the scheduled job, refresh final results with `python -m src.ingest.run results --season 2026` before requesting the report.
+
+SQLite stores the forecasts, decisions and timestamps separately from retrospective runs. A change to the model weights or policy sources blocks new decisions under the original protocol. The report in `outputs/horizon/forward.json` lists pending and missed deadlines. A missed week earns no score, and the squad carries forward with its transfer allowance. Use `python -m src.backtesting.horizon_live disable` to stop automatic decisions while preserving the ledger. All squads are simulations.
+
 ## Data and historical replay
 
 ```bash

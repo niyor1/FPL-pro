@@ -157,11 +157,11 @@ def live(due=False):
     from src.backtesting import league
 
     recent = fresh_snapshot()
-    if recent and not league.enabled(recent["season"]):
+    if recent and not league.scheduled_leagues(recent["season"]):
         return
     boot = fetch(CFG["api"] + "/bootstrap-static/")
     season = int(boot["events"][0]["deadline_time"][:4])
-    enabled = league.enabled(season)
+    jobs = league.scheduled_leagues(season)
     try:
         upcoming = [e for e in boot["events"] if e["is_next"]]
         if not upcoming:
@@ -173,18 +173,19 @@ def live(due=False):
             and recent["gw"] == upcoming[0]["id"]
             and recent["deadline"] == upcoming[0]["deadline_time"]
         ):
-            if enabled:
-                league.scheduled(recent)
+            for schedule, _ in jobs:
+                schedule(recent)
             return
         path = capture_live(boot)
-        if enabled:
-            league.scheduled(load(path))
+        for schedule, _ in jobs:
+            schedule(load(path))
         return path
     finally:
         # Final results remain available even when the next capture or freeze fails.
-        if enabled:
+        if jobs:
             outcomes(season, boot=boot)
-            league.report(season)
+            for _, report in jobs:
+                report(season)
 
 
 def archive():

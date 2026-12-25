@@ -12,9 +12,9 @@ FILES = """
 README.md CHANGELOG.md ROADMAP.md PROGRESS.md CONTRIBUTING.md
 requirements.txt requirements.lock requirements/planner.txt requirements/dev.txt
 requirements/research.txt benchmarks/prompt.txt examples/benchmark.json examples/squad.json
-configs/deadlines-2025.json configs/default.yaml configs/lora.yaml configs/final-evaluation.yaml configs/final-lock.json
+configs/deadlines-2025.json configs/horizon-2025.json configs/default.yaml configs/lora.yaml configs/final-evaluation.yaml configs/final-lock.json
 src/web/index.html src/web/app.js src/web/style.css src/eval/review.html
-docs/dashboard.png docs/event-models.json docs/improvements.json docs/metrics.json docs/forecast-league.json
+docs/dashboard.png docs/event-models.json docs/improvements.json docs/metrics.json docs/forecast-league.json docs/horizon.json
 docs/offline-evaluation.json docs/planning.json docs/previous-season.json docs/points-2025.json
 docs/replication.json docs/seven-policies.json docs/teacher-holdout.json docs/teacher.json
 """.split()

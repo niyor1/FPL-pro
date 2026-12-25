@@ -1,6 +1,7 @@
 """Paired forecasts. Resample whole gameweeks to keep players and methods together."""
 
 from collections import Counter, defaultdict
+from itertools import combinations
 
 import numpy as np
 
@@ -12,7 +13,7 @@ METHODS = {
     "boosted": "prediction",
     "two_stage": "two_stage",
 }
-PAIRS = tuple((a, b) for i, a in enumerate(METHODS) for b in list(METHODS)[:i])
+
 DRAWS = 50_000
 
 
@@ -29,23 +30,23 @@ def totals(rows, key):
     return [len(rows), np.abs(errors).sum(), errors @ errors]
 
 
-def metrics(rows):
+def metrics(rows, methods=METHODS):
     require(rows, "Empty evaluation population")
     result = dict(n=len(rows))
-    for name, key in METHODS.items():
+    for name, key in methods.items():
         n, absolute, squared = totals(rows, key)
         result[name] = dict(mae=float(absolute / n), rmse=float(np.sqrt(squared / n)))
     return result
 
 
-def weekly_totals(batch):
+def weekly_totals(batch, fields=METHODS):
     active = [r for r in batch if r["active"]]
     require(active, "No available players with minutes")
     groups = defaultdict(list)
     for row in active:
-        groups[row["features"]["position"]].append(row)
+        groups[row.get("features", row)["position"]].append(row)
     methods = {}
-    for name, key in METHODS.items():
+    for name, key in fields.items():
         picks = [
             r
             for group in groups.values()
@@ -71,7 +72,7 @@ def aggregate(sums):
     )
 
 
-def paired(weeks, draws, seed):
+def paired(weeks, draws, seed, methods=METHODS):
     # The first row evaluates the observed sample once. Each other row is a
     # bootstrap draw of weeks with replacement, expressed as multiplicities.
     n = len(weeks)
@@ -79,10 +80,10 @@ def paired(weeks, draws, seed):
     weights = np.vstack([np.ones(n), counts])
     estimates = {
         name: aggregate(weights @ np.asarray([week[name] for week in weeks]))
-        for name in METHODS
+        for name in methods
     }
     comparisons = {}
-    for a, b in PAIRS:
+    for b, a in combinations(methods, 2):
         result = {}
         for metric, values in estimates[a].items():
             delta = values - estimates[b][metric]

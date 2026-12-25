@@ -16,7 +16,7 @@ from src.forecast.season import REPORT, SUMMARY, evaluation_inputs, model_inputs
 from src.forecast.season_report import METHODS, DRAWS
 from src.ingest.deadlines import season
 from src.ingest.run import history, load
-from src.optimiser.plan import FT_VALUE, select
+from src.optimiser.plan import DECAY, FT_VALUE, select
 from src.optimiser.rules import available, check_move, club_counts
 
 LIMIT = 2
@@ -78,6 +78,8 @@ def decision(year, g, players, weekly, state, hold=False):
     top_up = year == 2025 and g == 15
     outs, ins = [], []
     if not hold:
+        weeks = sorted(weekly[next(iter(paid))])
+        require(weeks == list(range(g, g + len(weeks))), "Wrong forecast window")
         owned = {i: sale(players[i]["now_cost"], price) for i, price in paid.items()}
         plan = select(
             players,
@@ -87,6 +89,7 @@ def decision(year, g, players, weekly, state, hold=False):
             weekly,
             LIMIT,
             ft_value=0 if top_up or g == 38 else FT_VALUE,
+            decay=DECAY if len(weeks) > 1 else 1.0,
         )
         outs, ins = plan["outs"], plan["ins"]
         require(
@@ -120,8 +123,11 @@ def decision(year, g, players, weekly, state, hold=False):
         roster(players, after)
     line = lineup(players, paid, weekly, g)
     if not hold:
+        projected = line["projected"] + sum(
+            lineup(players, paid, weekly, t)["projected"] for t in weeks[1:]
+        )
         require(
-            abs(line["projected"] - plan["gross_points"]) < 0.001,
+            abs(projected - plan["gross_points"]) < 0.001,
             "Lineup score mismatch",
         )
     return (
@@ -139,10 +145,10 @@ def decision(year, g, players, weekly, state, hold=False):
     )
 
 
-def replay(year, rounds, results, start):
+def replay(year, rounds, results, start, methods=tuple(METHODS)):
     """Each method keeps its own squad. Outcomes only enter after selection."""
     runs = {}
-    for method in ("hold", *METHODS):
+    for method in ("hold", *methods):
         state = start
         rows = []
         for g in sorted(rounds):
@@ -168,7 +174,7 @@ def summarize(runs):
     """Aggregate the matched starts before resampling common gameweek shocks."""
     table = {}
     weekly = {}
-    for name in ("hold", *METHODS):
+    for name in runs[0]:
         histories = [run[name] for run in runs]
         matrix = np.array([[w["net"] for w in rows] for rows in histories])
         weekly[name] = matrix.mean(axis=0)

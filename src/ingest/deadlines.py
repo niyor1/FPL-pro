@@ -17,10 +17,10 @@ CACHE = DATA / "raw/2025/deadlines"
 POSITIONS = ("Goalkeeper", "Defender", "Midfielder", "Forward")
 
 
-def archived(gw, revision, name):
+def archived(gw, revision, name, *, future=False):
     """Use only the pinned bytes, including on cache hits."""
     sha = revision["sha"]
-    path = CACHE / sha / f"{name}.csv"
+    path = CACHE / sha / (f"gw{gw}-{name}.csv" if future else f"{name}.csv")
     if path.exists():
         data = path.read_bytes()
     else:
@@ -37,7 +37,7 @@ def archived(gw, revision, name):
     return csv.DictReader(StringIO(data.decode("utf-8-sig")))
 
 
-def fixtures(gw, rows):
+def fixtures(gw, rows, *, at_deadline=True):
     pairs = []
     for row in rows:
         require(
@@ -49,11 +49,12 @@ def fixtures(gw, rows):
         )
         pairs.append((int(Decimal(row["home_team"])), int(Decimal(row["away_team"]))))
     # Team codes, home first. Announcements predate the respective deadlines.
-    if gw == 31:  # https://www.premierleague.com/en/news/4593685
+    # Do not backdate these corrections to earlier forecast origins.
+    if at_deadline and gw == 31:  # https://www.premierleague.com/en/news/4593685
         pairs.remove((43, 31))
-    if gw == 33:  # https://www.premierleague.com/en/news/4624106
+    if at_deadline and gw == 33:  # https://www.premierleague.com/en/news/4624106
         pairs.extend([(90, 43), (36, 8), (91, 2)])
-    if gw == 36:  # https://www.premierleague.com/en/news/4637009
+    if at_deadline and gw == 36:  # https://www.premierleague.com/en/news/4637009
         pairs.append((43, 31))
     return [
         dict(

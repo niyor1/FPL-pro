@@ -1,11 +1,11 @@
-"""Shared pre-deadline features and one-week formula comparisons."""
+"""Shared pre-deadline features and target-week formula comparisons."""
 
 from collections import Counter, defaultdict
 from statistics import mean
 
 from src.core import require
 from src.forecast.availability import appearance
-from src.forecast.model import scores
+from src.forecast.model import project
 from src.optimiser.rules import available
 
 FEATURE_VERSION = 2
@@ -34,7 +34,7 @@ def recent_minutes(player, old, games, window_games, at_start):
     return change / window_games, None
 
 
-def adjusted_scores(snapshot, played, attack, conceded):
+def adjusted_scores(snapshot, played, attack, conceded, lead=1):
     """Keep the original formula and replace only the per-fixture difficulty input."""
     games = sum(played.values())
     league_xg = sum(attack.values()) / games if games else 0
@@ -55,17 +55,19 @@ def adjusted_scores(snapshot, played, attack, conceded):
             team_h_difficulty=difficulty(f["team_a"]),
             team_a_difficulty=difficulty(f["team_h"]),
         )
-        if f["event"] == snapshot["gw"]
+        if f["event"] == snapshot["gw"] + lead - 1
         else f
         for f in snapshot["fixtures"]
     ]
-    return scores(snapshot | dict(fixtures=fixtures), 1)
+    return project(snapshot | dict(fixtures=fixtures), lead)
 
 
-def frame(snapshot, prior):
-    """Use the same dated snapshots for all three methods, without reading outcomes."""
+def frame(snapshot, prior, *, lead=1):
+    """Move only the target fixtures forward. All history ends at the origin."""
     g = snapshot["gw"]
     require(g >= 2, "A completed opening gameweek is required")
+    require(1 <= lead <= 39 - g, "Invalid forecast lead")
+    target = g + lead - 1
     played, attack, conceded = Counter(), Counter(), Counter()
     counts = {n: Counter() for n in WINDOWS.values()}
     opponents = defaultdict(list)
@@ -77,7 +79,7 @@ def frame(snapshot, prior):
             for n, count in counts.items():
                 if f["event"] >= g - n:
                     count.update([home, away])
-        elif f["event"] == g:
+        elif f["event"] == target:
             opponents[home].append((away, 1))
             opponents[away].append((home, 0))
     players = snapshot["players"]
@@ -91,8 +93,8 @@ def frame(snapshot, prior):
         # Each conceded chance is attributed to the players on the pitch.
         conceded[p["team"]] += float(p["expected_goals_conceded"]) / 11
 
-    projection = scores(snapshot, 1)
-    adjusted = adjusted_scores(snapshot, played, attack, conceded)
+    projection = project(snapshot, lead)
+    adjusted = adjusted_scores(snapshot, played, attack, conceded, lead)
     rows = []
     for p in players:
         team = p["team"]
@@ -138,8 +140,8 @@ def frame(snapshot, prior):
                 features=x,
                 fallbacks=fallbacks,
                 active=available(p) and p["minutes"] > 0,
-                baseline=projection[p["id"]],
-                adjusted=adjusted[p["id"]],
+                baseline=projection[p["id"]][target],
+                adjusted=adjusted[p["id"]][target],
             )
         )
     return rows

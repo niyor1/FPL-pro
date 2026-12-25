@@ -219,6 +219,15 @@ def enabled(season):
     return (OUT / f"league-{season}.enabled").is_file()
 
 
+def scheduled_leagues(season):
+    jobs = [(scheduled, report)] if enabled(season) else []
+    if (OUT / f"horizon-{season}.enabled").is_file():
+        from src.backtesting import horizon_live
+
+        jobs.append((horizon_live.scheduled, horizon_live.report))
+    return jobs
+
+
 def scheduled(s):
     """Retry a missed freeze even when the most recent capture is still fresh."""
     remaining = (datetime.fromisoformat(s["deadline"]) - now()).total_seconds()

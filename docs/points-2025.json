@@ -2,7 +2,7 @@
   "model": {
     "season": 2025,
     "feature_version": 2,
-    "feature_code": "606e045195bf15713038859fc3ad4b96de461975960e4f0762c314912d1f8d14",
+    "feature_code": "124ddd519c6f37e7d9b33d269d13baaeb5e712aa79aa1e5c4bba418674215b8f",
     "outcome_revision": "b28e81730669470d04b8450335049403d4db29b2",
     "deadlines": "6623a681f9bd6fb5f18495b5c02460b4e1157ed1bd64a54355b08a2f1340c20b",
     "sklearn": "1.7.2",

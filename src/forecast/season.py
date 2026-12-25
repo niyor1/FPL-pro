@@ -173,7 +173,7 @@ def train():
     return metadata, forecasts
 
 
-def current(g, paths):
+def context(g, paths):
     require(g in paths, f"Missing GW{g} capture")
     s = load(paths[g])
     require(s["season"] == 2026 and s["gw"] == g, "Expected a 2026/27 capture")
@@ -190,6 +190,11 @@ def current(g, paths):
                 "Invalid previous snapshot",
             )
             prior[k] = index(old["players"])
+    return s, prior
+
+
+def current(g, paths):
+    s, prior = context(g, paths)
     return s, frame(s, prior)
 
 
