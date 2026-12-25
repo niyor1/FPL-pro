@@ -47,6 +47,7 @@ with sync_playwright() as p:
     with page.expect_response("**/advise", timeout=45000) as response:
         page.locator("#submit").click()
     data = response.value.json()
+    assert response.value.request.post_data_json["snapshot"] == data["snapshot"]
     assert data["out"] is None and data["limit"] == 2
     plan = data["comparison"]["plan"]
     assert len(plan["ins"]) == len(plan["outs"]) <= 2

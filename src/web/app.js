@@ -21,6 +21,13 @@ const names = (ids) => ids.map(playerName).join(", ");
 const status = (message) => {
   $("status").textContent = message;
 };
+function post(path, body) {
+  return fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...body, snapshot: data.snapshot }),
+  });
+}
 
 function setMode() {
   const auto = $("mode").value === "auto";
@@ -674,7 +681,7 @@ function showWeeks(weeks, comparison) {
           comparison.joint.net.toFixed(2) +
           " pts · " +
           (comparison.joint.optimal
-            ? "proven best for these projections."
+            ? "optimal for this candidate pool and strategy."
             : "best found within the time limit" +
               (comparison.joint.gap != null
                 ? " (within " + (100 * comparison.joint.gap).toFixed(1) + "%)."
@@ -751,18 +758,14 @@ function setupTimeline(result) {
     $("simulate").disabled = true;
     $("scenarioStatus").textContent = "Comparing decisions across deadlines…";
     try {
-      const response = await fetch(auto ? "/advise" : "/timeline", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          squad: readSquad(),
-          horizon: result.horizon,
-          limit: result.limit,
-          chip: $("chip").value || null,
-          chip_gw: Number($("chipweek").value),
-          stress: $("stress").checked,
-          joint: $("joint").checked,
-        }),
+      const response = await post(auto ? "/advise" : "/timeline", {
+        squad: readSquad(),
+        horizon: result.horizon,
+        limit: result.limit,
+        chip: $("chip").value || null,
+        chip_gw: Number($("chipweek").value),
+        stress: $("stress").checked,
+        joint: $("joint").checked,
       });
       const outcome = await response.json();
       if (version !== revision || request !== requestNumber) return;
@@ -958,16 +961,12 @@ async function run() {
   );
   $("results").hidden = true;
   try {
-    const res = await fetch("/advise", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        squad,
-        question: $("ask").disabled ? "" : $("ask").value.trim(),
-        out: squad.out,
-        horizon: Number($("weeks").value),
-        limit: Number($("limit").value),
-      }),
+    const res = await post("/advise", {
+      squad,
+      question: $("ask").disabled ? "" : $("ask").value.trim(),
+      out: squad.out,
+      horizon: Number($("weeks").value),
+      limit: Number($("limit").value),
     });
     const result = await res.json();
     if (current !== revision) return;
@@ -1039,11 +1038,7 @@ async function init() {
     const current = ++revision;
     status("Reading public picks…");
     try {
-      const response = await fetch("/team", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ entry: Number($("entry").value) }),
-      });
+      const response = await post("/team", { entry: Number($("entry").value) });
       const squad = await response.json();
       if (current !== revision) return;
       if (!response.ok) throw new Error(squad.error);

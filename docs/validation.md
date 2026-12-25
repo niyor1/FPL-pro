@@ -1,6 +1,6 @@
 # FPL-pro validation · 15 December 2026
 
-**Keep the current projection and rolling planner as defaults.** On the same starting squads, more complex strategies failed to deliver a consistent gain. The new joint optimiser is available for exploring trade-offs. The new forecast models are research comparisons.
+This report describes the 15 December experiments. At that point we recommended the original projection and rolling planner because more complex strategies showed no consistent gain. The [current dashboard](planner.md#weekly-plans) now uses joint planning for up to eight deadlines. See [recent forecast comparisons](experiments.md#phase-2-and-model-analytics) for subsequent research.
 
 [Forecast details](event-models.json) · [Planning replay](planning.json) · [Seven strategies](seven-policies.json) · [Adapter replication](replication.json) · [Earlier audit](offline-evaluation.md)
 
@@ -44,7 +44,7 @@ Across 280 matched forced replacements, the net change against holding averaged 
 
 ## Planning and strategy
 
-The joint optimiser uses a mixed-integer programme to choose up to four deadlines together. It keeps every owned player, the three cheapest and eight highest aggregate forecasts per position, and the top three per position each week. It tracks cash, historical selling prices, repurchases, free transfers, hits, formation and one specified chip. The price stress raises future purchases by £0.1m. The solution is optimal only within the candidate pool. The dashboard compares that plan with the two rolling alternatives and picks the highest projected total. The replay scores each strategy separately.
+The joint optimiser in this experiment used a mixed-integer programme to choose up to four deadlines together. It keeps every owned player, the three cheapest and eight highest aggregate forecasts per position, and the top three per position each week. It tracks cash, historical selling prices, repurchases, free transfers, hits, formation and one specified chip. The price stress raises future purchases by £0.1m. The solution is optimal only within the candidate pool. The dashboard at the time compared that plan with the two rolling alternatives and picked the highest projected total. The replay scores each strategy separately.
 
 | Three-week strategy | Mean forecast | Mean realised |
 |---|---:|---:|

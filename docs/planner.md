@@ -26,7 +26,7 @@ The advisor compares moves at the first deadline. For a week-by-week sequence, u
 ```bash
 python -m src.advisor
 python -m src.advisor --auto --squad examples/squad.json --limit 2
-python -m src.advisor --squad examples/squad.json --out 460 --horizon 4 --limit 2
+python -m src.advisor --squad examples/squad.json --out 460 --horizon 4 --limit 2 --planner joint
 python -m src.advisor --squad examples/squad.json --ask 'Who should I replace Willock with for 3 weeks?'
 python -m src.advisor --squad examples/squad.json --json
 ```
@@ -39,14 +39,16 @@ A squad has a season, 15 distinct picks with FPL IDs and selling prices, a bank 
 
 The single-player view ranks replacements by individual projected points and assumes the specified sale. Check the separate XI gain before acting. Click a shortlist row or type “Compare #123” with a shortlisted ID. The chart and follow-up answers use the player named above the question box. A new comparison resets the selection to the first row.
 
-The whole-squad solver allows zero to five transfers now, selects a legal XI and captain for each week, and subtracts four points per extra transfer. A negative gain in the forced view favours holding. The planner only buys selectable players with status `a`. The dashboard automatically compares allowing transfers immediately with waiting one week.
+The whole-squad solver allows zero to five transfers now, selects a legal XI and captain for each week, and subtracts four points per extra transfer. A negative gain in the forced view favours holding. The planner only buys selectable players with status `a`. The default joint planner chooses when to act over the whole window. A chip scenario compares the plan with holding the squad without chips, so its gain includes the chip effect.
 
-Use **Chip, price and search options** and **Update weekly plan** to change the scenario. It rolls bank and free transfers forward and re-solves at each deadline using today's projections. Optionally choose a single chip you still have and raise future purchase prices by £0.1m. Mark chips already used in this half and indicate a previous Free Hit. The dashboard stores these flags with the gameweek they refer to (`chips_as_of`). A saved squad can also include dated entries such as `"chip_history": [{"gw": 14, "chip": "triple"}]`. The planner preserves these entries and locks the corresponding checkboxes. Correct a mistaken date in the JSON file and reload it. The half resets in GW20, but a GW19 Free Hit still rules out a GW20 Free Hit. Review undated flags in older files before applying chips.
+Use **Chip, price and search options** and **Update weekly plan** to change the scenario. It carries bank and free transfers forward using today's projections. Optionally choose a single chip you still have and raise future purchase prices by £0.1m. Mark chips already used in this half and indicate a previous Free Hit. The dashboard stores these flags with the gameweek they refer to (`chips_as_of`). A saved squad can also include dated entries such as `"chip_history": [{"gw": 14, "chip": "triple"}]`. The planner preserves these entries and locks the corresponding checkboxes. Correct a mistaken date in the JSON file and reload it. The half resets in GW20, but a GW19 Free Hit still rules out a GW20 Free Hit. Review undated flags in older files before applying chips.
 
-For horizons up to four weeks, enable the optional joint search to compare a shortlist across all deadlines with both rolling alternatives. This search does not model vice-captain fallback or automatic substitutions.
+The dashboard plans up to eight deadlines together using a shortlist of candidates. It values a free transfer left at the end at 1.5 points and discounts future projections by 10% each week. Hits count in full. The displayed points totals are undiscounted. An optimal result applies only to that candidate pool and strategy. The planner omits vice-captain fallback and automatic substitutions.
+
+For up to four weeks, **Also run the week-by-week planner** compares the joint plan against rolling plans that allow transfers now or wait one week. It selects the best strategy score. On the command line, `--planner joint` selects joint planning alone, `--planner rolling` runs only the rolling plans and `--planner best` compares both. The timeline CLI defaults to rolling, and `--joint` is shorthand for comparing both.
 
 ```bash
-python -m src.optimiser.timeline --horizon 4 --limit 2
+python -m src.optimiser.timeline --horizon 4 --limit 2 --planner joint
 python -m src.optimiser.timeline --chip triple --chip-gw 17 --stress
 ```
 

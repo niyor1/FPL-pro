@@ -81,6 +81,18 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
             require(0 < size <= 16384, "Invalid request size")
             request = json.loads(self.rfile.read(size))
+            require(isinstance(request, dict), "Expected a JSON object")
+            # Older API clients can omit the fingerprint. Browser tabs always send it.
+            if (
+                "snapshot" in request
+                and request["snapshot"] != self.server.data["snapshot"]
+            ):
+                return self.send(
+                    409,
+                    {
+                        "error": "Snapshot changed. Save your squad, reload and check prices."
+                    },
+                )
             if self.path == "/team":
                 require(
                     not self.server.data["demo"],
@@ -152,18 +164,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send(400, {"error": str(exc)})
 
 
-def serve(snapshot, port, model=None):
+def create_server(snapshot, port, model=None):
     # Avoid reverse DNS at bind time on offline Macs.
     class LocalServer(ThreadingTCPServer):
         allow_reuse_address = True
         daemon_threads = True
 
-    server = LocalServer(("127.0.0.1", port), Handler)
-    server.compute_lock = Lock()
-    server.model = model
-    server.snapshot = snapshot
     squad, out = sample(index(snapshot["players"]), Random(44), 3)
-    server.data = {
+    data = {
         k: snapshot[k]
         for k in (
             "season",
@@ -175,19 +183,29 @@ def serve(snapshot, port, model=None):
             "fixtures",
         )
     }
-    server.data["demo"] = snapshot.get("source") == "demo"
+    data["demo"] = snapshot.get("source") == "demo"
+    data["snapshot"] = snapshot["raw_sha256"]
     report = ROOT / "docs/metrics.json"
     if report.is_file():
         results = read(report)
-        server.data["quality"] = {
+        data["quality"] = {
             key: [r["passed"], r["n"]]
             for key, r in results["evaluations"].items()
             if "passed" in r
         }
-    server.data["sample"] = squad | {"out": out, "season": snapshot["season"]}
+    data["sample"] = squad | {"out": out, "season": snapshot["season"]}
+    server = LocalServer(("127.0.0.1", port), Handler)
+    server.compute_lock = Lock()
+    server.model = model
+    server.snapshot = snapshot
+    server.data = data
     server.origin = f"http://127.0.0.1:{server.server_address[1]}"
-    print(server.origin, flush=True)
-    with server:
+    return server
+
+
+def serve(snapshot, port, model=None):
+    with create_server(snapshot, port, model) as server:
+        print(server.origin, flush=True)
         server.serve_forever()
 
 
