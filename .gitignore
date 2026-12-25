@@ -38,7 +38,6 @@ configs/secrets.yaml
 *.local.*
 
 # Local tools
-.claude/
 .vscode/
 .idea/
 *.swp
